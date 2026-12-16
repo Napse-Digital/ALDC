@@ -80,7 +80,7 @@ O corpo do PR também relata validações locais, testes de API e smoke HTTP. Es
 
 **Representação no modelo:**
 
-- Change: delivery em implementing ou verified apenas para os controles que realmente passaram; ainda não accepted/integrated.
+- Change: delivery em `implementing`; há verificações individuais satisfatórias, mas a falha no conjunto obrigatório de CI mantém a avaliação global bloqueada. Ainda não accepted/integrated.
 - ScopeRevision: API de diagnóstico, logging, secrets, CI/CD, Nginx e runbooks.
 - ChangeAssessment: eixos de segurança, privacidade, integridade e consequência operacional precisam ser avaliados separadamente. A classificação R0–R3 não é inferida apenas pelo nome do PR.
 - Claim: “o endpoint de diagnóstico exige autenticação”; “logs não expõem PII/secrets”; “a pipeline de qualidade está aprovada”.
