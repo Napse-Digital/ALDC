@@ -82,13 +82,15 @@ O acoplamento ao ecossistema LangChain é uma decisão do produto ALDC. Não imp
 
 O agente-orquestrador não é a autoridade final do sistema. O Core do ALDC continua responsável por invariantes de domínio, políticas, autorização, transições válidas, auditoria e aceitação de evidências. Saídas do modelo e traces do LangSmith não constituem, isoladamente, prova de governança ou de sucesso operacional.
 
-### 8. Tecnologias dos projetos gerenciados
+### 8. Tecnologias dos projetos gerenciados e contrato de adapters
 
 - O ALDC não escolhe linguagem, framework, provedor de modelo ou ferramenta de implementação para o projeto gerenciado.
 - O projeto e seus responsáveis definem a stack e o escopo técnico.
 - O ALDC conduz o trabalho por contratos, adapters, capacidades declaradas, critérios de validação e evidências.
 - O ALDC deve poder acompanhar uma migração entre frameworks — por exemplo, LangGraph para CrewAI — sem que seu próprio harness determine a arquitetura do projeto gerenciado.
 - A compatibilidade de cada integração depende de adapter e capacidades reais; o ALDC não presume compreensão ou instrumentação universal de qualquer framework.
+- Antes de executar uma operação, o adapter deve declarar e o ALDC deve validar capacidades, targets, permissões, pré-condições e tipo de resultado/evidência suportados. Adapter incompatível ou sem autorização deve ser recusado antes de produzir efeitos externos.
+- O adapter deve retornar resultado estruturado da operação, incluindo sucesso, falha, bloqueio ou resultado parcial, além de referências aos artefatos/evidências disponíveis. Relatórios de teste só são exigidos quando critérios de aceitação, política ou solicitação prévia os determinarem.
 
 ### 9. Evidências e observabilidade
 
@@ -137,6 +139,7 @@ O modelo e a arquitetura devem demonstrar, no mínimo:
 10. Executar a governança básica sem LangSmith e, quando conectado, enriquecer o contexto com tracing e avaliação.
 11. Permitir atuação pós-deploy para um agente explicitamente configurado, sem exigir essa capacidade para todos os agentes.
 12. Aplicar os gates e aprovações humanas exigidos ao próprio desenvolvimento do ALDC.
+13. Recusar adapter incompatível ou sem autorização antes de executar qualquer efeito externo.
 
 ## Relationship to existing domain model
 
