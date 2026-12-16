@@ -1,6 +1,9 @@
 ---
 name: sldc-visual-system-extraction
 description: Analyze an authorized reference website using permitted browser inspection and scraping, derive a design specification, then independently implement a visually faithful experience.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Visual System Extraction & Reconstruction
