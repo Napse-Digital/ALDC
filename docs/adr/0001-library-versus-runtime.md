@@ -20,7 +20,7 @@ Uma distinção permanece essencial: o ALDC pode controlar e verificar operaçõ
 
 - **Lifecycle coverage:** suportar o ciclo de vida de software e agentes até o deploy verificado; permitir, de forma configurável, atuação pós-deploy, suspensão, reativação, aposentadoria e revogação quando aplicáveis.
 - **Delivery outcome:** uma mudança só pode ser declarada entregue quando os critérios de aceitação forem satisfeitos, o deploy no alvo declarado tiver sido concluído e as verificações pós-deploy exigidas tiverem produzido evidência válida. Um pipeline iniciado ou um artefato compilado não equivalem a deploy concluído.
-- **Code quality:** estabelecer e executar gates verificáveis e configuráveis para qualidade do código, testes, análise estática, segurança, dependências, revisão, rastreabilidade e demais critérios definidos para o projeto. Código que não satisfaça os critérios não pode avançar como entrega aprovada.
+- **Code quality:** estabelecer gates verificáveis e configuráveis para os critérios de qualidade, segurança, revisão e rastreabilidade definidos para o projeto. Testes, análise estática, scanners e relatórios são exigidos conforme critérios de aceitação e políticas aplicáveis; não existe obrigação universal de produzir um relatório de teste quando isso não tiver sido definido previamente. Código que falhe um controle obrigatório não pode avançar como entrega aprovada.
 - **Clean engineering:** preservar mudanças mínimas e justificadas, eliminar artefatos temporários e resíduos de trabalho, manter histórico e estrutura coerentes e impedir que a conclusão de uma mudança deixe branches, PRs ou recursos operacionais abandonados quando o fluxo exigir seu encerramento.
 - **Governance:** o desenvolvimento, a revisão, a autorização, a liberação e a operação do próprio ALDC devem respeitar os requisitos de governança Napse aplicáveis. Os controles devem ser executáveis e comprováveis, com autoridade explícita, aprovação humana nos gates exigidos, segregação de permissões e trilha de auditoria.
 - **Portability:** funcionar em projetos e repositórios novos e existentes sem impor linguagem, framework, provedor de modelo, runtime, CI/CD, cloud ou plataforma de deploy aos projetos gerenciados. A implementação do próprio orquestrador ALDC adota LangChain, Deep Agents e LangGraph, conforme ADR-0002.
@@ -61,7 +61,7 @@ Esses módulos são fronteiras conceituais iniciais. A Fase 0 deve validá-las c
 ### Adapter and extension rules
 
 - O Core define invariantes de domínio, estados e autoridade; adapters não podem enfraquecê-los nem contorná-los.
-- Contratos de integração devem definir capacidades, pré-condições, autorização, erros, idempotência quando aplicável, evidências e testes de conformidade.
+- Contratos de integração devem definir capacidades, targets, pré-condições, autorização, resultados, erros, idempotência quando aplicável, evidências e testes de conformidade. O ALDC deve validar compatibilidade e autorização antes de executar efeitos externos.
 - Cada adapter traduz a semântica do sistema externo e declara precisamente o que consegue executar e verificar.
 - Regras que alterem autoridade, risco, critérios de qualidade ou significado de uma decisão pertencem ao modelo de políticas do ALDC, não a uma implementação oculta em adapter.
 - Adapters oficiais fazem parte do produto e passam pelos controles SLDC e de governança aplicáveis. Extensões de terceiros podem ser opcionais, mas não podem declarar conformidade sem passar pelos contratos e testes publicados.
