@@ -614,7 +614,7 @@ A recuperação abre uma nova thread de trabalho vinculada à tentativa falha e 
 
 A falha de uma tentativa não implica, por si só, que a Change esteja terminalmente falha. A Change continua aberta enquanto houver correção ou trabalho exigido. O estado consolidado da Change deve representar se o trabalho continua executável, está bloqueado ou aguarda ação; o histórico de tentativas registra as falhas ocorridas. Não existe encerramento parcial da Change.
 
-A política de repetição deve permitir novas tentativas automáticas de recuperação, mas sempre com limite configurável por contexto e tipo de operação. Atingido esse limite, novas tentativas automáticas são suspensas e uma decisão humana é solicitada. Esse limite não se confunde com as tentativas de verificação de condições externas, que possuem política própria. Nenhuma repetição apaga ou substitui o registro de uma tentativa falha.
+A política de repetição deve permitir novas tentativas automáticas de recuperação, mas sempre com limite configurável por contexto e tipo de operação. Atingido esse limite, novas tentativas automáticas são suspensas e uma decisão humana é solicitada. Uma vez autorizada a continuação, o humano pode determinar quantas novas tentativas forem necessárias, sem teto numérico imposto pelo ALDC; cada tentativa permanece sujeita às políticas aplicáveis e ao registro de auditoria. Esse limite não se confunde com as tentativas de verificação de condições externas, que possuem política própria. Nenhuma repetição apaga ou substitui o registro de uma tentativa falha.
 
 
 ## 10. Limites de implementação e integração com ALDC
