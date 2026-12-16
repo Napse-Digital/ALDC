@@ -36,8 +36,69 @@ def frontmatter(path: Path) -> tuple[dict[str, str], list[str]]:
     return values, errors
 
 
+
+CONTRACT_ID = re.compile(r"^NAPSE-[A-Z]+-\d{3}$")
+CONTRACT_STATUSES = {"draft", "proposed", "approved", "deprecated", "retired"}
+CONTRACT_FIELDS = ("id", "version", "status", "owner", "approver", "scope", "consumers")
+CONTRACT_SECTIONS = (
+    "## Purpose",
+    "## Scope and exclusions",
+    "## Normative requirements",
+    "## Actors and trust boundaries",
+    "## Threats and failure modes",
+    "## Enforcement",
+    "## Evidence and conformance tests",
+    "## Exceptions",
+    "## Compatibility and migration",
+    "## Change log",
+)
+
+
+def validate_governance_contracts(root: Path = ROOT) -> list[str]:
+    """Validate contract metadata and required normative sections, not policy correctness."""
+    directory = root / "governance" / "napse"
+    if not directory.exists():
+        return []
+
+    errors: list[str] = []
+    contract_files = sorted(
+        path for path in directory.glob("*.md") if path.name != "README.md"
+    )
+    seen_ids: set[str] = set()
+    for path in contract_files:
+        relative = path.relative_to(root)
+        meta, parse_errors = frontmatter(path)
+        errors.extend(f"{relative}: {error}" for error in parse_errors)
+        for field in CONTRACT_FIELDS:
+            if not meta.get(field):
+                errors.append(f"{relative}: missing frontmatter field {field}")
+        contract_id = meta.get("id", "")
+        if contract_id and not CONTRACT_ID.fullmatch(contract_id):
+            errors.append(f"{relative}: id must match NAPSE-<DOMAIN>-NNN")
+        if contract_id in seen_ids:
+            errors.append(f"{relative}: duplicate contract id {contract_id}")
+        seen_ids.add(contract_id)
+
+        if meta.get("status") not in CONTRACT_STATUSES:
+            errors.append(f"{relative}: invalid contract status")
+        content = path.read_text(encoding="utf-8")
+        for section in CONTRACT_SECTIONS:
+            if section not in content:
+                errors.append(f"{relative}: missing required section {section}")
+
+        if meta.get("status") == "approved":
+            for field in ("owner", "approver", "effective_date", "approval_record"):
+                value = meta.get(field, "")
+                if not value or value in {"pending-designation", "unassigned", "null", "none"}:
+                    errors.append(
+                        f"{relative}: approved contract requires valid {field}"
+                    )
+    return errors
+
+
 def validate_repository(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
+    errors.extend(validate_governance_contracts(root))
     skill_files = sorted((root / "skills").glob("*/SKILL.md"))
     seen_names: set[str] = set()
 
@@ -102,10 +163,11 @@ def validate_repository(root: Path = ROOT) -> list[str]:
         errors.append("prompts/README.md is missing")
 
     # Check relative links in the two canonical catalogs and the root entrypoint.
-    for relative_doc in ("README.md", "skills/README.md", "prompts/README.md"):
+    for relative_doc in ("README.md", "skills/README.md", "prompts/README.md", "governance/napse/README.md", "aldc/README.md"):
         doc = root / relative_doc
         if not doc.exists():
-            errors.append(f"{relative_doc} is missing")
+            if relative_doc in {"README.md", "skills/README.md", "prompts/README.md"}:
+                errors.append(f"{relative_doc} is missing")
             continue
         for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
             target = target.split("#", 1)[0].split("?", 1)[0].strip()
@@ -114,6 +176,18 @@ def validate_repository(root: Path = ROOT) -> list[str]:
             resolved = (doc.parent / target).resolve()
             if not resolved.exists():
                 errors.append(f"{relative_doc}: broken local link {target}")
+
+    contract_dir = root / "governance" / "napse"
+    if contract_dir.exists():
+        for doc in sorted(contract_dir.glob("*.md")):
+            if doc.name == "README.md":
+                continue
+            for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+                target = target.split("#", 1)[0].split("?", 1)[0].strip()
+                if not target or re.match(r"^(https?://|mailto:|tel:)", target):
+                    continue
+                if not (doc.parent / target).resolve().exists():
+                    errors.append(f"{doc.relative_to(root)}: broken local link {target}")
 
     return errors
 
