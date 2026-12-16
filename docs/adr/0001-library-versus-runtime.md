@@ -10,7 +10,7 @@
 
 O ALDC está na Fase 0: definição de requisitos, domínio e arquitetura de referência. Portanto, decisões anteriores que tratavam o projeto como uma biblioteca de definições não constituem uma restrição arquitetural válida para o produto que está sendo especificado.
 
-O objetivo do ALDC é ser um sistema open source, plug-and-play e reutilizável, capaz de conduzir, controlar, verificar e registrar o ciclo de vida completo de software e agentes, em repositórios novos ou existentes. Seu escopo não termina em documentar práticas, gerar código, abrir um pull request ou iniciar um pipeline: deve assegurar que o trabalho aprovado passe pelos controles de engenharia e resulte em software efetivamente entregue, com qualidade verificável e deploy concluído no ambiente-alvo declarado.
+O objetivo do ALDC é ser um sistema open source, plug-and-play e reutilizável, capaz de identificar, conduzir, controlar, verificar e registrar o ciclo de vida de software e agentes, em projetos e repositórios novos ou existentes. Sua responsabilidade central cobre o trabalho até o deploy verificado no ambiente-alvo declarado. O ALDC também pode continuar atuando após o deploy para agentes/projetos explicitamente configurados, sem se tornar um monitor obrigatório de toda implantação.
 
 O sistema também deve respeitar os requisitos de governança definidos pela Napse para o desenvolvimento e a operação do próprio ALDC. Esses requisitos não podem existir apenas como recomendações em prompts ou documentos: quando aplicáveis, precisam ser representados em políticas, gates, autorizações e evidências executáveis.
 
@@ -18,12 +18,12 @@ Uma distinção permanece essencial: o ALDC pode controlar e verificar operaçõ
 
 ## Requirements and constraints
 
-- **Lifecycle coverage:** suportar o ciclo de vida de software e agentes, da concepção à construção, validação, release, deploy, verificação pós-deploy e operação, incluindo manutenção, rollback, suspensão e revogação quando aplicáveis.
+- **Lifecycle coverage:** suportar o ciclo de vida de software e agentes até o deploy verificado; permitir, de forma configurável, atuação pós-deploy, suspensão, reativação, aposentadoria e revogação quando aplicáveis.
 - **Delivery outcome:** uma mudança só pode ser declarada entregue quando os critérios de aceitação forem satisfeitos, o deploy no alvo declarado tiver sido concluído e as verificações pós-deploy exigidas tiverem produzido evidência válida. Um pipeline iniciado ou um artefato compilado não equivalem a deploy concluído.
 - **Code quality:** estabelecer e executar gates verificáveis e configuráveis para qualidade do código, testes, análise estática, segurança, dependências, revisão, rastreabilidade e demais critérios definidos para o projeto. Código que não satisfaça os critérios não pode avançar como entrega aprovada.
 - **Clean engineering:** preservar mudanças mínimas e justificadas, eliminar artefatos temporários e resíduos de trabalho, manter histórico e estrutura coerentes e impedir que a conclusão de uma mudança deixe branches, PRs ou recursos operacionais abandonados quando o fluxo exigir seu encerramento.
 - **Governance:** o desenvolvimento, a revisão, a autorização, a liberação e a operação do próprio ALDC devem respeitar os requisitos de governança Napse aplicáveis. Os controles devem ser executáveis e comprováveis, com autoridade explícita, aprovação humana nos gates exigidos, segregação de permissões e trilha de auditoria.
-- **Portability:** funcionar em repositórios novos e existentes, sem pressupor linguagem, framework, provedor de modelo, harness, runtime, CI/CD, cloud ou plataforma de deploy específicos.
+- **Portability:** funcionar em projetos e repositórios novos e existentes sem impor linguagem, framework, provedor de modelo, runtime, CI/CD, cloud ou plataforma de deploy aos projetos gerenciados. A implementação do próprio orquestrador ALDC adota LangChain, Deep Agents e LangGraph, conforme ADR-0002.
 - **Open source:** interfaces, contratos, capacidades, limites, critérios de conformidade, processo de contribuição e proveniência das releases devem ser públicos e versionados.
 - **Autonomy and cost:** priorizar execução local-first quando tecnicamente possível; nenhum serviço proprietário, telemetria ou cloud deve ser requisito obrigatório do Core.
 - **Honest capability boundary:** cada integração deve declarar capacidades, pré-condições e limitações. O ALDC não pode prometer deploy em um alvo para o qual não possua integração compatível e autorização suficiente.
@@ -33,7 +33,7 @@ Uma distinção permanece essencial: o ALDC pode controlar e verificar operaçõ
 
 Definir o ALDC como um **produto integrado, modular e extensível**, com uma distribuição oficial e um repositório principal. O produto inclui os mecanismos necessários para orquestrar e controlar o ciclo de vida, aplicar políticas, executar operações autorizadas, validar qualidade, realizar deploy e verificar a entrega.
 
-A arquitetura deve separar responsabilidades por módulos e contratos explícitos. Essa separação não implica fragmentar o produto em repositórios ou serviços independentes. A topologia física — um ou vários processos, serviços auxiliares ou executores remotos — será definida por requisitos demonstráveis de segurança, isolamento, disponibilidade, escala ou operação, e não por preferência abstrata.
+A arquitetura deve separar responsabilidades por módulos e contratos explícitos. Essa separação não implica fragmentar o produto em repositórios ou serviços independentes. O agente-orquestrador do ALDC usa Deep Agents como harness, LangGraph como runtime/workflow engine e componentes LangChain para modelos e ferramentas. LangSmith é uma integração opcional de tracing, observabilidade e avaliação, nunca requisito para executar o Core. Essa escolha interna não é imposta aos projetos gerenciados. A topologia física — um ou vários processos, serviços auxiliares ou executores remotos — será definida por requisitos demonstráveis de segurança, isolamento, disponibilidade, escala ou operação, e não por preferência abstrata.
 
 A decomposição lógica inicial inclui:
 
@@ -78,11 +78,11 @@ Para consumidores externos, o ALDC deve permitir políticas e perfis de governan
 - Não impor que todos os componentes executem em um único processo.
 - Não exigir instalação de todas as integrações para usar o Core.
 - Não exigir cloud, serviços proprietários ou telemetria.
-- Não fixar um provedor de modelo, harness ou runtime específico.
+- Não impor aos projetos gerenciados o harness, runtime, linguagem ou provedor usados pelo próprio orquestrador ALDC.
 - Não afirmar deploy universal sem integração, ambiente, credenciais, autorização e evidências compatíveis.
 - Não tratar documentação, prompts ou skills como substitutos de enforcement executável.
 
-## Consequences
+### Managed-project technology boundary\n\nO ALDC não seleciona a stack dos projetos consumidores. Adapters declaram capacidades e limites para interagir com frameworks, repositórios, ferramentas, runtimes, CI/CD e plataformas de deploy distintos. Um projeto pode usar CrewAI, por exemplo, enquanto o orquestrador ALDC continua executando sobre Deep Agents e LangGraph.\n\n### Post-deployment boundary\n\nDeploy verificado é o marco central de entrega. A operação posterior permanece primariamente sob o framework/plataforma operacional do projeto. Quando configurado, o ALDC pode consumir sua observabilidade e executar atividades autorizadas de ciclo de vida; essa atuação não é universal nem substitui a operação nativa.\n\n## Consequences
 
 - O ALDC assume responsabilidade pelo resultado do ciclo sob seu escopo: qualidade verificada e entrega/deploy confirmados, ou bloqueio/falha explicitamente demonstrados.
 - O produto exige mecanismos executáveis de governança, qualidade, execução, deploy, verificação e auditoria; uma biblioteca de documentos isolada não satisfaz o objetivo.
