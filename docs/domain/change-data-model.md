@@ -31,7 +31,10 @@ Este documento deriva das decisões D1–D9 do ADR-001 Rev. 1. O repositório j�
 ```mermaid
 flowchart TB
     C["Change"] --> SR["ScopeRevision"]
-    C --> GP["GovernanceProfile"]
+    C --> CU["ChangeWorkUnit"]
+    C <--> CR["ChangeRelation"]
+    C --> TR["TargetRef"]
+    TR --> GP["GovernanceProfile"]
     C --> GF["ContextFact"]
     C --> CA["ChangeAssessment"]
     C --> CL["Claim"]
@@ -65,7 +68,8 @@ flowchart TB
     OE --> GEVAL["GateEvaluation"]
 
     ACT["Actor"] --> RA["RoleAssignment"]
-    ACT --> AD
+    ACT --> AD["AuthorityDecision"]
+    AD --> AG["AuthorizationGrant"]
     AD --> W["Waiver"]
     OI --> W
 
@@ -94,7 +98,7 @@ Atributos semânticos:
 | `created_by` | Actor que iniciou o registro. |
 | `created_at` | Momento de criação. |
 | `derived_from` | Relação opcional com uma Change de origem. |
-| `targets` | Sistemas, produtos, repositórios, ambientes ou destinos pretendidos. |
+| `targets` | Referências tipadas a sistemas, produtos, repositórios, ambientes ou destinos pretendidos. |
 
 Regras:
 
@@ -103,6 +107,8 @@ Regras:
 - Uma Change delivery possui escopo de integração explícito e obrigações conforme o contexto.
 - Issue, branch, commit, PR e release são referências ou artefatos associados; não são a Change.
 - O ciclo de vida da Change não é o estado de seus gates.
+
+Um TargetRef identifica um destino técnico ou operacional por tipo, provedor e identificador estável (por exemplo, repositório, serviço, ambiente, registry ou projeto). O nome do target não deve ser usado como substituto do seu escopo ou do GovernanceProfile aplicável.
 
 Vocabulário de ciclo de vida definido no ADR-001: `proposed`, `investigating`, `planned`, `authorized`, `implementing`, `verified`, `accepted`, `integrated`, `released` e `closed`. A sequência disponível depende do regime: uma Change exploratória pode encerrar sem integração ou release; uma Change delivery percorre as transições compatíveis com seu target. Esses estados não substituem os estados dos gates nem do conhecimento.
 
@@ -399,7 +405,16 @@ Nenhuma PolicyRule, ObligationInstance ou Waiver pode reduzir ou dispensar essas
 
 Atribuição de papel não é aprovação. Uma pessoa pode ter autoridade para aceitar mudanças em um projeto e não ter autoridade para conceder waiver em outro.
 
-### AuthorizationGrant — concessão de autorização
+Regras:
+
+- revisão independente é humana e não pode ser executada por agente;
+- quando exigida, o revisor não coincide com nenhum autor da Change;
+- em ambiente solo, política local pode admitir autorrevisão estruturada para escopos de baixo risco; o registro deve identificá-la como autorrevisão, nunca como independente;
+- mudanças de alto impacto ou alto risco não dispensam controles essenciais por ausência de terceiro. A política deve exigir evidência técnica rigorosa e, quando houver julgamento humano independente material, revisão externa ou outro mecanismo autorizado que realmente cubra essa propriedade; testes automatizados não substituem julgamento humano por presunção;
+- agente não aprova a própria mudança, não concede waiver e não dispensa gates unilateralmente;
+- autorização é separada da execução: um sistema automatizado pode executar uma integração já autorizada, sem se tornar a autoridade que a autorizou.
+
+### 3.17 AuthorizationGrant — concessão de autorização
 
 Representa a permissão concreta emitida por uma AuthorityDecision aprovada. É distinta da decisão histórica que a originou.
 
@@ -418,15 +433,6 @@ Estados do ciclo de autorização definidos no ADR: `active`, `expired`, `revoke
 Uma autorização para criar Issues e Project items, por exemplo, não é autorização genérica para qualquer escrita no GitHub. Ela deve estar vinculada ao plano exato, às operações e aos targets autorizados. Alteração de plano/hash ou target exige nova decisão/grant.
 
 Se a execução puder produzir efeitos parciais em vários sistemas, o consumo do grant deve ser ligado a um registro de execução ou evidência equivalente, com idempotência, resultado parcial e artefatos efetivamente criados. Não inferir execução bem-sucedida apenas porque o grant foi emitido.
-
-Regras:
-
-- revisão independente é humana e não pode ser executada por agente;
-- quando exigida, o revisor não coincide com nenhum autor da Change;
-- em ambiente solo, política local pode admitir autorrevisão estruturada para escopos de baixo risco; o registro deve identificá-la como autorrevisão, nunca como independente;
-- mudanças de alto impacto ou alto risco não dispensam controles essenciais por ausência de terceiro. A política deve exigir evidência técnica rigorosa e, quando houver julgamento humano independente material, revisão externa ou outro mecanismo autorizado que realmente cubra essa propriedade; testes automatizados não substituem julgamento humano por presunção;
-- agente não aprova a própria mudança, não concede waiver e não dispensa gates unilateralmente;
-- autorização é separada da execução: um sistema automatizado pode executar uma integração já autorizada, sem se tornar a autoridade que a autorizou.
 
 ### 3.18 Waiver — exceção formal
 
