@@ -12,7 +12,7 @@ This roadmap is based on [the maturity comparison](2026-12-16-maturity-compariso
 - [x] Record the library/runtime separation as an ADR.
 - [x] Add validator for skill and prompt metadata, catalog completeness and canonical local links.
 - [x] Add CI workflow and unit tests for the validator.
-- [ ] Verify the CI workflow passes on GitHub.
+- [x] Verify the CI workflow passes on GitHub.
 - [ ] Add frontmatter validation for every platform adapter when one is introduced.
 
 **Exit evidence:** GitHub Actions green on pull requests; all catalog and metadata checks pass.
@@ -34,8 +34,8 @@ This roadmap is based on [the maturity comparison](2026-12-16-maturity-compariso
 
 **Objective:** each behavior has one canonical procedural source.
 
-- [ ] Reduce SLDC stage prompts to invocation wrappers that reference the canonical skill for the procedure.
-- [ ] Keep ALDC stage prompts as proposed until equivalent ALDC skills or executable services exist.
+- [x] Reduce SLDC stage prompts to invocation wrappers that reference the canonical skill for the procedure.
+- [x] Keep ALDC stage prompts as proposed until equivalent ALDC skills or executable services exist.
 - [ ] Add automated checks that prompt wrappers reference valid skills.
 - [ ] Clarify which lifecycle gates are required by risk and which are optional.
 
@@ -68,4 +68,4 @@ This roadmap is based on [the maturity comparison](2026-12-16-maturity-compariso
 
 ## Priority rationale
 
-P0 is implemented in this branch except for checking the first remote CI run. P1 is partially implemented. P2–P4 remain planned because they need further validation or a concrete consumer/runtime target. No distribution, issue publication or runtime permission was assumed.
+P0 is implemented and the latest PR commit has a green GitHub Actions run. P1 is partially implemented. P2–P4 remain planned because they need further validation or a concrete consumer/runtime target. No distribution, issue publication or runtime permission was assumed.
