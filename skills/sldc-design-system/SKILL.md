@@ -1,6 +1,9 @@
 ---
 name: sldc-design-system
 description: Define, audit, document, implement or evolve a reusable design system across digital products.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Design System Engineering
