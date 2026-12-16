@@ -1,6 +1,9 @@
 ---
 name: sldc-reverse-engineering
 description: Analyze an existing application or website as a black box to infer structure, behavior, interfaces and constraints for authorized maintenance or reimplementation.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Reverse Engineering
