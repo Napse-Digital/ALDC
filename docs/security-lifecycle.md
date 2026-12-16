@@ -126,3 +126,15 @@ Uma mudança está pronta quando:
 5. riscos residuais, testes não executados e limites conhecidos foram declarados.
 
 **PASS** significa que há evidência. **N/A** exige motivo. **WAIVED** exige responsável e prazo. **BLOCKED** impede avanço quando o risco não foi resolvido ou aceito por quem tem autoridade.
+
+
+## Criptografia e crypto-agility
+
+Mudanças envolvendo criptografia, tokens, senhas, assinatura, KMS, certificados ou troca de chaves devem ser classificadas como alto risco (normalmente R3) e revisadas com a skill `sldc-crypto-agility-pqc`.
+
+Consulte:
+- `standards/cryptography/crypto-agility-pqc.md` para requisitos arquiteturais;
+- `standards/cryptography/crypto-inventory.yaml` para inventário não secreto;
+- `skills/sldc-crypto-agility-pqc/SKILL.md` para o procedimento de revisão.
+
+Não assuma que um identificador híbrido, JWT/JWKS ou biblioteca oferece suporte PQC sem especificação, implementação e interoperabilidade verificadas. ML-KEM é encapsulamento de chaves; ML-DSA é assinatura; nenhum deles substitui sozinho o protocolo completo de proteção de dados.

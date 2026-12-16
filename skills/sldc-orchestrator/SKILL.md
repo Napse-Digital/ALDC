@@ -97,3 +97,16 @@ Consulte `docs/security-lifecycle.md` para classificar a mudança em R0–R3 e s
 - Na verificação, selecione scanners e testes pela stack e pelo artefato; não imponha ferramentas sem contexto.
 - Antes de release, confirme evidências de supply chain, staging e runtime que correspondam ao perfil.
 - Não declare segurança aprovada apenas porque um scanner terminou sem findings.
+
+
+## Roteamento para crypto-agility e ALDC
+
+| Pedido/necessidade | Artefato/skill |
+|---|---|
+| Criptografia, tokens, senhas, assinatura, KMS, rotação, PQC ou crypto debt | `sldc-crypto-agility-pqc` + `standards/cryptography/crypto-agility-pqc.md` |
+| Criar ou revisar um agente como unidade operacional | `aldc/README.md`, `templates/agent-manifest.yaml` e `templates/agent-evaluation.md` |
+| Criar prompt reutilizável | `prompts/README.md` + `templates/prompt.md` |
+| Criar ou alterar contrato universal Napse | `governance/napse/README.md` + `templates/governance-contract.md`; exigir autoridade de aprovação |
+| Propor padrão de design de sistema | `standards/system-design/README.md` + `templates/system-design-pattern.md` |
+
+Não confunda o ciclo de software (SLDC) com o ciclo do agente (ALDC). Código/runtime continua sob SLDC; identidade, capacidades, prompts, avaliações e operação do agente também precisam dos controles ALDC.

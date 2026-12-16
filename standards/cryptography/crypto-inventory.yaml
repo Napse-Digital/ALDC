@@ -1,0 +1,20 @@
+schema_version: 1
+status: template
+owner: unassigned
+last_reviewed: null
+entries: []
+# Example entry shape (use non-secret references only):
+# - id: customer-record-encryption
+#   purpose: data-encryption
+#   data_classification: confidential
+#   confidentiality_horizon: long-lived
+#   abstraction: EncryptionService
+#   algorithm_policy: approved-aead-policy
+#   envelope_format: encrypted-field-v1
+#   key_provider: kms-adapter
+#   key_reference: customer-data-key-current
+#   library: provider-managed
+#   legacy: []
+#   migration_plan: null
+#   owner: team-name
+#   status: proposed

@@ -1,0 +1,38 @@
+schema_version: 1
+agent:
+  id: agent-id
+  version: 0.1.0
+  status: draft
+  owner: unassigned
+  mission: ""
+  non_goals: []
+identity:
+  principal_type: service
+  authentication: ""
+authorization:
+  policy_ref: ""
+  capabilities: []
+context:
+  trusted_sources: []
+  untrusted_sources: []
+memory:
+  enabled: false
+  retention_policy_ref: null
+  deletion_policy_ref: null
+execution:
+  model_policy_ref: ""
+  prompt_refs: []
+  skill_refs: []
+  tool_refs: []
+  network_policy_ref: ""
+  resource_limits: {}
+human_oversight:
+  approval_required_for: []
+  prohibited_actions: []
+evaluation:
+  suite_ref: ""
+  release_threshold: ""
+operations:
+  audit_policy_ref: ""
+  suspend_procedure_ref: ""
+  rollback_procedure_ref: ""
