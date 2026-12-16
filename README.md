@@ -252,6 +252,8 @@ Consulte [docs/workflow.md](docs/workflow.md) para a definição detalhada de ca
 
 - [Comparação de maturidade com Matt Pocock](docs/assessment/2026-12-16-maturity-comparison.md)
 - [Roadmap de melhoria](docs/assessment/improvement-roadmap.md)
+- [Modelo conceitual de dados do SLDC](docs/domain/change-data-model.md) — proposto, sem runtime.
+- [Piloto retrospectivo do modelo em projetos Napse](docs/assessment/2026-12-16-sldc-model-retrospective-pilot.md) — três PRs reais; não é validação operacional.
 - [Padrão de autoria de skills](docs/skill-authoring.md)
 - [Glossário do domínio](GLOSSARY.md)
 
