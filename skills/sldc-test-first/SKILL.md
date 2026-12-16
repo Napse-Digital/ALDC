@@ -1,6 +1,9 @@
 ---
 name: sldc-test-first
 description: Converte critérios de aceitação em testes antes de implementar comportamento. Use para features, bugs e mudanças contratuais.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Test First
