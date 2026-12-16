@@ -74,3 +74,26 @@ Cada projeto consumidor deve manter um arquivo próprio (por exemplo, `docs/proj
 - permissões que o agente recebe.
 
 Este kit não inventa comandos de build para projetos cuja stack ainda não foi definida.
+
+
+## Segurança ao longo do ciclo
+
+A lista abaixo complementa a matriz de capacidades. Selecione ferramentas conforme stack, exposição e perfil R0–R3 definido em `docs/security-lifecycle.md`.
+
+| Capacidade | Aplicação | Exemplos | Evidência esperada |
+|---|---|---|---|
+| Secret scanning local | Recomendado para todo repositório com commits | Gitleaks, detect-secrets, hooks pre-commit | Commit bloqueado quando segredo novo é detectado; CI repete a verificação |
+| SAST | Código executável; aprofundar em R2/R3 | Semgrep, CodeQL, Bandit, analisadores nativos | Findings triados e associados ao commit |
+| SCA e licença | Dependências de build/runtime | Dependabot, OSV-Scanner, Trivy, Snyk | CVEs, alcance, correção e licença avaliados |
+| Contract/schema testing | APIs, eventos, jobs e ferramentas | OpenAPI, JSON Schema, Zod, Pydantic | Payload inválido rejeitado sem vazamento de detalhes internos |
+| Fuzz/property testing | Parser, protocolo, serialização ou entrada complexa | Hypothesis, fast-check, Jazzer, libFuzzer | Corpus, limites e falhas reproduzíveis |
+| IaC/container scanning | Quando houver imagens, manifests ou IaC | Trivy, Checkov, Hadolint | Configuração e findings revisados |
+| DAST | Aplicações HTTP em staging autorizado | OWASP ZAP; Nuclei com templates revisados | Escopo, relatório e triagem |
+| SBOM/proveniência/assinatura | Distribuição de artefatos ou risco de supply chain relevante | Syft, CycloneDX, SPDX, Sigstore/Cosign | Componentes e origem do artefato verificáveis |
+| Secret manager | Serviços implantados com secrets | Vault, Infisical, cloud secret manager | Secrets separados por ambiente, acesso mínimo e rotação |
+| Runtime detection | Workloads/containers críticos ou execução dinâmica | Falco, mecanismos nativos da plataforma | Eventos relevantes, alertas e runbook testados |
+| WAF/rate limiting | Serviço exposto sujeito a abuso | WAF da plataforma, gateway, middleware | Limites testados e alertas observáveis |
+
+Assinatura GPG/SSH de commits é uma política de identidade e integridade que pode ser exigida por equipe, compliance ou cadeia de contribuição. Não substitui revisão, proteção de branch ou assinatura de artefato.
+
+Não adote Distroless, Alpine, gVisor, Firecracker, WAF ou RASP por checklist. Escolha imagens e isolamento considerando compatibilidade, depuração, threat model e capacidade operacional. A ausência de uma ferramenta não é automaticamente uma lacuna se o controle equivalente estiver demonstrado.
