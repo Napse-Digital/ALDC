@@ -1,10 +1,10 @@
-# Engineering Systems Library — SLDC + ALDC + Napse Governance
+# ALDC — Agent Lifecycle Development & Control
 
 Biblioteca versionada de engenharia, arquitetura, segurança, prompts, skills e contratos para projetar, construir, avaliar e operar software e sistemas de agentes.
 
 Este repositório é a **fonte de padrões e artefatos reutilizáveis**. Não é, por si só, um runtime de agentes, um policy engine ou uma plataforma de deploy. As definições aqui armazenadas precisam ser aplicadas e verificadas pelos sistemas que as consomem.
 
-## 1. O que este repositório organiza
+## 1. O que o produto ALDC governa
 
 | Camada | Pergunta que responde | Conteúdo |
 |---|---|---|
