@@ -61,7 +61,7 @@ O ALDC possui seu próprio agente-orquestrador. Sua implementação adotará o e
 - Cada falha de tentativa gera uma thread de recuperação vinculada à tentativa anterior, com explicação do motivo conhecido, escopo afetado e evidências disponíveis.
 - A recuperação pode iniciar automaticamente uma nova tentativa, preservando integralmente o histórico e sem sobrescrever resultados anteriores.
 - A repetição automática é limitada por uma política configurável, aplicável ao contexto da Change e ao tipo de operação. O ALDC não define um número universal de tentativas.
-- Ao atingir o limite configurado, o ALDC interrompe novas tentativas automáticas e solicita decisão/aprovação humana para continuar, alterar a estratégia ou encerrar/cancelar a Change.
+- Ao atingir o limite configurado, o ALDC interrompe novas tentativas automáticas e solicita decisão humana. A partir dessa autorização, o humano pode determinar novas tentativas sem limite numérico imposto pelo ALDC, inclusive decidir se a estratégia deve ser mantida ou alterada, ou se a Change deve ser encerrada/cancelada. Cada tentativa continua sujeita às políticas de segurança e autorização aplicáveis e deve ser registrada.
 - O limite de repetição de trabalho corretivo é distinto das tentativas limitadas de verificação de uma condição externa; ambas devem respeitar rate limits e evitar loops indefinidos.
 
 
