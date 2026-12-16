@@ -84,10 +84,16 @@ O agente deve selecionar a skill pelo tipo de trabalho, não carregar todas por 
 | [sldc-intake](skills/sldc-intake/SKILL.md) | Problema, escopo, usuário ou critérios de aceitação estão indefinidos | A demanda já está clara e limitada |
 | [sldc-domain-architecture](skills/sldc-domain-architecture/SKILL.md) | Mudança afeta domínio, contratos, dados, módulos ou fronteiras | Mudança editorial ou local sem impacto estrutural |
 | [sldc-test-first](skills/sldc-test-first/SKILL.md) | Novo comportamento, correção de bug ou regra de negócio | Documentação ou mudança sem comportamento testável |
+| [sldc-grill-with-docs](skills/sldc-grill-with-docs/SKILL.md) | Explorar decisões de produto/domínio antes da spec | Requisito já está resolvido |
+| [sldc-to-spec](skills/sldc-to-spec/SKILL.md) | Transformar decisões resolvidas em spec | Ainda existem decisões materiais abertas |
+| [sldc-to-tickets](skills/sldc-to-tickets/SKILL.md) | Decompor spec em fatias verticais multi-sessão | Mudança cabe em uma sessão |
+| [sldc-prototype](skills/sldc-prototype/SKILL.md) | Pergunta exige experimento executável/visual | Evidência documental já resolve |
+| [sldc-diagnosing-bugs](skills/sldc-diagnosing-bugs/SKILL.md) | Bug difícil, intermitente ou regressão | Defeito óbvio com teste reproduzível |
 | [sldc-implementation](skills/sldc-implementation/SKILL.md) | Plano e critérios estão definidos e há autorização para editar | Ainda falta decidir o que construir |
 | [sldc-review-quality](skills/sldc-review-quality/SKILL.md) | Revisar diff, testes, legibilidade, regressões e qualidade | Ainda não existe implementação ou artefato para revisar |
 | [sldc-security-review](skills/sldc-security-review/SKILL.md) | Mudança R2/R3, autenticação, autorização, dados sensíveis, integrações, rede, infra ou agentes | Mudança sem superfície relevante de segurança |
 | [sldc-release-operations](skills/sldc-release-operations/SKILL.md) | Preparar release, deploy, rollout, observabilidade ou rollback | A tarefa termina em desenvolvimento local |
+| [sldc-retro](skills/sldc-retro/SKILL.md) | Melhorar ambiente de engenharia após sessão | Retrospectiva de produto/negócio (use G8) |
 
 ### Skills especializadas
 
