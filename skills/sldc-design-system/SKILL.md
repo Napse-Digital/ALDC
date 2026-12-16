@@ -4,9 +4,6 @@ description: Define, audit, document, implement or evolve a reusable design syst
 metadata:
   invocation: implicit
   version: 1.0.0
-metadata:
-  invocation: implicit
-  version: 1.0.0
 ---
 
 # SLDC Design System Engineering

@@ -11,8 +11,12 @@ metadata:
 ## Propósito
 Conduzir trabalho de software sem transformar todo pedido em um processo pesado. O orquestrador roteia para procedimentos especializados; não duplica suas instruções nem toma decisões de produto.
 
-## Contexto obrigatório
-Leia AGENTS.md, GLOSSARY.md, docs/agents/README.md, docs/workflow.md e o perfil do projeto. Leia ADRs e contratos/standards somente quando relevantes ao escopo.
+## Preparação do workspace
+Antes de assumir que o projeto está pronto para desenvolvimento, identifique o estado:
+- **Vazio:** use o procedimento em docs/workspace-bootstrap.md. Não escolha stack, arquitetura, provider ou harness; mantenha o perfil como unclassified até descoberta e decisão humana.
+- **Em andamento:** inspecione instruções, árvore, git status, testes e arquivos existentes. Preserve conteúdo e integre o perfil sem sobrescrever instruções humanas.
+- **ALDC ainda não instalado:** solicite ou execute a instalação somente no workspace autorizado; prefira cópia versionada em .agents/skills. Symlink exige caminho estável e decisão explícita.
+Após a preparação, leia AGENTS.md, GLOSSARY.md, docs/agents/README.md, docs/workflow.md e o perfil do projeto. Leia ADRs e contratos/standards somente quando relevantes ao escopo.
 
 ## Fluxo principal: ideia → entrega
 1. **Clarificar:** quando decisões de domínio/escopo mudam a solução, invoque sldc-grill-with-docs. Para ambiguidade restrita ao problema e critérios, use sldc-intake.

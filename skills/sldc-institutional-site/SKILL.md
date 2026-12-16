@@ -4,9 +4,6 @@ description: Plan and build a multi-page institutional website explaining an org
 metadata:
   invocation: implicit
   version: 1.0.0
-metadata:
-  invocation: implicit
-  version: 1.0.0
 ---
 
 # SLDC Institutional Website

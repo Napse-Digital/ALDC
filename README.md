@@ -258,3 +258,17 @@ Consulte [docs/workflow.md](docs/workflow.md) para a definição detalhada de ca
 - [Glossário do domínio](GLOSSARY.md)
 
 O repositório valida automaticamente metadados, catálogos e links de entrada via GitHub Actions. Essa validação garante integridade documental, não qualidade comportamental ou enforcement de runtime.
+
+
+## 10. Preparar um workspace novo ou existente
+
+Use o bootstrap sem escolher stack, arquitetura, LLM ou harness por inferência:
+
+```bash
+python scripts/aldc.py init ../meu-projeto --mode empty
+python scripts/aldc.py init ../projeto-existente --mode existing
+```
+
+O modo vazio exige diretório vazio. O modo existente preserva arquivos e skills já presentes. A instalação padrão copia skills para `.agents/skills/`; symlink é opcional. Para detalhes, limites e integração com Codex, Deep Agents ou outro harness, consulte [bootstrap de workspace](docs/workspace-bootstrap.md) e [contrato de adapters](docs/harness-adapters.md).
+
+ALDC é independente do provedor de modelo. `aldc.config.toml` registra metadados de configuração, mas não autentica nem executa modelos. O runtime consumidor seleciona o provider/model e aplica permissões e aprovações fora do LLM.
