@@ -1,6 +1,9 @@
 ---
 name: sldc-web-scraping
 description: Plan and implement reliable, respectful web data extraction from authorized public or owned sources.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Web Scraping

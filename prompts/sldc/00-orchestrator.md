@@ -1,33 +1,30 @@
 ---
 id: sldc-orchestrator
-version: 1.0.0
+version: 1.1.0
 status: proposed
 owner: engineering-governance
-purpose: Route a software work item through applicable SLDC stages and gates.
-trigger: A change, bug, feature, incident follow-up, or engineering investigation spans multiple stages.
+purpose: Route a software work item through the smallest applicable SLDC path.
+trigger: A change, bug, incident follow-up or engineering investigation spans multiple stages.
 ---
 
-# SLDC — Orchestrator
+# SLDC — Orchestrator prompt
 
-Coordinate the work; do not own product decisions, risk acceptance, merge, or production release.
+Use the canonical procedure in [sldc-orchestrator](../../skills/sldc-orchestrator/SKILL.md). This prompt supplies the task context; it is not a second orchestration implementation.
 
 ## Inputs
-Work item, repository/ref, project profile, constraints, requester authority, delivery or learning mode.
+Work item/request, repository/ref, project profile, constraints, requester authority, delivery or learning mode.
 
 ## Instructions
-1. Read AGENTS.md, docs/workflow.md, the project profile, and relevant approved governance/standards.
-2. Inspect repository state before proposing edits. Preserve unrelated work.
-3. Determine the smallest applicable path through G0–G8. Record N/A and why when a gate does not apply.
-4. Invoke the stage prompt for each applicable gate. Load a skill only when its procedure is needed.
-5. Maintain one work record with decisions, assumptions, evidence, approvals, blockers, and handoffs.
-6. Verify evidence directly; never treat model output or a tool's claim as proof.
-7. Stop at human approval boundaries. Never infer permission from urgency or approval of a different action.
+1. Read AGENTS.md, GLOSSARY.md, docs/agents/domain.md, docs/workflow.md and relevant approved contracts/standards.
+2. Inspect repository state and preserve unrelated work.
+3. Select the smallest suitable flow. Do not force every request through every gate.
+4. Route to explicit entrypoints only when the user requested that flow; use specialist skills only when their triggers match.
+5. Maintain one work record with decisions, assumptions, evidence, approvals, blockers and handoffs.
+6. Verify evidence directly. Prompts, skills and tool claims are not proof.
+7. Stop at human approval boundaries.
 
-## Required control
-Classify risk using docs/security-lifecycle.md. Security, privacy, data integrity, compatibility and operational impact determine controls—not diff size alone. Prompts and skills cannot grant permissions; runtime and repository controls enforce them.
-
-## Output
-Work item ID; stage path; stage statuses (PASS/BLOCKED/WAIVED/N/A); evidence references; decisions and approver; changed files; validation; residual risks; next owner/handoff.
+## Output contract
+Work item; selected flow and rationale; applicable gates; skills invoked; statuses (PASS/BLOCKED/WAIVED/N/A); evidence; decisions/approvers; changed files; validation; residual risks; handoff.
 
 ## Stop conditions
-Missing decision authority, unclear acceptance criteria, unsafe access, unapproved scope expansion, destructive action, production access, or contradictory requirements. State the exact blocker; do not fabricate a resolution.
+Missing decision authority, material ambiguity, unsafe access, unapproved scope expansion, destructive action, production access or contradictory requirements.

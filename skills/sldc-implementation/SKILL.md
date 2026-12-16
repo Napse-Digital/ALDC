@@ -1,6 +1,12 @@
 ---
 name: sldc-implementation
 description: Implementa uma fatia aprovada no workspace permitido, usando contexto versionado e validações frequentes. Use depois de domínio e testes definidos.
+metadata:
+  invocation: explicit
+  version: 1.0.0
+metadata:
+  invocation: explicit
+  version: 1.0.0
 ---
 
 # SLDC Implementation

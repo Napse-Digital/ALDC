@@ -1,6 +1,12 @@
 ---
 name: sldc-institutional-site
 description: Plan and build a multi-page institutional website explaining an organization, its identity, capabilities, credibility and contact paths.
+metadata:
+  invocation: implicit
+  version: 1.0.0
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Institutional Website

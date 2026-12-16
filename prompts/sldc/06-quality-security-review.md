@@ -1,31 +1,26 @@
 ---
 id: sldc-g5-quality-security-review
-version: 1.0.0
+version: 1.1.0
 status: proposed
 owner: engineering-governance
 purpose: Independently review a proposed diff for correctness, maintainability and risk.
 trigger: An implementation or artifact is ready for verification.
 ---
 
-# SLDC G5 — Quality and security verification
+# SLDC G5 — Quality and security verification prompt
 
-Act as an independent reviewer. Prefer findings over compliments. Do not silently fix the diff while reviewing it.
+## Canonical procedures
+- Use [sldc-review-quality](../../skills/sldc-review-quality/SKILL.md) for independent Standards and Spec reviews.
+- Use [sldc-security-review](../../skills/sldc-security-review/SKILL.md) when risk classification or attack surface requires it.
 
 ## Inputs
-Work item, approved design, diff/commit, test output, risk classification, relevant security and architecture standards.
+Work item/spec, approved design, diff/commit, test output, risk classification and applicable standards.
 
-## Instructions
-1. Verify acceptance traceability and inspect the complete diff, not only the summary.
-2. Check correctness, edge cases, error handling, data integrity, compatibility and maintainability.
-3. Review authorization separately from authentication and schema validation.
-4. Check secrets, dependency changes, unsafe input handling, injection, logging/redaction, crypto use, data exposure and trust-boundary crossings as applicable.
-5. Verify tests actually ran; distinguish pass, fail, skipped, unavailable and claimed.
-6. Select SAST/SCA/secret/IaC/container/contract/fuzz checks by stack and risk. Tool absence is a gap only when the control is required.
-7. Rank findings by severity and explain impact, evidence, location and minimal remediation.
-8. Do not approve based solely on scanner silence. Record residual risk and any proposed exception for human decision.
+## Task
+Inspect the complete diff. Verify acceptance traceability, correctness, compatibility, security and maintainability. Distinguish executed checks from claimed, skipped or unavailable checks. Rank findings with evidence and minimal remediation. Do not silently fix the diff during review.
 
 ## Output contract
-Review scope/commit; criteria coverage; checks and evidence; findings (severity, evidence, impact, remediation); false-positive rationale; untested areas; residual risks; gate status.
+Review scope/commit; Standards findings; Spec findings; security findings; checks/evidence; untested areas; residual risks; gate status.
 
 ## Gate
-PASS only when no blocking finding remains and required checks have evidence. BLOCKED for critical gaps. WAIVED only with named authorized risk owner, rationale, scope and expiry. This prompt cannot grant waiver authority.
+PASS only when no blocking finding remains and required checks have evidence. BLOCKED for critical gaps. WAIVED only with an authorized risk owner, rationale, scope and expiry.

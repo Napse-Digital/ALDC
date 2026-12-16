@@ -1,6 +1,9 @@
 ---
 name: sldc-landing-page
 description: Design, build and validate a conversion-focused landing page for one offer, campaign or product.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Landing Page

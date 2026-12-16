@@ -1,6 +1,9 @@
 ---
 name: sldc-domain-architecture
 description: Analisa domínio, fronteiras, contratos e decisões técnicas proporcionais. Use antes de implementar mudanças arquiteturais, dados ou integrações.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Domain & Architecture
