@@ -174,11 +174,78 @@ A adoção é incremental: cada artefato ganha autoridade e automação somente 
 
 ## 8. Fluxo operacional de trabalho
 
-A biblioteca agora distingue entrypoints de invocação explícita e procedimentos especialistas de invocação implícita. O fluxo comum é:
+O SLDC combina **prompts de gate**, **skills de procedimento** e **gates de evidência**. O prompt mantém o enquadramento da etapa (objetivo, contexto, entradas, saída e critério de parada) e chama a skill correspondente para executar o procedimento especializado. Não mantenha uma segunda cópia do procedimento dentro do prompt.
 
-`sldc-grill-with-docs → sldc-to-spec → sldc-to-tickets → sldc-implementation → sldc-review-quality → sldc-retro`
+### Visão do fluxo
 
-Esse fluxo não é obrigatório em toda demanda. Uma mudança pequena pode ir direto à implementação; uma dúvida pode terminar após a investigação; release exige autorização específica. Veja o [catálogo de skills](skills/README.md) e o [roteador SLDC](skills/sldc-orchestrator/SKILL.md).
+```mermaid
+flowchart TD
+    A[Demanda / incidente / oportunidade] --> B[00-orchestrator: prompt + sldc-orchestrator]
+    B --> C{Estado da demanda?}
+    C -->|Problema ou escopo ambíguo| D[G0 Intake: 01-intake + sldc-intake]
+    C -->|Decisões materiais em aberto| E[sldc-grill-with-docs]
+    C -->|Bug difícil ou regressão| F[sldc-diagnosing-bugs]
+    C -->|Pergunta exige experimento| G[sldc-prototype]
+    C -->|Escopo definido| H[Entrar no gate aplicável]
+    E --> I[sldc-to-spec após resolver decisões]
+    I --> J{Multi-sessão ou dependências reais?}
+    J -->|Sim| K[sldc-to-tickets]
+    J -->|Não| L[Implementação direta]
+    K --> L
+    F --> M[G3: 04-contract-tests + sldc-test-first]
+    G --> H
+    D --> N[G1 Discovery: 02-discovery + skills de domínio / reverse engineering]
+    H --> N
+    N --> O[G2 Architecture: 03-architecture + sldc-domain-architecture]
+    O --> P[G3 Contract & tests: 04-contract-tests + sldc-test-first]
+    P --> Q[G4 Implementation: 05-implementation + sldc-implementation]
+    L --> Q
+    M --> Q
+    Q --> R[G5 Verification: 06-quality-security-review + sldc-review-quality]
+    R --> S[sldc-security-review quando o risco exigir]
+    S --> T{Checks e evidências passaram?}
+    T -->|Não| Q
+    T -->|Sim| U[G6 Human acceptance: 07-human-review]
+    U --> V{A pessoa responsável aprovou o diff exato?}
+    V -->|Não / mudanças| Q
+    V -->|Sim| W[G7 Release: 08-release + sldc-release-operations]
+    W --> X[G8 Operations: 09-operations-feedback]
+    X --> Y[Aprendizado operacional]
+```
+
+O desenho mostra o caminho completo possível, não uma sequência obrigatória para toda solicitação. O orquestrador seleciona o menor caminho que satisfaça o risco e o objetivo. Mudanças pequenas podem condensar gates com justificativa; uma dúvida pode terminar após investigação; protótipos retornam evidência ao design; bugs difíceis entram pelo diagnóstico.
+
+### Relação entre prompts e skills
+
+| Gate / momento | Prompt existente | Skill chamada pelo prompt ou roteador |
+|---|---|---|
+| Orquestração | [00-orchestrator](prompts/sldc/00-orchestrator.md) | [sldc-orchestrator](skills/sldc-orchestrator/SKILL.md) |
+| G0 — Intake | [01-intake](prompts/sldc/01-intake.md) | [sldc-intake](skills/sldc-intake/SKILL.md) |
+| G1 — Discovery | [02-discovery](prompts/sldc/02-discovery.md) | [sldc-reverse-engineering](skills/sldc-reverse-engineering/SKILL.md) e [sldc-domain-architecture](skills/sldc-domain-architecture/SKILL.md), conforme a investigação |
+| G2 — Architecture | [03-architecture](prompts/sldc/03-architecture.md) | [sldc-domain-architecture](skills/sldc-domain-architecture/SKILL.md) |
+| G3 — Contract & tests | [04-contract-tests](prompts/sldc/04-contract-tests.md) | [sldc-test-first](skills/sldc-test-first/SKILL.md) |
+| G4 — Implementation | [05-implementation](prompts/sldc/05-implementation.md) | [sldc-implementation](skills/sldc-implementation/SKILL.md); test-first para mudanças de comportamento |
+| G5 — Quality & security | [06-quality-security-review](prompts/sldc/06-quality-security-review.md) | [sldc-review-quality](skills/sldc-review-quality/SKILL.md) e [sldc-security-review](skills/sldc-security-review/SKILL.md), conforme risco |
+| G6 — Human acceptance | [07-human-review](prompts/sldc/07-human-review.md) | Decisão humana; nenhuma skill aprova em nome da pessoa responsável |
+| G7 — Release | [08-release](prompts/sldc/08-release.md) | [sldc-release-operations](skills/sldc-release-operations/SKILL.md) |
+| G8 — Operations | [09-operations-feedback](prompts/sldc/09-operations-feedback.md) | [sldc-release-operations](skills/sldc-release-operations/SKILL.md) e runbooks aprovados |
+
+### Skills transversais e caminhos alternativos
+
+- **Decisões e especificação:** [sldc-grill-with-docs](skills/sldc-grill-with-docs/SKILL.md) → [sldc-to-spec](skills/sldc-to-spec/SKILL.md) → [sldc-to-tickets](skills/sldc-to-tickets/SKILL.md), quando aplicável.
+- **Investigação:** [sldc-diagnosing-bugs](skills/sldc-diagnosing-bugs/SKILL.md) para bugs difíceis; [sldc-prototype](skills/sldc-prototype/SKILL.md) para responder perguntas com experimentos descartáveis.
+- **Disciplinas especializadas:** crypto-agility/PQC, design system, scraping, reverse engineering, landing page, institutional site e visual-system extraction entram quando seus gatilhos correspondem ao escopo. Consulte o [catálogo de skills](skills/README.md).
+- **Retrospectiva do processo:** [sldc-retro](skills/sldc-retro/SKILL.md) é acionada quando solicitada ou quando a pessoa pede avaliação do processo; não é aprovação automática nem substitui G8.
+
+### Regras de leitura do fluxo
+
+1. O prompt define a tarefa e o contrato de saída da etapa; a skill referenciada contém o procedimento canônico.
+2. Skills especialistas podem ser acionadas dentro de um gate sem criar novos gates.
+3. G6 é uma decisão humana sobre o diff exato; G7 só ocorre com autoridade explícita de release.
+4. `PASS` exige evidência; `BLOCKED`, `WAIVED` e `N/A` precisam ser declarados com seus motivos.
+5. O fluxo ALDC é separado e está documentado em [aldc/README.md](aldc/README.md); não confunda o ciclo de vida do agente com o SLDC que constrói seu runtime.
+
+Consulte [docs/workflow.md](docs/workflow.md) para a definição detalhada de cada gate e [prompts/README.md](prompts/README.md) para o catálogo completo de prompts.
 
 ## 9. Maturidade e evolução da biblioteca
 
