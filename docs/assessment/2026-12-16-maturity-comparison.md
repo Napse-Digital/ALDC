@@ -19,7 +19,7 @@ The main gap is not that this repository lacks more lifecycle documentation. It 
 |---|---|---|---|
 | Primary purpose | SLDC/ALDC, governance, standards and reusable procedures | Agent-assisted engineering workflows | Sandboxed coding-agent execution library |
 | Repository tree | 109 entries | 333 entries | 849 entries |
-| Skills | 14 SKILL.md files | Multiple curated buckets; 28+ published engineering/productivity skills and additional experimental skills | Not a skill library |
+| Skills | 15 SKILL.md files | 39 SKILL.md files total; 27 promoted engineering/productivity skills plus experimental/misc skills | Not a skill library |
 | Lifecycle | SLDC and ALDC documented | Idea → grilling → spec → tickets → implementation → review → retro | Run/session/sandbox lifecycle in code and docs |
 | Domain model | No root glossary or ADR directory found | Root GLOSSARY.md, ADRs and domain-modeling skill | Product/API concepts documented in guide |
 | Invocation model | No explicit-vs-implicit convention | User-invoked vs. model-invoked is explicit and mapped to harnesses | API-driven |
