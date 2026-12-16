@@ -164,3 +164,21 @@ Isso **não significa** que:
 - o sistema esteja certificado como PQC-ready.
 
 A adoção é incremental: cada artefato ganha autoridade e automação somente quando houver owner, escopo, implementação e evidência.
+
+
+## 8. Fluxo operacional de trabalho
+
+A biblioteca agora distingue entrypoints de invocação explícita e procedimentos especialistas de invocação implícita. O fluxo comum é:
+
+`sldc-grill-with-docs → sldc-to-spec → sldc-to-tickets → sldc-implementation → sldc-review-quality → sldc-retro`
+
+Esse fluxo não é obrigatório em toda demanda. Uma mudança pequena pode ir direto à implementação; uma dúvida pode terminar após a investigação; release exige autorização específica. Veja o [catálogo de skills](skills/README.md) e o [roteador SLDC](skills/sldc-orchestrator/SKILL.md).
+
+## 9. Maturidade e evolução da biblioteca
+
+- [Comparação de maturidade com Matt Pocock](docs/assessment/2026-12-16-maturity-comparison.md)
+- [Roadmap de melhoria](docs/assessment/improvement-roadmap.md)
+- [Padrão de autoria de skills](docs/skill-authoring.md)
+- [Glossário do domínio](GLOSSARY.md)
+
+O repositório valida automaticamente metadados, catálogos e links de entrada via GitHub Actions. Essa validação garante integridade documental, não qualidade comportamental ou enforcement de runtime.
