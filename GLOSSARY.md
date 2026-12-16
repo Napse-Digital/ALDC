@@ -52,6 +52,22 @@ Exceção formal, delimitada e temporária a um controle dispensável. Não pode
 **Artifact Reference**  
 Referência a um artefato externo (por exemplo, branch, commit, PR ou release) associado a uma Change. O artefato não substitui a identidade da Change.
 
+**Change Work Unit**  
+Unidade opcional de decomposição de execução dentro de uma Change. Pode ter target e dependências próprios, mas não cria automaticamente uma fronteira independente de governança.
+
+**Change Relation**  
+Relação explícita entre Changes independentes, como dependência, coordenação ou substituição. Não substitui a linhagem específica `derived_from`.
+
+**Target Reference**  
+Identificador tipado e estável de um destino técnico ou operacional, como repositório, serviço, ambiente ou projeto.
+
+**Governance Profile**  
+Registro versionado das capacidades e restrições de governança disponíveis em um target. Não é uma classificação de risco.
+
+**Authorization Grant**  
+Permissão concreta emitida por uma decisão de autoridade, vinculada a principal, ação, escopo, targets, snapshot/plano e validade exatos.
+
+
 **Gate**  
 Condição verificável que precisa ser satisfeita antes de uma transição de estado. Um gate tem critérios, evidências, responsável e resultado.
 
