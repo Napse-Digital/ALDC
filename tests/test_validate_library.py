@@ -135,5 +135,7 @@ approval_record: {approval_record}
             self.assertTrue(any("approved contract requires valid owner" in e for e in errors))
             self.assertTrue(any("approved contract requires valid approver" in e for e in errors))
             self.assertTrue(any("approved contract requires valid approval_record" in e for e in errors))
-\n\nif __name__ == "__main__":
+
+
+if __name__ == "__main__":
     unittest.main()
