@@ -50,3 +50,21 @@ Todos os prompts de estágio devem separar fatos/inferências/hipóteses/desconh
 ## Estado
 
 Os prompts iniciais estão em proposed e sujeitos a revisão e avaliação. A existência deles não prova que um orquestrador ou runtime esteja implementado. Veja templates/prompt.md para novos prompts e templates/agent-evaluation.md para avaliação de agentes.
+
+
+## Relação entre prompts e skills
+
+Prompts G0–G8 enquadram o trabalho em cada gate; skills são a fonte canônica dos procedimentos especializados. Evite manter instruções procedurais divergentes entre os dois artefatos.
+
+| Gate | Skill canônica |
+|---|---|
+| G0 Intake | [sldc-intake](../skills/sldc-intake/SKILL.md) |
+| G1 Discovery | [sldc-domain-architecture](../skills/sldc-domain-architecture/SKILL.md) + [sldc-reverse-engineering](../skills/sldc-reverse-engineering/SKILL.md), conforme o caso |
+| G2 Architecture | [sldc-domain-architecture](../skills/sldc-domain-architecture/SKILL.md) |
+| G3 Test design | [sldc-test-first](../skills/sldc-test-first/SKILL.md) |
+| G4 Implementation | [sldc-implementation](../skills/sldc-implementation/SKILL.md) |
+| G5 Review/security | [sldc-review-quality](../skills/sldc-review-quality/SKILL.md) + [sldc-security-review](../skills/sldc-security-review/SKILL.md), conforme risco |
+| G7 Release | [sldc-release-operations](../skills/sldc-release-operations/SKILL.md) |
+| G8 Operations | [sldc-release-operations](../skills/sldc-release-operations/SKILL.md) |
+
+G6 continua sendo um gate de aceitação humana, não uma skill que possa aprovar em nome da pessoa responsável.
