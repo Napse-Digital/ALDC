@@ -203,3 +203,17 @@ Não exija ferramentas ou etapas que não correspondam à arquitetura real. O ga
 ## Prompts por gate
 
 Para condução assistida por modelo, use o catálogo [prompts/README.md](../prompts/README.md) e o [orquestrador SLDC](../prompts/sldc/00-orchestrator.md). Os prompts G0–G8 detalham entradas, instruções, contrato de saída, critérios de gate e condições de parada. Eles não substituem este workflow nem concedem permissões.
+
+
+## Fluxo operacional e composição de skills
+
+Os gates G0–G8 descrevem o ciclo completo, mas não obrigam cada solicitação a percorrer todas as etapas. O roteador seleciona o menor caminho suficiente:
+
+- Ideia ambígua: grilling e modelagem de domínio.
+- Decisões resolvidas: spec.
+- Trabalho multi-sessão: tickets verticais e dependências.
+- Implementação: TDD em seams acordados.
+- Revisão: Standards e Spec em eixos separados.
+- Encerramento: retro baseada em evidências.
+
+O catálogo e as regras de invocação estão em [skills/README.md](../skills/README.md). Os prompts G0–G8 enquadram gates; as skills são a fonte canônica dos procedimentos especialistas.
