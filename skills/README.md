@@ -71,3 +71,8 @@ Não force todo pedido a percorrer todas as etapas. Escolha o menor fluxo sufici
 Workflow organiza gates; entry skills iniciam fluxos; specialist skills executam disciplinas; prompts enquadram tarefas; standards registram padrões; governance contracts definem obrigações; runtimes aplicam permissões.
 
 A configuração local está em [docs/agents/](../docs/agents/). Enquanto o issue tracker estiver unconfigured, skills de spec/tickets não publicam issues.
+
+
+## Descoberta portátil
+
+A fonte canônica é `skills/`. O diretório `.agents/skills/` no repositório ALDC aponta para essa fonte por symlink, para descoberta local em harnesses compatíveis. Para instalar em outro projeto, use `python scripts/aldc.py init <workspace>`; a cópia é o padrão para manter o projeto consumidor autocontido. Veja [workspace bootstrap](../docs/workspace-bootstrap.md).

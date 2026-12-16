@@ -1,0 +1,12 @@
+# Workspace bootstrap review
+- [ ] Workspace mode confirmed: empty or existing.
+- [ ] Existing files and uncommitted work inspected before augmentation.
+- [ ] AGENTS.md reconciled with existing human instructions.
+- [ ] Project profile remains unclassified until facts are established.
+- [ ] Harness and provider remain unconfigured until selected.
+- [ ] Skills installed at .agents/skills; source/version recorded.
+- [ ] Invocation metadata mapped to native controls or treated as advisory.
+- [ ] Tool permissions enforced outside the model and deny by default.
+- [ ] No credentials or secrets copied into repository configuration.
+- [ ] Human approval boundaries reviewed.
+- [ ] Bootstrap manifest reviewed; unrelated files preserved.

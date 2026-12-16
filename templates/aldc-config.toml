@@ -1,0 +1,9 @@
+# Metadata only; never put credentials here.
+schema_version = 1
+harness = "unconfigured"
+model_provider = "unconfigured"
+model = "unconfigured"
+skills_path = ".agents/skills"
+skill_install_mode = "copy"
+tool_policy = "deny-by-default"
+human_approval = ["architecture", "dependencies", "permissions", "migrations", "release", "merge"]

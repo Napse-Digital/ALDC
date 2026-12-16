@@ -20,11 +20,16 @@ def frontmatter(path: Path) -> tuple[dict[str, str], list[str]]:
         return {}, [f"{path.relative_to(ROOT)}: unterminated YAML frontmatter"]
 
     values: dict[str, str] = {}
+    seen_keys: set[str] = set()
     block = content[4:end]
     for line in block.splitlines():
         match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*):\s*(.*?)\s*$", line)
         if match:
-            values[match.group(1)] = match.group(2).strip().strip('"').strip("'")
+            key = match.group(1)
+            if key in seen_keys:
+                errors.append(f"{path.relative_to(ROOT)}: duplicate frontmatter key {key}")
+            seen_keys.add(key)
+            values[key] = match.group(2).strip().strip('"').strip("'")
         nested = re.match(r"^\s+invocation:\s*([A-Za-z_-]+)\s*$", line)
         if nested:
             values["metadata.invocation"] = nested.group(1)
