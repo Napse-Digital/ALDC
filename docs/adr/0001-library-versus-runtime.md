@@ -1,6 +1,7 @@
 # ADR-0001: Separar biblioteca de definições do runtime executável
 
-- **Status:** accepted
+- **Status:** superseded
+- **Superseded by:** [ADR-0002](0002-integrated-aldc-product.md)
 - **Date:** 2026-12-16
 - **Decision owners:** repository maintainers
 - **Scope:** Engineering Systems Library
