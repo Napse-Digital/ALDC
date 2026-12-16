@@ -10,6 +10,48 @@ Ciclo que governa a engenharia do software: intake, descoberta, arquitetura, con
 **ALDC (Agent Lifecycle Development & Control)**  
 Ciclo que governa o agente como unidade operacional versionada: missão, identidade, autonomia, contexto, capacidades, avaliação, release, operação, suspensão e aposentadoria.
 
+**Change**  
+Unidade identificável de governança de trabalho de engenharia. Não é sinônimo de issue, branch, commit, pull request ou release.
+
+**Exploratory Change**  
+Change voltada a investigação, experimento ou prototipagem. Pode ser encerrada sem integração, preservando seus registros.
+
+**Delivery Change**  
+Change com escopo explícito de integração/entrega e sujeita às obrigações de governança aplicáveis.
+
+**Scope Revision**  
+Versão imutável da fronteira da Change, incluindo superfícies, objetos e comportamentos cobertos. Revisões permitem vincular evidências e decisões ao escopo exato avaliado.
+
+**Context Fact**  
+Informação contextual atômica com origem e proveniência. Uma proposta ou inferência de agente não se torna fato normativo sem validação.
+
+**Change Assessment**  
+Avaliação de risco, impacto e consequência associada a uma Change e a uma revisão de escopo. Não é o mesmo que um fato observado.
+
+**Claim**  
+Proposição verificável sobre a Change ou o sistema. Pode estar `unproven`, `supported`, `verified`, `refuted` ou `obsolete`.
+
+**Evidence**  
+Artefato, observação, execução ou registro que sustenta, contesta ou qualifica uma Claim. Deve identificar origem e objeto avaliado.
+
+**Verification**  
+Processo que avalia se evidências satisfazem os critérios de uma Claim. Uma execução concluída pode tornar-se obsoleta quando o objeto avaliado muda.
+
+**Policy Evaluation**  
+Aplicação determinística de uma versão de política sobre um conjunto identificado de fatos normalizados.
+
+**Obligation**  
+Controle normativo exigido por uma Policy Evaluation. Seu mecanismo de enforcement não altera a obrigação.
+
+**Authority Decision**  
+Registro de uma decisão exercida por ator com papel e escopo de autoridade definidos, vinculada ao objeto e estado avaliados.
+
+**Waiver**  
+Exceção formal, delimitada e temporária a um controle dispensável. Não pode suspender invariantes universais.
+
+**Artifact Reference**  
+Referência a um artefato externo (por exemplo, branch, commit, PR ou release) associado a uma Change. O artefato não substitui a identidade da Change.
+
 **Gate**  
 Condição verificável que precisa ser satisfeita antes de uma transição de estado. Um gate tem critérios, evidências, responsável e resultado.
 
