@@ -23,7 +23,7 @@ class RepositoryValidationTests(unittest.TestCase):
     def test_detects_duplicate_frontmatter_keys(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "SKILL.md"
-            path.write_text("---\\nname: example\\nmetadata:\\n  invocation: explicit\\nmetadata:\\n  invocation: implicit\\n---\\n", encoding="utf-8")
+            path.write_text("---\nname: example\nmetadata:\n  invocation: explicit\nmetadata:\n  invocation: implicit\n---\n", encoding="utf-8")
             _, errors = frontmatter(path)
             self.assertTrue(any("duplicate frontmatter key metadata" in error for error in errors))
 
