@@ -2,6 +2,10 @@
 
 Este workflow é orientado a gates, não a calendário. Uma demanda pode atravessar etapas em horas ou semanas; o que determina avanço é a evidência exigida, não o número do dia.
 
+A unidade de governança é `Change`, não a issue, branch, commit ou PR. O modelo conceitual, suas entidades e regras de validade estão em [`docs/domain/change-data-model.md`](domain/change-data-model.md). Os gates G0–G8 são pontos procedurais de avaliação; não substituem as máquinas de estado independentes da Change, dos controles, do conhecimento e da autoridade.
+
+O intake pode começar como investigação `exploratory`. Quando o trabalho passar a uma entrega compartilhada, a promoção cria uma nova Change `delivery` vinculada por `derived_from`; não converte a investigação original in-place. Uma Change exploratória pode ser encerrada sem integração, preservando seus registros.
+
 ## Visão do fluxo
 
 ```mermaid
