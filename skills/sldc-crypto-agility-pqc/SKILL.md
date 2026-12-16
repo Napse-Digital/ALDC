@@ -4,6 +4,9 @@ description: Avalia, projeta ou refatora sistemas criptográficos para desacopla
 metadata:
   invocation: implicit
   version: 1.0.0
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # Crypto-Agility & Post-Quantum Readiness Architect
