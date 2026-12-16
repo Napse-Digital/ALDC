@@ -1,13 +1,13 @@
 # ALDC — Agent Lifecycle Development & Control
 
-**Estado:** especificação do ciclo de vida v1.0.0, proposta para revisão. Define fases, artefatos, estados e critérios de gate; **não é um runtime executável nem prova de enforcement**.
+**Estado:** especificação de domínio e ciclo de vida em definição. Define fases, artefatos, estados e critérios de gate; não afirma que o runtime ou enforcement já estejam implementados. Arquitetura fundacional: [ADR-0001](../docs/adr/0001-library-versus-runtime.md) e [ADR-0002](../docs/adr/0002-integrated-aldc-product.md).
 
 ## 1. Papel e fronteiras
 
-O ALDC governa o agente como unidade operacional versionada: missão, identidade, autonomia, contexto, memória, ferramentas, instruções, avaliação, release, operação, suspensão, mudança e aposentadoria.
+O ALDC governa o ciclo de vida do agente e do software que o implementa. A identidade lógica do agente é distinta de sua implementação: trocar modelo, provedor, framework ou ferramentas não cria automaticamente outro agente. A identidade será administrada em integração com o NAF. O ALDC acompanha missão, autonomia, contexto, memória, ferramentas, instruções, avaliação, release, deploy, suspensão e aposentadoria.
 
 - **SLDC:** governa o software, infraestrutura e runtime que hospedam, integram e entregam agentes.
-- **ALDC:** governa a definição, comportamento, capacidade e ciclo de vida de cada agente.
+- **ALDC:** governa a identidade referenciada, definição, composição comportamental, capacidades e ciclo de vida de agentes, em coordenação com o software que os implementa.
 - **Governança Napse:** fornece um conjunto de contratos organizacionais para sistemas Napse, aplicável somente quando aprovado e adotado no escopo.
 - **Projeto consumidor:** declara seu próprio perfil de governança. Um projeto externo pode adotar ALDC sem herdar políticas Napse.
 
@@ -18,12 +18,12 @@ Mudanças no código/runtime continuam sujeitas ao SLDC. Aprovação de um gate 
 O ALDC separa três objetos:
 
 1. **Agent definition:** identidade lógica, missão, limites, capacidades e configuração desejada.
-2. **Agent release:** versão imutável da combinação de código/configuração, modelo, prompts, skills, ferramentas, contexto, memória e políticas que define comportamento.
+2. **Agent version/release:** referência versionada à combinação de implementação e componentes que determinam comportamento — código, instruções, configuração, modelo, ferramentas, permissões, conexões, contexto e dependências. A reconstrução do que foi avaliado/aprovado deve ser possível; imutabilidade universal de toda composição não é presumida.
 3. **Lifecycle record:** registro append-only das decisões, estados de gate, evidências, aprovações, exceções e transições de uma versão.
 
 O manifesto de definição usa [templates/agent-manifest.yaml](../templates/agent-manifest.yaml). O registro operacional usa [templates/agent-lifecycle-record.yaml](../templates/agent-lifecycle-record.yaml). Um arquivo não substitui o outro: manifesto descreve; registro demonstra o processo de mudança e aprovação.
 
-Cada release MUST poder ser associado ao `agent_id`, versão, commit/configuração e conjunto de referências comportamentais. Não se deve sobrescrever evidência de uma versão anterior.
+Cada versão MUST referenciar a identidade do agente e as versões ou referências dos componentes comportamentais relevantes. Alterações de componentes devem ser visíveis mesmo quando o código principal não muda. A gestão da identidade é integrada ao NAF; o contrato entre NAF e ALDC ainda será especificado.
 
 ## 3. Fases e gates A0–A8
 
@@ -36,8 +36,8 @@ Cada release MUST poder ser associado ao `agent_id`, versão, commit/configuraç
 | A4 — Evaluation | Definir e executar avaliação de qualidade, segurança e robustez | Eval plan, dataset/version, thresholds, resultados e limitações | Thresholds definidos antes da execução; falha crítica bloqueia |
 | A5 — Build/integration | Implementar integração no runtime autorizado | Código/adapters, manifest implementado, testes e evidências de runtime | Controles aprovados são aplicados no runtime e nos serviços de efeito |
 | A6 — Release | Preparar release identificável e reversível | Release manifest, provenance, approvals, rollout e rollback plan | Prontidão evidenciada; ativação permanece separada |
-| A7 — Runtime operations | Observar, conter e recuperar | Audit events, métricas, alertas, runbooks e incident records | Owner, observabilidade e mecanismo testado de suspensão disponíveis |
-| A8 — Change/retirement | Controlar mudança, suspensão, revogação e aposentadoria | Change record, re-eval, migration, revocation e archive evidence | Nova versão avaliada ou aposentadoria verificada sem permissões órfãs |
+| A7 — Pós-deploy (quando habilitado) | Integrar-se à operação/observabilidade escolhida e executar ações de ciclo de vida autorizadas | Referências de observabilidade, eventos relevantes e decisões autorizadas | Escopo pós-deploy explicitamente habilitado; integração e autoridade disponíveis |
+| A8 — Change/retirement | Controlar novas mudanças, suspensão, reativação, revogação e aposentadoria | Change record, reavaliação aplicável, decisões de autorização e evidências de encerramento | Nova versão avaliada ou aposentadoria verificada, sem permissões órfãs |
 
 Os prompts A0–A8 correspondentes estão em [prompts/README.md](../prompts/README.md). Eles permanecem `proposed` até revisão e avaliação comportamental. O prompt organiza o trabalho; a skill referenciada executa procedimentos; contratos definem requisitos; runtime e serviços aplicam controles.
 
@@ -73,7 +73,7 @@ Transições permitidas:
 - `proposed`, `designed` ou `specified` podem terminar em `rejected`.
 - Mudança material de comportamento cria nova versão iniciada em `proposed`; não modifica release ativo de forma silenciosa.
 
-Uma emergência pode suspender um release sem aguardar a conclusão de A8. A retomada é uma nova decisão controlada; rollback não é sinônimo de autorização automática para reativar.
+Uma emergência pode suspender um agente sem aguardar a conclusão de A8. Suspensão interrompe a operação, mas preserva identidade e histórico. A reativação exige nova autorização. Exclusão/aposentadoria é distinta de suspensão e deve preservar evidências necessárias. O ALDC não precisa acompanhar continuamente todo agente após o deploy: a atuação pós-deploy é opcional por projeto/agente, e a operação nativa pertence ao framework/plataforma escolhida.
 
 ## 5. Estados de gate e regra de evidência
 
@@ -133,13 +133,13 @@ Um agente está pronto para ativação apenas quando:
 2. contratos aplicáveis foram resolvidos e seus estados são conhecidos;
 3. cada capacidade habilitada tem owner, purpose, schema, scope e enforcement evidenciado;
 4. avaliação integrada passou pelos thresholds previamente definidos e não há falha crítica aberta;
-5. observabilidade, contenção, fallback e rollback são operáveis;
+5. quando houver atuação pós-deploy, a integração de observabilidade, contenção e autoridade correspondente estão disponíveis; quando não houver, a operação fica sob responsabilidade da plataforma escolhida;
 6. owners e autoridades de aprovação estão identificados;
 7. release e ativação foram aprovados separadamente.
 
 Isso é critério de prontidão definido pelo processo; não certifica segurança, conformidade legal ou qualidade absoluta.
 
-## 10. Maturidade declarada
+## 10. Arquitetura do orquestrador ALDC\n\nO próprio ALDC usa o ecossistema LangChain: Deep Agents é o harness; LangGraph é o runtime e motor de workflow; LangChain fornece abstrações para modelos, ferramentas e middleware. LangSmith é opcional para tracing, observabilidade, avaliação e monitoramento. O Core do ALDC continua sendo a autoridade para domínio, políticas, autorizações, estados e evidências.\n\nEssa escolha não restringe os projetos gerenciados. Eles podem usar outros frameworks, linguagens, provedores, bancos, ferramentas e infraestruturas, desde que existam adapters com capacidades compatíveis.\n\nO ALDC tem responsabilidade central até o deploy e pode continuar atuando em produção quando explicitamente configurado. Não é um monitor universal obrigatório.\n\n## 11. Maturidade declarada
 
 Esta versão transforma o ciclo inicial em uma especificação de fases, artefatos, estados, transições e gates. Ainda não significa que:
 - exista runtime ALDC ou policy engine nesta biblioteca;
