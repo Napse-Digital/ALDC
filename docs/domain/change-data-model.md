@@ -10,7 +10,7 @@
 
 ## 1. Objetivo e limites
 
-O SLDC governa mudanças de engenharia. Sua unidade central é \`Change\`, não issue, branch, commit, pull request ou release.
+O SLDC governa mudanças de engenharia. Sua unidade central é `Change`, não issue, branch, commit, pull request ou release.
 
 O modelo precisa representar separadamente:
 
@@ -28,7 +28,7 @@ Este documento deriva das decisões D1–D9 do ADR-001 Rev. 1. O repositório j�
 
 ## 2. Visão do domínio
 
-\`\`\`mermaid
+```mermaid
 flowchart TB
     C["Change"] --> SR["ScopeRevision"]
     C --> GF["ContextFact"]
@@ -63,7 +63,7 @@ flowchart TB
     PE --> GE
     V --> GE
     AD --> GE
-\`\`\`
+```
 
 O diagrama mostra relações semânticas. Não determina agregados de persistência nem obriga uma implementação relacional.
 
@@ -77,19 +77,19 @@ Atributos semânticos:
 
 | Atributo | Significado |
 |---|---|
-| \`change_id\` | Identidade única e estável. |
-| \`regime\` | \`exploratory\` ou \`delivery\`. |
-| \`intent\` | Problema, hipótese ou objetivo declarado. |
-| \`lifecycle_state\` | Estado da máquina de ciclo de vida da Change. |
-| \`created_by\` | Actor que iniciou o registro. |
-| \`created_at\` | Momento de criação. |
-| \`derived_from\` | Relação opcional com uma Change de origem. |
-| \`targets\` | Sistemas, produtos, repositórios, ambientes ou destinos pretendidos. |
+| `change_id` | Identidade única e estável. |
+| `regime` | `exploratory` ou `delivery`. |
+| `intent` | Problema, hipótese ou objetivo declarado. |
+| `lifecycle_state` | Estado da máquina de ciclo de vida da Change. |
+| `created_by` | Actor que iniciou o registro. |
+| `created_at` | Momento de criação. |
+| `derived_from` | Relação opcional com uma Change de origem. |
+| `targets` | Sistemas, produtos, repositórios, ambientes ou destinos pretendidos. |
 
 Regras:
 
-- Uma Change exploratória não é convertida in-place em delivery. A promoção cria uma nova Change delivery com relação \`derived_from\`.
-- Uma Change exploratory pode terminar em \`closed\` sem integração.
+- Uma Change exploratória não é convertida in-place em delivery. A promoção cria uma nova Change delivery com relação `derived_from`.
+- Uma Change exploratory pode terminar em `closed` sem integração.
 - Uma Change delivery possui escopo de integração explícito e obrigações conforme o contexto.
 - Issue, branch, commit, PR e release são referências ou artefatos associados; não são a Change.
 - O ciclo de vida da Change não é o estado de seus gates.
@@ -201,7 +201,7 @@ Representa uma proposição sobre a Change, o sistema ou o resultado esperado.
 
 Atributos:
 
-- \`claim_id\` e \`change_id\`;
+- `claim_id` e `change_id`;
 - proposição específica;
 - tipo de propriedade afirmada, quando útil (comportamento, compatibilidade, segurança, integridade, operação etc.);
 - escopo/objeto ao qual se aplica;
@@ -210,11 +210,11 @@ Atributos:
 
 Estados preservados do ADR-001:
 
-- \`unproven\`
-- \`supported\`
-- \`verified\`
-- \`refuted\`
-- \`obsolete\`
+- `unproven`
+- `supported`
+- `verified`
+- `refuted`
+- `obsolete`
 
 “Hipótese”, “inferência” e “observação” não são estados substitutos. São qualificações sobre a base da afirmação ou a origem do conhecimento. Uma observação registrada é normalmente uma Evidence; uma Claim é a proposição que pode ser sustentada ou contestada.
 
@@ -237,7 +237,7 @@ Atributos:
 
 Não reduzir confiabilidade a uma nota ordinal sem explicar método e origem. “Foi produzido por ferramenta determinística” não demonstra, por si só, que a ferramenta avaliou a propriedade correta.
 
-A aplicabilidade de uma Evidence é relativa à Claim, ao escopo e ao objeto avaliado. Não existe um \`valid=true\` universal que torne uma evidência apropriada para qualquer afirmação.
+A aplicabilidade de uma Evidence é relativa à Claim, ao escopo e ao objeto avaliado. Não existe um `valid=true` universal que torne uma evidência apropriada para qualquer afirmação.
 
 ### 3.9 ClaimEvidenceLink — relação entre afirmação e evidência
 
@@ -266,11 +266,11 @@ Atributos:
 
 Resultados possíveis incluem satisfeito, insuficiente, falhou ou inconclusivo. Resultado e estado de validade são dimensões diferentes: uma verificação concluída pode estar obsoleta porque seu objeto mudou.
 
-Uma Claim só pode ser \`verified\` quando existe Verification satisfatória, com evidências válidas e vinculadas ao escopo/objeto atual. A existência de Evidence, isoladamente, não promove Claim para verified.
+Uma Claim só pode ser `verified` quando existe Verification satisfatória, com evidências válidas e vinculadas ao escopo/objeto atual. A existência de Evidence, isoladamente, não promove Claim para verified.
 
 ### 3.11 PolicySet, PolicyVersion e PolicyRule
 
-\`PolicySet\` agrupa regras aplicáveis a um contexto. \`PolicyVersion\` identifica uma versão imutável do conjunto. \`PolicyRule\` declara:
+`PolicySet` agrupa regras aplicáveis a um contexto. `PolicyVersion` identifica uma versão imutável do conjunto. `PolicyRule` declara:
 
 - escopo de aplicação;
 - condição de ativação;
@@ -289,7 +289,7 @@ Aplica uma versão de política sobre um PolicyInputSnapshot.
 
 Contrato:
 
-\`Policy(normalized facts, policy version) -> obligations\`
+`Policy(normalized facts, policy version) -> obligations`
 
 A mesma entrada normalizada e a mesma versão de política devem produzir as mesmas obrigações. Para reprodutibilidade, a avaliação registra versão do motor, versão do normalizador, snapshot de entrada, versões de política, resultado e justificativa estruturada.
 
@@ -307,16 +307,16 @@ São conceitos distintos:
 
 ### 3.14 ObligationEvaluation e GateEvaluation
 
-\`ObligationEvaluation\` registra o resultado de um controle individual. Para controles aplicáveis, referencia a ObligationInstance. Para N/A, referencia a regra/controle e a ApplicabilityDecision correspondente.
+`ObligationEvaluation` registra o resultado de um controle individual. Para controles aplicáveis, referencia a ObligationInstance. Para N/A, referencia a regra/controle e a ApplicabilityDecision correspondente.
 
 Os quatro estados normativos permanecem:
 
-- \`PASS\`
-- \`BLOCKED\`
-- \`WAIVED\`
-- \`N/A\`
+- `PASS`
+- `BLOCKED`
+- `WAIVED`
+- `N/A`
 
-\`GateEvaluation\` agrega as avaliações dos controles que condicionam uma transição (por exemplo, aceitação, integração ou release). Não é a mesma coisa que uma ObligationEvaluation.
+`GateEvaluation` agrega as avaliações dos controles que condicionam uma transição (por exemplo, aceitação, integração ou release). Não é a mesma coisa que uma ObligationEvaluation.
 
 Regra de agregação proposta:
 
@@ -380,12 +380,12 @@ Atributos:
 
 Estados preservados do ADR-001:
 
-- \`active\`
-- \`expired\`
-- \`revoked\`
-- \`consumed\`
+- `active`
+- `expired`
+- `revoked`
+- `consumed`
 
-\`invalidated_by_change\` não deve ser introduzido como estado adicional de waiver. Uma mudança relevante no escopo pode exigir revogação ou reavaliação conforme a regra de validade, registrada como evento. Nunca transforma o waiver em autorização para um escopo novo.
+`invalidated_by_change` não deve ser introduzido como estado adicional de waiver. Uma mudança relevante no escopo pode exigir revogação ou reavaliação conforme a regra de validade, registrada como evento. Nunca transforma o waiver em autorização para um escopo novo.
 
 ### 3.18 ArtifactReference — ligação com artefatos técnicos
 
@@ -536,4 +536,4 @@ Nesta etapa, implementar significa adotar este modelo como referência documenta
 
 O repositório ALDC permanece uma biblioteca versionada. Consumidores reais devem declarar quais versões do modelo, políticas e contratos aplicam. Enforcement só pode ser declarado quando um mecanismo executor e sua evidência existirem.
 
-A especificação permanece \`proposed\` até revisão. Sua aprovação deve anteceder schemas executáveis e automações normativas.
+A especificação permanece `proposed` até revisão. Sua aprovação deve anteceder schemas executáveis e automações normativas.
