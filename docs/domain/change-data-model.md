@@ -1,8 +1,8 @@
-# Modelo conceitual de dados do SLDC
+# Modelo conceitual de domínio e dados do ALDC (SLDC + ALDC)
 
 - **Status:** proposed
 - **Versão do modelo:** 0.1.0
-- **Escopo:** domínio de governança de mudanças do SLDC
+- **Escopo:** domínio compartilhado de governança de mudanças de software e agentes (SLDC + ALDC)
 - **Base normativa:** decisões D1–D9 do ADR-001, revisão 1
 - **Natureza:** modelo conceitual; não define banco, ORM, serialização ou runtime
 
@@ -22,7 +22,7 @@ O modelo precisa representar separadamente:
 6. os atores, papéis e decisões de autoridade;
 7. os artefatos técnicos e a trilha de auditoria.
 
-O modelo permanece independente de plataforma. GitHub, GitLab, CI, ferramentas de teste, sistemas de tickets e runtimes são provedores ou consumidores de artefatos e eventos; não definem a semântica do domínio.
+O modelo permanece independente das tecnologias dos projetos gerenciados. GitHub, GitLab, CI, ferramentas de teste, sistemas de tickets, frameworks de agentes e runtimes são provedores ou consumidores de artefatos e eventos; não definem a semântica do domínio. O agente-orquestrador do próprio ALDC usa Deep Agents/LangGraph/LangChain, conforme ADR-0002, sem impor essa stack aos projetos consumidores.
 
 Este documento deriva das decisões D1–D9 do ADR-001 Rev. 1. O repositório já contém um ADR-0001 distinto, sobre separação entre biblioteca e runtime. Este modelo não reutiliza nem altera a identidade daquele ADR. O registro canônico do ADR-001 de governança deve ser mantido como decisão própria.
 
@@ -110,7 +110,7 @@ Regras:
 
 Um TargetRef identifica um destino técnico ou operacional por tipo, provedor e identificador estável (por exemplo, repositório, serviço, ambiente, registry ou projeto). O nome do target não deve ser usado como substituto do seu escopo ou do GovernanceProfile aplicável.
 
-Vocabulário de ciclo de vida definido no ADR-001: `proposed`, `investigating`, `planned`, `authorized`, `implementing`, `verified`, `accepted`, `integrated`, `released` e `closed`. A sequência disponível depende do regime: uma Change exploratória pode encerrar sem integração ou release; uma Change delivery percorre as transições compatíveis com seu target. Esses estados não substituem os estados dos gates nem do conhecimento.
+O estado consolidado da Change usa o vocabulário acordado para o produto: `planned`, `pending`, `running`, `blocked`, `completed`, `failed` e `cancelled`. A semântica e as transições permitidas devem ser especificadas por regime e política, sem confundir o estado da Change com resultados de gates, verificações ou tentativas individuais. Uma Change pode mostrar entregas parciais, mas não admite encerramento parcial: permanece aberta até atingir uma condição terminal válida. O histórico de fases e decisões anteriores deve continuar rastreável por eventos e artefatos, sem exigir que cada fase seja um estado principal da Change.
 
 ### 3.2 ScopeRevision — versão imutável do escopo
 
@@ -606,10 +606,14 @@ Este modelo não fecha prematuramente:
 
 Essas decisões devem ser resolvidas com cenários e requisitos de consumidores, não pela escolha antecipada de banco, YAML ou framework.
 
-## 10. Limite de implementação
+## 10. Limites de implementação e integração com ALDC
 
-Nesta etapa, implementar significa adotar este modelo como referência documental e testar sua capacidade de representar mudanças reais. Não significa criar tabelas, schemas de produção, policy engine, runtime ou controles de merge.
+Este documento é um modelo conceitual de domínio, não um schema físico, ORM ou prova de runtime implementado. A arquitetura-alvo do ALDC é a de um produto integrado descrita nos ADRs. O Core do produto aplica as invariantes e políticas; adapters conectam repositórios, ferramentas, frameworks, runtimes, CI/CD e ambientes externos.
 
-O repositório ALDC permanece uma biblioteca versionada. Consumidores reais devem declarar quais versões do modelo, políticas e contratos aplicam. Enforcement só pode ser declarado quando um mecanismo executor e sua evidência existirem.
+O modelo de Change existente continua sendo a base de governança. Seu refinamento deve incorporar os objetos necessários ao ciclo de vida unificado, sem criar uma segunda entidade concorrente de Change. Entre as lacunas a modelar estão projeto, software, agente, identidade referenciada pelo NAF, implementação, composição comportamental, dependências, versões, deploy e eventual atuação pós-deploy.
 
-A especificação permanece `proposed` até revisão. Sua aprovação deve anteceder schemas executáveis e automações normativas.
+Uma Change pode abranger múltiplos targets e repositórios e conter várias WorkUnits, commits, PRs, execuções e tentativas. Resultados parciais devem ser visíveis, mas não constituem encerramento parcial. A relação entre o estado consolidado da Change e as tentativas de execução deve evitar máquinas de estado redundantes ou contraditórias.
+
+O ALDC pode atuar após o deploy quando isso estiver habilitado para o agente/projeto. A observabilidade operacional permanece no framework ou plataforma escolhida; o ALDC consulta essa camada por integração, sem exigir LangSmith. A ausência de LangSmith não pode impedir a governança central.
+
+A especificação permanece `proposed` até revisão e validação dos cenários. A aprovação do modelo deve anteceder schemas físicos e automações normativas.
