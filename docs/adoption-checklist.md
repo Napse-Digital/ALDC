@@ -92,3 +92,19 @@ O SLDC foi adotado no repositório quando uma demanda real consegue percorrer o 
 - aprendizado registrado.
 
 A existência de arquivos de política, isoladamente, não prova que os controles estão funcionando.
+
+
+## 2A. Calibrar segurança por risco
+
+- [ ] Classificar mudanças e sistema em R0–R3 usando `docs/security-lifecycle.md`.
+- [ ] Identificar ativos, dados, atores e fronteiras de confiança.
+- [ ] Definir validação de entrada, contratos e autorização por recurso/ação.
+- [ ] Definir menor privilégio para pessoas, serviços, agentes e pipelines.
+- [ ] Configurar secret scanning local e no CI.
+- [ ] Selecionar SAST/SCA e scans de IaC/container compatíveis com a stack.
+- [ ] Definir quando testes de contrato, fuzzing e DAST são exigidos.
+- [ ] Definir estratégia de SBOM, proveniência e assinatura conforme distribuição.
+- [ ] Definir secret manager, logs/redaction, rate limiting e monitoramento conforme runtime.
+- [ ] Registrar controles não adotados, justificativa e gatilho para reavaliação.
+
+**Entregável:** perfil de segurança do projeto com controles obrigatórios, condicionais, exceções e evidências.

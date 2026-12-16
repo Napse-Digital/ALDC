@@ -185,3 +185,16 @@ Uma mudança está concluída quando:
 ## Atalho permitido para mudanças pequenas
 
 Para typo, documentação, configuração não executável ou alteração trivial de baixo risco, as etapas podem ser condensadas. O responsável registra por que o fluxo completo não se aplica. Mudanças em autenticação, autorização, dados pessoais, dinheiro, criptografia, infraestrutura, migrações ou produção nunca são classificadas como triviais apenas pelo tamanho do diff.
+
+
+## Segurança transversal aos gates
+
+A segurança acompanha o fluxo, em vez de ser concentrada em G5. O perfil R0–R3 e os controles correspondentes estão definidos em `docs/security-lifecycle.md`.
+
+- **G1/G2:** identificar ativos, dados, atores e fronteiras; para R2/R3, registrar ameaças relevantes, contratos, schemas, permissões e controles antes da implementação.
+- **G3/G4:** incluir cenários negativos, autorização e entradas inválidas nos testes; usar secret scanning local e sandbox apropriado. Hooks locais são conveniência, não barreira única.
+- **G5:** executar secret scanning, SAST, SCA, testes de contrato e scans de IaC/container conforme stack e risco. Findings são triados e vinculados ao commit.
+- **G7:** verificar SBOM, proveniência e assinatura quando a distribuição e a ameaça justificarem; staging usa secrets separados e pode receber DAST dentro de escopo autorizado.
+- **G8:** manter logs estruturados com redaction, auditoria, alertas e resposta a incidentes conforme criticidade. WAF, RASP e runtime monitoring são condicionais.
+
+Não exija ferramentas ou etapas que não correspondam à arquitetura real. O gate exige evidência do controle necessário, não a presença de uma marca específica.
