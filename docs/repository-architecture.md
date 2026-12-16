@@ -40,6 +40,11 @@ Uma capacidade não declarada ou incompatível não pode ser executada. O Core m
 
 Uma Change pode exibir resultados parciais, mas não é encerrada parcialmente. Seu encerramento depende das condições terminais aplicáveis ao regime e à política.
 
+### Recuperação de falhas
+
+Cada tentativa mantém seu próprio resultado e histórico. Uma falha abre uma nova thread de recuperação vinculada à tentativa anterior, com motivo, escopo afetado e evidências disponíveis. O ALDC pode iniciar automaticamente uma nova tentativa, sem apagar a falha anterior. As repetições automáticas obedecem a um limite configurável por contexto e tipo de operação; ao atingir esse limite, a automação para e solicita decisão humana. Esse controle é separado das tentativas limitadas de verificação de condições externas. A Change permanece aberta enquanto houver trabalho corretivo ou entregas exigidas, sem encerramento parcial.
+
+
 O domínio distingue:
 - projeto e targets;
 - software e serviços;
