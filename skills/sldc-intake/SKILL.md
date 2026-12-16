@@ -1,6 +1,9 @@
 ---
 name: sldc-intake
 description: Transforma uma solicitação ambígua em um problema, resultado e critérios verificáveis. Use antes de planejar uma feature ou correção quando faltarem requisitos.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Intake
