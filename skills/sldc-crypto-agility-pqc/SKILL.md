@@ -1,6 +1,9 @@
 ---
 name: sldc-crypto-agility-pqc
 description: Avalia, projeta ou refatora sistemas criptográficos para desacoplar domínio de primitivas, permitir rotação de chaves/algoritmos e preparar migração pós-quântica com compatibilidade e evidência. Acione em autenticação, tokens, assinatura, criptografia, hashing de senhas, troca de chaves, dados cifrados ou revisão de crypto debt.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # Crypto-Agility & Post-Quantum Readiness Architect
