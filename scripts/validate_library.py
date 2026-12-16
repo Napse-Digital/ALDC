@@ -27,7 +27,7 @@ def frontmatter(path: Path) -> tuple[dict[str, str], list[str]]:
         if match:
             key = match.group(1)
             if key in seen_keys:
-                errors.append(f"{path.relative_to(ROOT)}: duplicate frontmatter key {key}")
+                errors.append(f"{path.name}: duplicate frontmatter key {key}")
             seen_keys.add(key)
             values[key] = match.group(2).strip().strip('"').strip("'")
         nested = re.match(r"^\s+invocation:\s*([A-Za-z_-]+)\s*$", line)
