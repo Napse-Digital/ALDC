@@ -1,60 +1,66 @@
 # Catálogo de skills
 
-Skills são procedimentos reutilizáveis com gatilho, entradas, etapas, critérios de qualidade, limites e saída. Não são agentes autônomos, não concedem permissões e não substituem contratos, standards ou gates.
+Skills são procedimentos reutilizáveis com gatilho, entradas, etapas, critérios, limites e saída. Não são agentes autônomos e não concedem permissões. Consulte [skill-authoring.md](../docs/skill-authoring.md) antes de criar ou alterar uma skill.
 
-## Orquestração e ciclo SLDC
+## Entry points — invocação explícita
 
-| Skill | Quando chamar | Saída |
-|---|---|---|
-| `sldc-orchestrator` | Conduzir demanda por múltiplos gates | Plano de execução, roteamento, estados e handoff |
-| `sldc-intake` | Problema/escopo/aceitação ainda ambíguos | Work item |
-| `sldc-domain-architecture` | Domínio, dados, módulos, contratos ou fronteiras mudam | Modelo e plano arquitetural/ADR |
-| `sldc-test-first` | Criar ou corrigir comportamento | Cenários e testes antes da implementação |
-| `sldc-implementation` | Implementar plano aprovado em fatias | Diff e validação local |
-| `sldc-review-quality` | Revisar implementação e qualidade | Achados e evidências |
-| `sldc-security-review` | Segurança R2/R3 ou superfície sensível | Threat assessment, achados e gate |
-| `sldc-release-operations` | Release, deploy, rollback e operação | Checklist e evidência operacional |
-
-## Segurança e criptografia
+Estas skills iniciam fluxos com decisões, escrita ou efeitos relevantes. O agente não deve iniciá-las implicitamente.
 
 | Skill | Quando chamar | Saída |
 |---|---|---|
-| `sldc-crypto-agility-pqc` | Criptografia, assinatura, tokens, senhas, KMS, rotação, migração de algoritmo ou PQC | Inventário criptográfico, abstrações e plano de migração |
+| [sldc-orchestrator](sldc-orchestrator/SKILL.md) | Conduzir demanda por múltiplas etapas | Fluxo mínimo aplicável, roteamento e handoffs |
+| [sldc-grill-with-docs](sldc-grill-with-docs/SKILL.md) | Explorar ideia ambígua e resolver decisões | Decisões, glossário e ADRs |
+| [sldc-to-spec](sldc-to-spec/SKILL.md) | Converter decisões resolvidas em especificação | Spec rastreável e revisável |
+| [sldc-to-tickets](sldc-to-tickets/SKILL.md) | Decompor spec aprovada em fatias | Grafo de tickets verticais com dependências |
+| [sldc-implementation](sldc-implementation/SKILL.md) | Implementar uma fatia aprovada | Diff e evidências locais |
+| [sldc-release-operations](sldc-release-operations/SKILL.md) | Preparar release, rollback ou operação | Evidência e plano operacional |
+| [sldc-retro](sldc-retro/SKILL.md) | Retrospectiva de sessão/processo | Melhorias no ambiente de engenharia |
 
-Consulte também [standards/cryptography/crypto-agility-pqc.md](../standards/cryptography/crypto-agility-pqc.md) e mantenha [crypto-inventory.yaml](../standards/cryptography/crypto-inventory.yaml) atualizado.
+## Specialist procedures — invocação implícita
 
-## Produto, interface e pesquisa visual
+Estas skills podem ser acionadas pelo agente quando o gatilho corresponder claramente ao trabalho. Continuam disponíveis para invocação direta.
+
+### Engenharia, arquitetura e qualidade
 
 | Skill | Quando chamar | Saída |
 |---|---|---|
-| `sldc-design-system` | Tokens, componentes e linguagem visual | Design system |
-| `sldc-web-scraping` | Coleta de fonte autorizada | Dataset/crawler com proveniência |
-| `sldc-reverse-engineering` | Comportamento de sistema existente | Fluxos, contratos e evidências |
-| `sldc-landing-page` | Página de oferta/conversão | Landing page |
-| `sldc-institutional-site` | Site institucional multipágina | Sitemap e site |
-| `sldc-visual-system-extraction` | Extrair/reconstruir sistema visual autorizado | Tokens, componentes e implementação independente |
+| [sldc-intake](sldc-intake/SKILL.md) | Problema, escopo ou aceitação ambíguos | Work item |
+| [sldc-domain-architecture](sldc-domain-architecture/SKILL.md) | Domínio, dados, módulos, contratos ou fronteiras mudam | Modelo e plano arquitetural |
+| [sldc-test-first](sldc-test-first/SKILL.md) | Criar ou corrigir comportamento | Cenários e testes antes da implementação |
+| [sldc-review-quality](sldc-review-quality/SKILL.md) | Revisar diff contra spec e standards | Achados independentes e evidências |
+| [sldc-security-review](sldc-security-review/SKILL.md) | Segurança R2/R3 ou superfície sensível | Threat assessment e achados |
 
-A skill de extração visual compõe scraping + engenharia reversa + design system. Carregue as skills individuais somente quando executar uma etapa isolada ou com escopo separado.
+### Segurança e criptografia
 
-## Como chamar
+| Skill | Quando chamar | Saída |
+|---|---|---|
+| [sldc-crypto-agility-pqc](sldc-crypto-agility-pqc/SKILL.md) | Criptografia, tokens, senhas, KMS, rotação ou PQC | Inventário e plano de migração |
 
-Use uma instrução com objetivo, alvo, contexto, limites e critério de saída. Exemplos:
+### Produto, interface e pesquisa visual
 
-- `Use sldc-orchestrator para conduzir esta feature no SLDC; leia o work item e identifique gates.`
-- `Use sldc-domain-architecture para avaliar a mudança de contrato e apresentar alternativas antes de editar.`
-- `Use sldc-security-review com perfil R3 para revisar autenticação e fronteiras de confiança.`
-- `Use sldc-crypto-agility-pqc para inventariar os usos criptográficos e propor migração sem alterar chaves ou produção.`
-- `Use sldc-visual-system-extraction para analisar esta referência autorizada e produzir um sistema visual independente.`
+| Skill | Quando chamar | Saída |
+|---|---|---|
+| [sldc-design-system](sldc-design-system/SKILL.md) | Tokens, componentes e linguagem visual | Design system |
+| [sldc-web-scraping](sldc-web-scraping/SKILL.md) | Coleta de fonte autorizada | Dataset/crawler com proveniência |
+| [sldc-reverse-engineering](sldc-reverse-engineering/SKILL.md) | Entender comportamento existente | Fluxos, contratos e evidências |
+| [sldc-landing-page](sldc-landing-page/SKILL.md) | Página de oferta/conversão | Landing page |
+| [sldc-institutional-site](sldc-institutional-site/SKILL.md) | Site institucional multipágina | Sitemap e site |
+| [sldc-visual-system-extraction](sldc-visual-system-extraction/SKILL.md) | Reconstruir sistema visual de referência autorizada | Tokens, componentes e implementação |
 
-Carregar uma skill não significa executá-la cegamente: verifique entradas, permissões, riscos e aprovações.
+## Fluxo principal: ideia → entrega
+
+1. **Clarificar:** sldc-grill-with-docs quando decisões materiais estão abertas. Para ambiguidade restrita ao problema, use sldc-intake.
+2. **Especificar:** sldc-to-spec quando decisões estão resolvidas.
+3. **Decompor:** sldc-to-tickets para trabalho multi-sessão ou com dependências reais. Mudanças pequenas podem ir direto à implementação.
+4. **Implementar:** sldc-implementation, com sldc-test-first nos seams acordados.
+5. **Revisar:** sldc-review-quality; sldc-security-review quando o risco exigir.
+6. **Liberar:** sldc-release-operations somente no escopo autorizado.
+7. **Aprender:** sldc-retro a partir de evidências.
+
+Não force todo pedido a percorrer todas as etapas. Escolha o menor fluxo suficiente para risco e tamanho da mudança.
 
 ## Composição e autoridade
 
-- Workflow organiza estados e gates.
-- Skill executa procedimento.
-- Prompt enquadra uma tarefa de modelo.
-- Standard registra solução técnica e trade-offs.
-- Governance contract define regra normativa e enforcement.
-- Runtime e sistema operacional aplicam permissões.
+Workflow organiza gates; entry skills iniciam fluxos; specialist skills executam disciplinas; prompts enquadram tarefas; standards registram padrões; governance contracts definem obrigações; runtimes aplicam permissões.
 
-A skill não autoriza acesso a sites, sistemas, credenciais, dados ou produção. A pessoa responsável decide escopo, arquitetura de alto impacto, aceitação de risco, merge e publicação.
+A configuração local está em [docs/agents/](../docs/agents/). Enquanto o issue tracker estiver unconfigured, skills de spec/tickets não publicam issues.
