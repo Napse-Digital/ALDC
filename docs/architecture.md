@@ -114,3 +114,21 @@ Uma proposta de refatoração deve apontar evidência:
 - dificuldade concreta de teste ou entrega.
 
 Não faça refatoração apenas por gosto pessoal ou por preferência do agente.
+
+
+## Segurança desde o desenho
+
+Para mudanças que alterem fronteiras, dados, identidade, integrações ou execução, a arquitetura deve registrar antes da implementação:
+
+- ativos e classificação dos dados;
+- atores e trust boundaries;
+- entradas e saídas não confiáveis;
+- autenticação e autorização por ação/recurso;
+- privilégios necessários para usuários, serviços, jobs e agentes;
+- contratos e schemas de entrada/saída;
+- falhas, timeouts, retries, idempotência e limites de consumo;
+- ameaças relevantes e controles verificáveis.
+
+Use STRIDE como técnica de enumeração quando a superfície justificar (normalmente R2/R3), não como formulário obrigatório para toda mudança. Consulte `docs/security-lifecycle.md` para perfis de risco e evidências por etapa.
+
+Contrato definido não significa entrada confiável: valide schema e semântica na borda, aplique autorização no contexto do domínio e mantenha invariantes no núcleo. RBAC/ABAC são opções de implementação; o requisito é autorização explícita e menor privilégio, não adotar um modelo nominalmente.
