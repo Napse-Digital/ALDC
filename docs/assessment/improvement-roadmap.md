@@ -24,8 +24,8 @@ This roadmap is based on [the maturity comparison](2026-12-16-maturity-compariso
 - [x] Add explicit grilling, spec, ticket-decomposition and retro skills.
 - [x] Configure the router around idea → clarify → spec → tickets → implement → review → retro.
 - [x] Define ticket dependency edges and vertical-slice rules.
-- [ ] Add a prototype skill for questions that cannot be answered reliably in discussion.
-- [ ] Add a bug-diagnosis skill with a reproducible red feedback loop.
+- [x] Add a prototype skill for questions that cannot be answered reliably in discussion.
+- [x] Add a bug-diagnosis skill with a reproducible red feedback loop.
 - [ ] Evaluate the flow against one small feature, one bug, one ambiguous request and one multi-session effort.
 
 **Exit evidence:** each scenario selects the smallest correct flow, creates durable artifacts, and preserves human decision authority.
