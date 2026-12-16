@@ -1,6 +1,9 @@
 ---
 name: sldc-review-quality
 description: Faz revisão independente e baseada em evidência de um diff, testes e qualidade. Use antes de aceitar uma mudança.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Review & Quality
