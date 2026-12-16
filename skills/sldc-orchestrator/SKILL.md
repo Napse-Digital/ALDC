@@ -85,3 +85,15 @@ Produza um resumo com:
 ## Limites
 
 Não invente requisitos, não delegue decisões ao modelo, não crie subagentes por padrão e não interprete uma skill como autorização de sistema.
+
+
+## Aplicação de segurança por risco
+
+Consulte `docs/security-lifecycle.md` para classificar a mudança em R0–R3 e selecionar controles proporcionais.
+
+- Acione `sldc-security-review` na fase de desenho para mudanças R2/R3 ou quando houver nova fronteira de confiança, identidade, dado sensível, integração, execução dinâmica ou infraestrutura.
+- Em R0/R1, faça avaliação breve e registre N/A para controles avançados não aplicáveis.
+- Em R2/R3, não adie threat assessment, contratos, autorização e validação de entrada para depois da implementação.
+- Na verificação, selecione scanners e testes pela stack e pelo artefato; não imponha ferramentas sem contexto.
+- Antes de release, confirme evidências de supply chain, staging e runtime que correspondam ao perfil.
+- Não declare segurança aprovada apenas porque um scanner terminou sem findings.
