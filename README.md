@@ -66,3 +66,5 @@ Um experimento não se torna dependência de produção apenas porque funcionou 
 ## Estado do kit
 
 Esta é a baseline inicial. Ela define contratos operacionais e templates; não afirma que todos os controles já estejam automatizados. Cada repositório consumidor deve identificar o que é obrigatório, condicional ou ainda não implementado.
+
+- [Segurança no ciclo de vida](docs/security-lifecycle.md) | Perfis de risco R0–R3 e controles proporcionais da arquitetura ao runtime.
