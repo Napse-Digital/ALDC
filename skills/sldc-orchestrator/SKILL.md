@@ -1,6 +1,9 @@
 ---
 name: sldc-orchestrator
 description: Conduz uma demanda pelo workflow do SLDC, escolhendo as skills especializadas e registrando os gates. Use quando a pessoa pedir para planejar, implementar, corrigir, revisar ou liberar uma mudança de software.
+metadata:
+  invocation: explicit
+  version: 1.0.0
 ---
 
 # SLDC Orchestrator
