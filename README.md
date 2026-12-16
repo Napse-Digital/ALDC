@@ -33,6 +33,7 @@ Os dois ciclos se conectam, mas não se substituem:
 - O runtime precisa aplicar autorização e validação fora do modelo; prompts não são controles de segurança.
 
 Visão arquitetural: [docs/repository-architecture.md](docs/repository-architecture.md).
+Modelo conceitual de dados do SLDC: [docs/domain/change-data-model.md](docs/domain/change-data-model.md). O documento está `proposed`; ele não representa runtime ou enforcement implementado.
 
 ## 3. Começar a usar
 
