@@ -198,3 +198,8 @@ A segurança acompanha o fluxo, em vez de ser concentrada em G5. O perfil R0–R
 - **G8:** manter logs estruturados com redaction, auditoria, alertas e resposta a incidentes conforme criticidade. WAF, RASP e runtime monitoring são condicionais.
 
 Não exija ferramentas ou etapas que não correspondam à arquitetura real. O gate exige evidência do controle necessário, não a presença de uma marca específica.
+
+
+## Prompts por gate
+
+Para condução assistida por modelo, use o catálogo [prompts/README.md](../prompts/README.md) e o [orquestrador SLDC](../prompts/sldc/00-orchestrator.md). Os prompts G0–G8 detalham entradas, instruções, contrato de saída, critérios de gate e condições de parada. Eles não substituem este workflow nem concedem permissões.
