@@ -56,6 +56,15 @@ O ALDC possui seu próprio agente-orquestrador. Sua implementação adotará o e
 - Não se deve confundir a execução do agente-orquestrador do ALDC com a execução dos agentes gerenciados, nem com processos e ferramentas externas acionados durante o ciclo.
 - A modelagem final deve evitar máquinas de estado redundantes ou contraditórias entre Change e Execution. A relação entre o estado consolidado da Change e os registros de tentativas será definida no refinamento do modelo.
 
+### Política de repetição e escalonamento após falhas
+
+- Cada falha de tentativa gera uma thread de recuperação vinculada à tentativa anterior, com explicação do motivo conhecido, escopo afetado e evidências disponíveis.
+- A recuperação pode iniciar automaticamente uma nova tentativa, preservando integralmente o histórico e sem sobrescrever resultados anteriores.
+- A repetição automática é limitada por uma política configurável, aplicável ao contexto da Change e ao tipo de operação. O ALDC não define um número universal de tentativas.
+- Ao atingir o limite configurado, o ALDC interrompe novas tentativas automáticas e solicita decisão/aprovação humana para continuar, alterar a estratégia ou encerrar/cancelar a Change.
+- O limite de repetição de trabalho corretivo é distinto das tentativas limitadas de verificação de uma condição externa; ambas devem respeitar rate limits e evitar loops indefinidos.
+
+
 ### 5. Suspensão, exclusão e identidade operacional
 
 - O ciclo de vida precisa permitir suspender e excluir/aposentar um agente.
