@@ -14,7 +14,7 @@ O humano responsável:
 
 ## Antes de agir
 
-1. Leia este arquivo e os documentos diretamente relacionados à tarefa.
+1. Leia este arquivo, GLOSSARY.md, docs/agents/domain.md e os documentos diretamente relacionados à tarefa.
 2. Inspecione o estado atual do repositório, a estrutura, os testes e as convenções existentes.
 3. Verifique branch, arquivos modificados e mudanças não relacionadas. Não sobrescreva trabalho existente.
 4. Identifique o comportamento esperado, os limites do escopo, os riscos e como o resultado será verificado.
@@ -66,6 +66,9 @@ O agente pode corrigir o próprio código. A aprovação humana do diff continua
 
 
 ## Biblioteca de padrões, prompts e governança
+
+- Consulte docs/skill-authoring.md e templates/skill.md ao criar skills. Toda skill declara metadata.invocation como explicit ou implicit; essa convenção é portável e não substitui controles nativos do harness.
+- Use docs/agents/issue-tracker.md. Enquanto estiver unconfigured, não publique issues, labels ou comentários; produza drafts e aguarde autorização.
 
 - Use o [README](README.md) como índice de entrada e [docs/repository-architecture.md](docs/repository-architecture.md) para entender a hierarquia de autoridade.
 - Antes de criar ou alterar uma skill, consulte [skills/README.md](skills/README.md) e o template correspondente.
