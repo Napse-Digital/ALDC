@@ -32,7 +32,7 @@ Este documento deriva das decisões D1–D9 do ADR-001 Rev. 1. O repositório j�
 flowchart TB
     C["Change"] --> SR["ScopeRevision"]
     C --> CU["ChangeWorkUnit"]
-    C <--> CR["ChangeRelation"]
+    C --> CR["ChangeRelation"] --> C2["Related Change"]
     C --> TR["TargetRef"]
     TR --> GP["GovernanceProfile"]
     C --> GF["ContextFact"]
@@ -133,7 +133,7 @@ A revisão do escopo não precisa corresponder a um único commit. Pode cobrir u
 
 Quando diferentes partes têm ciclos próprios de aceitação, autorização, integração ou release, devem ser representadas como Changes distintas, ligadas por relações explícitas. Essa separação decorre da independência de governança, não da organização física do código.
 
-### 3.2.1 ChangeWorkUnit — decomposição opcional de execução
+#### 3.2.1 ChangeWorkUnit — decomposição opcional de execução
 
 Representa uma unidade de planejamento/execução dentro de uma Change, por exemplo uma tarefa direcionada a um repositório ou subsistema.
 
@@ -151,7 +151,7 @@ WorkUnits podem formar um DAG para permitir execução sequencial ou paralela. E
 
 Quando uma WorkUnit precisa de aceitação, autoridade, integração ou release independentes, ela deve ser representada como outra Change, com relação explícita à Change coordenadora.
 
-### 3.2.2 ChangeRelation — relação entre Changes independentes
+#### 3.2.2 ChangeRelation — relação entre Changes independentes
 
 Representa dependência ou coordenação entre Changes distintas. Relações úteis incluem `depends_on`, `coordinates_with` e `supersedes`. `derived_from` permanece a relação de linhagem específica da promoção exploratory → delivery.
 
@@ -499,7 +499,7 @@ As cardinalidades são condicionais ao regime e ao estado. Não se deve impor ga
 |---|---:|---|
 | Change → ScopeRevision | 1 : 1..N | Toda Change possui uma primeira revisão; revisões posteriores são imutáveis. |
 | Change → ChangeWorkUnit | 1 : 0..N | Decomposição opcional; WorkUnits continuam sob a governança da Change. |
-| Change ↔ ChangeRelation | N : N | Relações entre Changes independentes; `derived_from` é linhagem específica. |
+| Change → ChangeRelation → Change | 1 : N por papel de origem/destino | Relações direcionais entre Changes independentes; `derived_from` é linhagem específica. |
 | Change → Targets | 1 : 1..N | Um resultado coerente pode abranger vários targets. |
 | Target → GovernanceProfile | 1 : 0..N | Perfis versionados podem diferir entre repositórios/ambientes. |
 | Change exploratória → Change delivery derivada | 1 : 0..N | Uma investigação pode originar várias entregas. |
