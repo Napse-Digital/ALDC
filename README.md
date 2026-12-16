@@ -1,8 +1,8 @@
 # ALDC — Agent Lifecycle Development & Control
 
-Biblioteca versionada de engenharia, arquitetura, segurança, prompts, skills e contratos para projetar, construir, avaliar e operar software e sistemas de agentes.
+Produto open source, integrado, modular e extensível para identificar, conduzir, controlar e verificar o ciclo de vida de software e agentes. O repositório reúne o Core do produto, workflows, contratos, adapters, documentação, prompts, skills e templates.
 
-Este repositório é a **fonte de padrões e artefatos reutilizáveis**. Não é, por si só, um runtime de agentes, um policy engine ou uma plataforma de deploy. As definições aqui armazenadas precisam ser aplicadas e verificadas pelos sistemas que as consomem.
+O ALDC é plug-and-play para projetos novos e existentes. Seu próprio orquestrador usa Deep Agents como harness e LangGraph como runtime; LangChain fornece abstrações e LangSmith é opcional. Essa stack não é imposta aos projetos gerenciados, que se integram por adapters.
 
 ## 1. O que o produto ALDC governa
 
@@ -24,7 +24,7 @@ Governa o software que implementa produtos, APIs, serviços, ferramentas, runtim
 
 **ALDC — Agent Lifecycle Development & Control**
 
-Governa o agente como unidade operacional: missão, identidade, autonomia, contexto, ferramentas, memória, prompts, skills, avaliação, release, observabilidade, suspensão e aposentadoria.
+Governa o ciclo de vida do agente e do software que o implementa: identidade, missão, composição comportamental, dependências, capacidades, avaliação, release, deploy, suspensão e aposentadoria. A identidade lógica não muda apenas porque modelo, provedor ou framework foram trocados; sua gestão é integrada ao NAF.
 
 Os dois ciclos se conectam, mas não se substituem:
 - O código do runtime ALDC passa pelo SLDC.
@@ -33,7 +33,8 @@ Os dois ciclos se conectam, mas não se substituem:
 - O runtime precisa aplicar autorização e validação fora do modelo; prompts não são controles de segurança.
 
 Visão arquitetural: [docs/repository-architecture.md](docs/repository-architecture.md).
-Modelo conceitual de dados do SLDC: [docs/domain/change-data-model.md](docs/domain/change-data-model.md). O documento está `proposed`; ele não representa runtime ou enforcement implementado.
+Modelo conceitual de domínio e Change: [docs/domain/change-data-model.md](docs/domain/change-data-model.md).
+Decisões fundacionais: [ADR-0001](docs/adr/0001-library-versus-runtime.md) e [ADR-0002](docs/adr/0002-integrated-aldc-product.md).
 
 ## 3. Começar a usar
 
