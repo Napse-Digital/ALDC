@@ -606,6 +606,14 @@ Este modelo não fecha prematuramente:
 
 Essas decisões devem ser resolvidas com cenários e requisitos de consumidores, não pela escolha antecipada de banco, YAML ou framework.
 
+## Falha de tentativa e thread de recuperação
+
+Uma falha pertence à tentativa de execução que a produziu e deve permanecer registrada como fato histórico. O ALDC não deve substituir o resultado de uma tentativa falha pelo resultado de uma tentativa posterior.
+
+A recuperação abre uma nova thread de trabalho vinculada à tentativa falha e à mesma Change. Essa thread deve explicar o motivo conhecido da falha, indicar o escopo afetado e preservar as evidências que fundamentam o diagnóstico. Uma nova tentativa é executada a partir dessa thread, mantendo a cadeia de rastreabilidade.
+
+A falha de uma tentativa não implica, por si só, que a Change esteja terminalmente falha. A Change continua aberta enquanto houver correção ou trabalho exigido. O estado consolidado da Change deve representar se o trabalho continua executável, está bloqueado ou aguarda ação; o histórico de tentativas registra as falhas ocorridas. Não existe encerramento parcial da Change.
+
 ## 10. Limites de implementação e integração com ALDC
 
 Este documento é um modelo conceitual de domínio, não um schema físico, ORM ou prova de runtime implementado. A arquitetura-alvo do ALDC é a de um produto integrado descrita nos ADRs. O Core do produto aplica as invariantes e políticas; adapters conectam repositórios, ferramentas, frameworks, runtimes, CI/CD e ambientes externos.
