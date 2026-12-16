@@ -123,7 +123,33 @@ Atributos semânticos:
 
 Uma nova definição material de escopo cria uma nova ScopeRevision. Evidências e decisões devem referenciar a revisão e os objetos exatos que avaliaram.
 
-A revisão do escopo não precisa corresponder a um único commit. Pode cobrir um conjunto de commits, arquivos, configurações, infraestrutura ou comportamento observado.
+A revisão do escopo não precisa corresponder a um único commit. Pode cobrir um conjunto de commits, arquivos, configurações, infraestrutura ou comportamento observado. Uma Change pode abranger vários targets/repositórios quando existe uma única intenção e uma fronteira coerente de aceitação. O número de repositórios, por si só, não cria múltiplas Changes.
+
+Quando diferentes partes têm ciclos próprios de aceitação, autorização, integração ou release, devem ser representadas como Changes distintas, ligadas por relações explícitas. Essa separação decorre da independência de governança, não da organização física do código.
+
+### 3.2.1 ChangeWorkUnit — decomposição opcional de execução
+
+Representa uma unidade de planejamento/execução dentro de uma Change, por exemplo uma tarefa direcionada a um repositório ou subsistema.
+
+Atributos semânticos:
+
+- identificador e Change proprietária;
+- objetivo e subescopo;
+- target/repositório de execução;
+- dependências com outras WorkUnits;
+- estado de execução;
+- ArtifactReferences produzidas;
+- evidências locais e limitações.
+
+WorkUnits podem formar um DAG para permitir execução sequencial ou paralela. Elas não são automaticamente Changes independentes e não recebem, por padrão, uma segunda máquina completa de aceitação/autorização. Os gates e a aceitação continuam pertencendo à Change que coordena o resultado.
+
+Quando uma WorkUnit precisa de aceitação, autoridade, integração ou release independentes, ela deve ser representada como outra Change, com relação explícita à Change coordenadora.
+
+### 3.2.2 ChangeRelation — relação entre Changes independentes
+
+Representa dependência ou coordenação entre Changes distintas. Relações úteis incluem `depends_on`, `coordinates_with` e `supersedes`. `derived_from` permanece a relação de linhagem específica da promoção exploratory → delivery.
+
+A relação registra direção, escopo, justificativa e estado. Uma Change bloqueadora não pode ser considerada concluída apenas porque a Change dependente passou seus controles locais. Dependências precisam formar um grafo acíclico quando determinarem ordem de execução ou integração.
 
 ### 3.3 GovernanceProfile — capacidades e restrições do ambiente
 
@@ -140,6 +166,8 @@ Exemplos:
 - controles compensatórios realmente disponíveis.
 
 O GovernanceProfile informa capacidade e restrições. Não classifica a Change como segura, insegura, simples ou crítica. A ausência de uma capacidade não reduz a obrigação normativa: exige mecanismo compensatório válido ou mantém o controle bloqueado.
+
+Uma Change multi-target pode estar sujeita a vários GovernanceProfiles, vinculados aos targets e às versões relevantes. A avaliação não deve presumir que todos os repositórios possuem a mesma CI, proteção, owner, capacidade de bloqueio ou autoridade. Um profile é fotografia de capacidade; a avaliação precisa registrar qual versão foi considerada para cada target.
 
 ### 3.4 ContextFact — fato contextual atômico
 
@@ -197,6 +225,8 @@ Deve referenciar:
 - ContextFacts aceitos e suas proveniências;
 - ChangeAssessment aplicável;
 - regime, ScopeRevision e targets;
+- GovernanceProfiles e versões aplicáveis a cada target;
+- conjunto resolvido de PolicySets/PolicyVersions e sua precedência;
 - Claims verificadas que uma regra permita usar como entrada;
 - versão do normalizador;
 - instante de corte e referências aos objetos avaliados.
@@ -295,13 +325,15 @@ Os níveis podem incluir universal, organizacional, projeto, domínio e target. 
 
 ### 3.12 PolicyEvaluation — avaliação determinística
 
-Aplica uma versão de política sobre um PolicyInputSnapshot.
+Aplica o conjunto efetivo de políticas sobre um PolicyInputSnapshot.
 
 Contrato:
 
-`Policy(normalized facts, policy version) -> obligations`
+`Policy(normalized facts, resolved policy bundle version) -> obligations`
 
-A mesma entrada normalizada e a mesma versão de política devem produzir as mesmas obrigações. Para reprodutibilidade, a avaliação registra versão do motor, versão do normalizador, snapshot de entrada, versões de política, resultado e justificativa estruturada.
+Em projetos multi-repositório ou multi-target, o bundle resolvido contém as PolicyVersions aplicáveis, sua precedência e os GovernanceProfiles de cada target. A resolução deve ser explícita e imutável; não pode depender de ordem implícita de leitura ou de escolha do agente.
+
+A mesma entrada normalizada e o mesmo bundle resolvido devem produzir as mesmas obrigações. Para reprodutibilidade, a avaliação registra versão do motor, versão do normalizador, snapshot de entrada, identidade/digest do bundle e suas versões constituintes, resultado e justificativa estruturada.
 
 Ausência, incompletude, conflito ou baixa confiança não podem ser convertidos em condição favorável, N/A ou waiver. O resultado deve bloquear, pedir investigação ou aplicar controles conservadores definidos por regra.
 
@@ -363,9 +395,29 @@ Nenhuma PolicyRule, ObligationInstance ou Waiver pode reduzir ou dispensar essas
 - autorização de release;
 - concessão de waiver.
 
-**AuthorityDecision** registra o ato efetivo: decisão, responsável, papel exercido, Change, ScopeRevision/snapshot, gate ou controle, justificativa, instante e resultado.
+**AuthorityDecision** registra o ato efetivo: decisão, responsável, papel exercido, Change, ScopeRevision/snapshot, gate ou controle, justificativa, instante e resultado. Quando autoriza uma ação, também identifica a operação permitida, os targets, o escopo exato, o snapshot/hash do plano, o bundle de política considerado, as condições de uso e a validade da decisão.
 
 Atribuição de papel não é aprovação. Uma pessoa pode ter autoridade para aceitar mudanças em um projeto e não ter autoridade para conceder waiver em outro.
+
+### AuthorizationGrant — concessão de autorização
+
+Representa a permissão concreta emitida por uma AuthorityDecision aprovada. É distinta da decisão histórica que a originou.
+
+Atributos semânticos:
+
+- identificador do grant e AuthorityDecision de origem;
+- principal autorizado e operação/ação permitida;
+- Change, ScopeRevision, targets e artefatos abrangidos;
+- hash/digest do plano ou snapshot exato autorizado;
+- bundle/versão de política considerado;
+- validade, condições, limite de uso e estado;
+- referência à execução que consumiu o grant, quando aplicável.
+
+Estados do ciclo de autorização definidos no ADR: `active`, `expired`, `revoked`, `consumed`.
+
+Uma autorização para criar Issues e Project items, por exemplo, não é autorização genérica para qualquer escrita no GitHub. Ela deve estar vinculada ao plano exato, às operações e aos targets autorizados. Alteração de plano/hash ou target exige nova decisão/grant.
+
+Se a execução puder produzir efeitos parciais em vários sistemas, o consumo do grant deve ser ligado a um registro de execução ou evidência equivalente, com idempotência, resultado parcial e artefatos efetivamente criados. Não inferir execução bem-sucedida apenas porque o grant foi emitido.
 
 Regras:
 
@@ -376,7 +428,7 @@ Regras:
 - agente não aprova a própria mudança, não concede waiver e não dispensa gates unilateralmente;
 - autorização é separada da execução: um sistema automatizado pode executar uma integração já autorizada, sem se tornar a autoridade que a autorizou.
 
-### 3.17 Waiver — exceção formal
+### 3.18 Waiver — exceção formal
 
 Registra uma exceção sobre uma obrigação dispensável.
 
@@ -398,7 +450,7 @@ Estados preservados do ADR-001:
 
 `invalidated_by_change` não deve ser introduzido como estado adicional de waiver. Uma mudança relevante no escopo pode exigir revogação ou reavaliação conforme a regra de validade, registrada como evento. Nunca transforma o waiver em autorização para um escopo novo.
 
-### 3.18 ArtifactReference — ligação com artefatos técnicos
+### 3.19 ArtifactReference — ligação com artefatos técnicos
 
 Representa referência externa associada à Change.
 
@@ -415,7 +467,7 @@ Atributos:
 
 O estado de retenção de uma branch não é o estado da Change. Uma branch remota pode ser removida após integração sem apagar Change, decisões, evidências ou histórico. Para branch exploratória não integrada e trabalho local não commitado, a limpeza requer preservação ou autorização explícita correspondente.
 
-### 3.19 GovernanceEvent — trilha de auditoria
+### 3.20 GovernanceEvent — trilha de auditoria
 
 Registro append-only de eventos relevantes para reconstrução histórica.
 
@@ -440,6 +492,10 @@ As cardinalidades são condicionais ao regime e ao estado. Não se deve impor ga
 | Relação | Cardinalidade | Condição/semântica |
 |---|---:|---|
 | Change → ScopeRevision | 1 : 1..N | Toda Change possui uma primeira revisão; revisões posteriores são imutáveis. |
+| Change → ChangeWorkUnit | 1 : 0..N | Decomposição opcional; WorkUnits continuam sob a governança da Change. |
+| Change ↔ ChangeRelation | N : N | Relações entre Changes independentes; `derived_from` é linhagem específica. |
+| Change → Targets | 1 : 1..N | Um resultado coerente pode abranger vários targets. |
+| Target → GovernanceProfile | 1 : 0..N | Perfis versionados podem diferir entre repositórios/ambientes. |
 | Change exploratória → Change delivery derivada | 1 : 0..N | Uma investigação pode originar várias entregas. |
 | Change → ContextFact | 1 : 0..N | Fatos podem estar ausentes, incompletos ou em disputa. |
 | Change → ChangeAssessment | 1 : 0..N | Avaliações versionadas por revisão/contexto. |
@@ -455,6 +511,7 @@ As cardinalidades são condicionais ao regime e ao estado. Não se deve impor ga
 | ObligationInstance → Waiver | 1 : 0..N | Histórico de exceções; no máximo uma waiver ativa concorrente para o mesmo escopo/obrigação. |
 | Actor → RoleAssignment | 1 : 0..N | Papéis dependem de contexto, escopo e período. |
 | Change → AuthorityDecision | 1 : 0..N | Decisões são registros de atos, não simples atribuições. |
+| AuthorityDecision → AuthorizationGrant | 1 : 0..N | Um grant aprovado materializa uma permissão delimitada e verificável. |
 | Change → ArtifactReference | 1 : 0..N | Uma Change pode abranger múltiplos artefatos. |
 | Change → GovernanceEvent | 1 : 0..N | Eventos preservam a evolução da governança. |
 
@@ -467,7 +524,7 @@ As quatro máquinas do ADR permanecem separadas:
 | Ciclo de vida | Change | Evolução do trabalho: investigação, planejamento, implementação, verificação, aceitação, integração, release ou encerramento. |
 | Gate | GateEvaluation / ObligationEvaluation | Resultado dos controles: PASS, BLOCKED, WAIVED ou N/A. |
 | Conhecimento | Claim / Evidence / Verification | Validade da afirmação, atualidade da evidência e estado da verificação. |
-| Autoridade | RoleAssignment / AuthorityDecision / Waiver | Autoridade ativa, decisões tomadas e validade/consumo de exceções. |
+| Autoridade | RoleAssignment / AuthorityDecision / AuthorizationGrant / Waiver | Papéis, decisões, grants ativos e validade/consumo de autorizações e exceções. |
 
 Uma transição em uma máquina não implica automaticamente transição equivalente nas demais. Por exemplo, uma Change pode estar implementada com gate BLOCKED; uma verificação pode estar concluída e obsoleta; uma autorização pode expirar sem alterar o histórico da Change.
 
@@ -507,6 +564,8 @@ Regras:
 8. **Determinismo:** mesmo PolicyInputSnapshot e mesmo conjunto de versões de políticas produzem as mesmas obrigações.
 9. **Hierarquia:** regra específica pode adicionar obrigações, mas não enfraquecer invariantes ou obrigações superiores.
 10. **Enforcement honesto:** skill, prompt ou documentação não são apresentados como bloqueio técnico. Capacidade ausente/falha exige compensação verificável ou bloqueio explícito.
+11. **Autorização vinculada:** um AuthorizationGrant é limitado a principal, ação, targets, plano/snapshot e validade exatos. Alteração material requer nova autorização.
+12. **Coordenação multi-target:** WorkUnits podem decompor uma Change, mas não criam aceitação independente implicitamente. Fronteiras de governança independentes exigem Changes distintas e relações explícitas.
 
 ## 8. Cenários de validação do modelo
 
