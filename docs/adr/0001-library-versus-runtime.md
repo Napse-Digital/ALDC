@@ -1,6 +1,6 @@
 # ADR-0001: ALDC como sistema integrado de controle e entrega de software e agentes
 
-- **Status:** proposed for human review
+- **Status:** accepted
 - **Date:** 2026-12-16
 - **Decision owners:** repository maintainers
 - **Scope:** arquitetura fundacional do produto ALDC e do seu próprio ciclo de engenharia
