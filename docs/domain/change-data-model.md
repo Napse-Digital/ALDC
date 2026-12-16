@@ -31,6 +31,7 @@ Este documento deriva das decisões D1–D9 do ADR-001 Rev. 1. O repositório j�
 ```mermaid
 flowchart TB
     C["Change"] --> SR["ScopeRevision"]
+    C --> GP["GovernanceProfile"]
     C --> GF["ContextFact"]
     C --> CA["ChangeAssessment"]
     C --> CL["Claim"]
@@ -39,17 +40,26 @@ flowchart TB
     C --> AD["AuthorityDecision"]
     C --> GE["GovernanceEvent"]
 
+    SR --> AR
+    SR --> CA
+    GF --> EV["Evidence"]
     GF --> PS["PolicyInputSnapshot"]
     CA --> PS
     CL --> PS
 
     CL --> CEL["ClaimEvidenceLink"]
-    EV["Evidence"] --> CEL
+    EV --> CEL
     CL --> V["Verification"]
     EV --> V
 
+    POL["PolicySet / PolicyVersion"] --> PR["PolicyRule"]
+    INV["NonWaivableInvariant"] --> POL
+    PR --> PE
+    PE --> PS
     PE --> OI["ObligationInstance"]
     PE --> AP["ApplicabilityDecision"]
+    GP --> EB["EnforcementBinding"]
+    OI --> EB
     OI --> OE["ObligationEvaluation"]
     AP --> OE
     OE --> GEVAL["GateEvaluation"]
@@ -94,7 +104,7 @@ Regras:
 - Issue, branch, commit, PR e release são referências ou artefatos associados; não são a Change.
 - O ciclo de vida da Change não é o estado de seus gates.
 
-O conjunto exato de estados e transições permanece o definido no ADR-001. Uma implementação deve distinguir transições aplicáveis ao regime exploratório das transições necessárias à entrega.
+Vocabulário de ciclo de vida definido no ADR-001: `proposed`, `investigating`, `planned`, `authorized`, `implementing`, `verified`, `accepted`, `integrated`, `released` e `closed`. A sequência disponível depende do regime: uma Change exploratória pode encerrar sem integração ou release; uma Change delivery percorre as transições compatíveis com seu target. Esses estados não substituem os estados dos gates nem do conhecimento.
 
 ### 3.2 ScopeRevision — versão imutável do escopo
 
@@ -264,7 +274,7 @@ Atributos:
 - instante, resultado, limitações e dependências;
 - estado do processo: pendente, concluído ou invalidado.
 
-Resultados possíveis incluem satisfeito, insuficiente, falhou ou inconclusivo. Resultado e estado de validade são dimensões diferentes: uma verificação concluída pode estar obsoleta porque seu objeto mudou.
+Resultados possíveis incluem satisfeito, insuficiente, falhou ou inconclusivo. Resultado e estado de validade são dimensões diferentes: uma verificação concluída pode estar obsoleta porque seu objeto mudou. A máquina de estado de conhecimento do ADR distingue `current`, `pending`, `refuted` e `obsolete`; cada entidade aplica esses estados conforme sua semântica. Verification registra o resultado em campo separado.
 
 Uma Claim só pode ser `verified` quando existe Verification satisfatória, com evidências válidas e vinculadas ao escopo/objeto atual. A existência de Evidence, isoladamente, não promove Claim para verified.
 
@@ -361,7 +371,8 @@ Regras:
 
 - revisão independente é humana e não pode ser executada por agente;
 - quando exigida, o revisor não coincide com nenhum autor da Change;
-- revisão própria em ambiente solo deve ser identificada como autorrevisão, nunca apresentada como independente;
+- em ambiente solo, política local pode admitir autorrevisão estruturada para escopos de baixo risco; o registro deve identificá-la como autorrevisão, nunca como independente;
+- mudanças de alto impacto ou alto risco não dispensam controles essenciais por ausência de terceiro. A política deve exigir evidência técnica rigorosa e, quando houver julgamento humano independente material, revisão externa ou outro mecanismo autorizado que realmente cubra essa propriedade; testes automatizados não substituem julgamento humano por presunção;
 - agente não aprova a própria mudança, não concede waiver e não dispensa gates unilateralmente;
 - autorização é separada da execução: um sistema automatizado pode executar uma integração já autorizada, sem se tornar a autoridade que a autorizou.
 
