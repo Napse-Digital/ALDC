@@ -63,3 +63,8 @@ Cada agente precisa de um manifesto versionado que declare:
 - Segurança: `docs/agent-security.md` e `docs/security-lifecycle.md`
 
 O ALDC só se torna executável quando um runtime implementa esses contratos e produz evidências correspondentes.
+
+
+## Prompts por etapa
+
+Os prompts executáveis como instruções versionadas estão catalogados em [prompts/README.md](../prompts/README.md). Use [orquestrador ALDC](../prompts/aldc/00-orchestrator.md) para percorrer o ciclo; os prompts A0–A8 correspondem às fases da tabela acima. Cada fase possui contrato de entrada/saída e gate. Todos permanecem em estado proposed até revisão e avaliação. O runtime ainda precisa implementar os controles descritos.

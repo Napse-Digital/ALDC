@@ -110,3 +110,8 @@ Consulte `docs/security-lifecycle.md` para classificar a mudança em R0–R3 e s
 | Propor padrão de design de sistema | `standards/system-design/README.md` + `templates/system-design-pattern.md` |
 
 Não confunda o ciclo de software (SLDC) com o ciclo do agente (ALDC). Código/runtime continua sob SLDC; identidade, capacidades, prompts, avaliações e operação do agente também precisam dos controles ALDC.
+
+
+## Prompts de estágio
+
+O catálogo de prompts operacionais está em [prompts/README.md](../../prompts/README.md). Para uma demanda que cruza gates, use o [orquestrador SLDC](../../prompts/sldc/00-orchestrator.md); para uma etapa isolada, use o prompt G correspondente. Prompts não substituem as skills referenciadas neste procedimento e não concedem permissões.

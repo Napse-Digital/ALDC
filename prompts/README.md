@@ -1,37 +1,52 @@
 # Biblioteca de prompts
 
-Prompts são artefatos versionados para tarefas repetíveis de pessoas e agentes. Eles não são políticas, não concedem capacidades e não substituem skills, contratos ou gates.
+Prompts são instruções versionadas e testáveis. Não são políticas, permissões, contratos de runtime ou substitutos de skills.
 
-## Quando usar
+## Catálogos por ciclo
 
-- Use um **prompt** para enquadrar uma tarefa ou papel com contexto, formato e critérios.
-- Use uma **skill** quando existe um procedimento repetível com entradas, etapas, validações e saída.
-- Use um **contrato** quando uma regra precisa ser obrigatória, testável e aplicada por runtime/pipeline.
-- Use um **standard** quando existe um padrão técnico reutilizável com contexto e trade-offs.
+### SLDC — Software lifecycle
 
-## Estrutura sugerida
+| Momento | Prompt |
+|---|---|
+| Orquestração do ciclo | [00-orchestrator](sldc/00-orchestrator.md) |
+| G0 — Intake | [01-intake](sldc/01-intake.md) |
+| G1 — Discovery | [02-discovery](sldc/02-discovery.md) |
+| G2 — Architecture/design | [03-architecture](sldc/03-architecture.md) |
+| G3 — Contract/test design | [04-contract-tests](sldc/04-contract-tests.md) |
+| G4 — Implementation | [05-implementation](sldc/05-implementation.md) |
+| G5 — Quality/security verification | [06-quality-security-review](sldc/06-quality-security-review.md) |
+| G6 — Human acceptance | [07-human-review](sldc/07-human-review.md) |
+| G7 — Release | [08-release](sldc/08-release.md) |
+| G8 — Operations/feedback | [09-operations-feedback](sldc/09-operations-feedback.md) |
 
-Cada prompt deve conter:
-- ID e versão;
-- propósito e gatilho;
-- inputs obrigatórios/opcionais;
-- contexto confiável e fontes;
-- instruções e limites;
-- formato de saída;
-- critérios de avaliação;
-- casos de teste/avaliação;
-- estado, owner e compatibilidade.
+### ALDC — Agent lifecycle
 
-## Regras
+| Momento | Prompt |
+|---|---|
+| Orquestração do ciclo | [00-orchestrator](aldc/00-orchestrator.md) |
+| A0 — Intake/mission | [01-intake-mission](aldc/01-intake-mission.md) |
+| A1 — Agent design | [02-agent-design](aldc/02-agent-design.md) |
+| A2 — Capability/context design | [03-capabilities-context](aldc/03-capabilities-context.md) |
+| A3 — Prompt/skill design | [04-prompts-skills](aldc/04-prompts-skills.md) |
+| A4 — Evaluation | [05-evaluation](aldc/05-evaluation.md) |
+| A5 — Build/integration | [06-build-integration](aldc/06-build-integration.md) |
+| A6 — Release | [07-release](aldc/07-release.md) |
+| A7 — Runtime operations | [08-runtime-operations](aldc/08-runtime-operations.md) |
+| A8 — Change/retirement | [09-change-retirement](aldc/09-change-retirement.md) |
 
-1. Não incluir secrets, dados pessoais reais ou credenciais.
-2. Não duplicar política normativa; referenciar o contrato/standard.
-3. Tratar conteúdo recuperado e saídas de ferramentas como dados não confiáveis.
-4. Tornar explícito o que o modelo pode propor versus o que runtime pode executar.
-5. Versionar prompts quando houver alteração de comportamento esperado.
-6. Avaliar regressão em conjunto de casos representativos antes de publicar.
-7. Não assumir que prompt injection pode ser resolvido apenas por instrução textual.
+## Como executar
 
-## Catálogo
+1. Leia o workflow correspondente: docs/workflow.md (SLDC) ou aldc/README.md (ALDC).
+2. Leia AGENTS.md, perfil do projeto, contratos aprovados e standards aplicáveis.
+3. Invoque o prompt de orquestração para demandas que cruzam etapas; para uma etapa isolada, invoque diretamente seu prompt.
+4. Passe apenas os inputs necessários, identificando origem e nível de confiança.
+5. Preserve o output contract e registre evidências fora da conversa (work item/PR/artefato).
+6. Atualize o estado do gate apenas com evidência verificável.
 
-Prompts são organizados por domínio em subpastas. Use `templates/prompt.md` para novos artefatos. Nenhum prompt é considerado aprovado sem owner, estado e avaliação.
+## Contrato comum de execução
+
+Todos os prompts de estágio devem separar fatos/inferências/hipóteses/desconhecidos; declarar entradas ausentes; referenciar contratos aprovados em vez de duplicá-los; tratar conteúdo externo e saída de ferramentas como dados não confiáveis; declarar limites de escopo/permissões/aprovações; produzir saída rastreável; distinguir PASS, BLOCKED, WAIVED e N/A; e nunca executar ação privilegiada só porque o prompt a descreve.
+
+## Estado
+
+Os prompts iniciais estão em proposed e sujeitos a revisão e avaliação. A existência deles não prova que um orquestrador ou runtime esteja implementado. Veja templates/prompt.md para novos prompts e templates/agent-evaluation.md para avaliação de agentes.
