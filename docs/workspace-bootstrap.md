@@ -15,7 +15,7 @@ init --mode empty requires an empty directory. It creates AGENTS.md, docs/projec
 It does not initialize Git, choose a language/framework/database, create CI, install packages, provision infrastructure, create credentials or select a model.
 
 ## Existing workspace
-init --mode existing augments without replacing existing files. Existing AGENTS.md, profile, config, manifest and skill files are preserved. Review generated guidance against existing instructions. --overwrite can replace generated files and installed skill content; it does not delete unrelated files.
+init --mode existing augments without replacing existing files. Existing AGENTS.md, profile, config, manifest and skill files are preserved. The installer writes `.aldc/AGENTS.addendum.md` as a separate integration note; review it and merge only applicable guidance into the existing AGENTS.md. --overwrite can replace generated files and installed skill content; it does not delete unrelated files.
 
 ## Harness and provider neutrality
 aldc.config.toml is metadata, not runtime configuration or credentials.

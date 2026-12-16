@@ -24,9 +24,15 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual((w/"AGENTS.md").read_text(),"human rules")
         self.assertEqual((w/"src/main.py").read_text(),"keep")
         self.assertTrue((w/"docs/project-profile.md").exists())
+        self.assertTrue((w/".aldc/AGENTS.addendum.md").exists())
     def test_empty_mode_rejects_nonempty(self):
         w=Path(self.tmp.name)/"occupied"; w.mkdir(); (w/"keep").touch()
         with self.assertRaises(RuntimeError): aldc.bootstrap(w,"empty","copy",False)
+    def test_symlink_mode_records_selected_install_mode(self):
+        w=Path(self.tmp.name)/"linked"
+        aldc.bootstrap(w,"empty","symlink",False)
+        self.assertTrue((w/".agents/skills").is_symlink())
+        self.assertIn('skill_install_mode = "symlink"',(w/"aldc.config.toml").read_text())
     def test_symlink_mode_rejects_nonempty_target(self):
         w=Path(self.tmp.name)/"project"; t=w/".agents/skills"; t.mkdir(parents=True); (t/"local").touch()
         with self.assertRaises(RuntimeError): aldc.install_skills(w,"symlink")

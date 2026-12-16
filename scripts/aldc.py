@@ -42,6 +42,20 @@ Before work: inspect repository state, instructions, tests and uncommitted chang
 Preserve existing files and user changes. Stop and ask when missing information changes domain, security, compatibility or public behavior. Separate exploration from delivery. Human review is required before merge or release.
 """
 
+def integration_addendum():
+    return """# ALDC workspace integration addendum
+
+This file is generated separately so existing AGENTS.md instructions are never overwritten.
+Review it and merge the applicable rules into the workspace's AGENTS.md when adopting ALDC.
+
+- Load only relevant procedures from .agents/skills/<skill-name>/SKILL.md.
+- Treat metadata.invocation (explicit/implicit) as portable guidance; map it to the harness's native controls.
+- Read docs/project-profile.md and keep unknown facts marked TBD/unclassified.
+- Keep human approval for architecture, dependencies, permissions, migrations, release and merge.
+- Enforce tool permissions and approvals in the runtime, outside the model. Prompts and skills do not enforce security.
+- Do not put credentials or secrets in aldc.config.toml.
+"""
+
 def profile(name):
     return f"""# Project profile — {name}
 > Initial state: unclassified. Record facts from evidence; do not infer stack or architecture.
@@ -83,7 +97,7 @@ def profile(name):
 - Human approval required for architecture, dependencies, permissions, migrations, release and merge.
 """
 
-def config():
+def config(skills_mode="copy"):
     return f"""# Metadata only; never put credentials here.
 schema_version = 1
 library_version = "{version()}"
@@ -91,7 +105,7 @@ harness = "unconfigured"
 model_provider = "unconfigured"
 model = "unconfigured"
 skills_path = ".agents/skills"
-skill_install_mode = "copy"
+skill_install_mode = "{skills_mode}"
 tool_policy = "deny-by-default"
 human_approval = ["architecture", "dependencies", "permissions", "migrations", "release", "merge"]
 """
@@ -108,8 +122,9 @@ def bootstrap(workspace, mode, skills_mode, overwrite):
     out={}
     out["AGENTS.md"]=ensure(workspace/"AGENTS.md",agents(),overwrite)
     out["docs/project-profile.md"]=ensure(workspace/"docs/project-profile.md",profile(workspace.name),overwrite)
-    out["aldc.config.toml"]=ensure(workspace/"aldc.config.toml",config(),overwrite)
+    out["aldc.config.toml"]=ensure(workspace/"aldc.config.toml",config(skills_mode),overwrite)
     out[".agents/skills"]=install_skills(workspace,skills_mode,overwrite)
+    out[".aldc/AGENTS.addendum.md"]=ensure(workspace/".aldc/AGENTS.addendum.md",integration_addendum(),overwrite)
     manifest={"schema_version":1,"library":"ALDC","library_version":version(),"bootstrapped_at":datetime.now(timezone.utc).isoformat(),"workspace_mode":mode,"skills_install_mode":skills_mode,"human_approval_required":True}
     out[".aldc/bootstrap.json"]=ensure(workspace/".aldc/bootstrap.json",json.dumps(manifest,indent=2)+"\n",overwrite)
     return out
