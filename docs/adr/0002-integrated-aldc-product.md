@@ -49,6 +49,9 @@ O ALDC possui seu próprio agente-orquestrador. Sua implementação adotará o e
 
 - `Execution` representa a execução de qualquer atividade do ciclo de vida sob controle do ALDC, não apenas uma chamada de agente.
 - Uma Change pode originar múltiplas execuções e tentativas.
+- Cada tentativa possui resultado próprio. Quando uma tentativa falha, a falha deve ser registrada com motivo, escopo afetado e evidências disponíveis; a falha não deve ser apagada ou sobrescrita pela tentativa seguinte.
+- A recuperação ocorre em uma nova thread de trabalho, que referencia a tentativa que falhou, explica o motivo da falha e delimita o trabalho corretivo. A correção é executada como nova tentativa, preservando a relação entre Change, thread de recuperação e execução anterior.
+- A falha de uma tentativa não encerra automaticamente a Change. A Change permanece aberta enquanto houver trabalho corretivo ou entregas exigidas. Seu estado consolidado reflete se há trabalho em execução, bloqueado ou ainda pendente; só alcança estado terminal quando os critérios de encerramento forem satisfeitos ou a Change for explicitamente cancelada/encerrada segundo a política.
 - O registro de execução deve permitir entender o que foi solicitado, o que ocorreu, quais resultados foram produzidos e como isso afetou o estado da Change.
 - Não se deve confundir a execução do agente-orquestrador do ALDC com a execução dos agentes gerenciados, nem com processos e ferramentas externas acionados durante o ciclo.
 - A modelagem final deve evitar máquinas de estado redundantes ou contraditórias entre Change e Execution. A relação entre o estado consolidado da Change e os registros de tentativas será definida no refinamento do modelo.
