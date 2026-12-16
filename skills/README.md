@@ -16,6 +16,13 @@ Estas skills iniciam fluxos com decisões, escrita ou efeitos relevantes. O agen
 | [sldc-release-operations](sldc-release-operations/SKILL.md) | Preparar release, rollback ou operação | Evidência e plano operacional |
 | [sldc-retro](sldc-retro/SKILL.md) | Retrospectiva de sessão/processo | Melhorias no ambiente de engenharia |
 
+## On-ramps de investigação
+
+| Skill | Quando chamar | Saída |
+|---|---|---|
+| [sldc-prototype](sldc-prototype/SKILL.md) | Uma decisão exige experimento executável ou visual | Evidência descartável para responder uma pergunta específica |
+| [sldc-diagnosing-bugs](sldc-diagnosing-bugs/SKILL.md) | Bug difícil, intermitente, regressão ou degradação | Reprodução mínima, hipótese causal e teste de regressão |
+
 ## Specialist procedures — invocação implícita
 
 Estas skills podem ser acionadas pelo agente quando o gatilho corresponder claramente ao trabalho. Continuam disponíveis para invocação direta.
