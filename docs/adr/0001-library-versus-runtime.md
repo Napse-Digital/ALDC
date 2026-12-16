@@ -82,7 +82,15 @@ Para consumidores externos, o ALDC deve permitir políticas e perfis de governan
 - Não afirmar deploy universal sem integração, ambiente, credenciais, autorização e evidências compatíveis.
 - Não tratar documentação, prompts ou skills como substitutos de enforcement executável.
 
-### Managed-project technology boundary\n\nO ALDC não seleciona a stack dos projetos consumidores. Adapters declaram capacidades e limites para interagir com frameworks, repositórios, ferramentas, runtimes, CI/CD e plataformas de deploy distintos. Um projeto pode usar CrewAI, por exemplo, enquanto o orquestrador ALDC continua executando sobre Deep Agents e LangGraph.\n\n### Post-deployment boundary\n\nDeploy verificado é o marco central de entrega. A operação posterior permanece primariamente sob o framework/plataforma operacional do projeto. Quando configurado, o ALDC pode consumir sua observabilidade e executar atividades autorizadas de ciclo de vida; essa atuação não é universal nem substitui a operação nativa.\n\n## Consequences
+### Managed-project technology boundary
+
+O ALDC não seleciona a stack dos projetos consumidores. Adapters declaram capacidades e limites para interagir com frameworks, repositórios, ferramentas, runtimes, CI/CD e plataformas de deploy distintos. Um projeto pode usar CrewAI, por exemplo, enquanto o orquestrador ALDC continua executando sobre Deep Agents e LangGraph.
+
+### Post-deployment boundary
+
+Deploy verificado é o marco central de entrega. A operação posterior permanece primariamente sob o framework/plataforma operacional do projeto. Quando configurado, o ALDC pode consumir sua observabilidade e executar atividades autorizadas de ciclo de vida; essa atuação não é universal nem substitui a operação nativa.
+
+## Consequences
 
 - O ALDC assume responsabilidade pelo resultado do ciclo sob seu escopo: qualidade verificada e entrega/deploy confirmados, ou bloqueio/falha explicitamente demonstrados.
 - O produto exige mecanismos executáveis de governança, qualidade, execução, deploy, verificação e auditoria; uma biblioteca de documentos isolada não satisfaz o objetivo.
