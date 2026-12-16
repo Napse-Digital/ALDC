@@ -1,6 +1,9 @@
 ---
 name: sldc-release-operations
 description: Avalia se uma mudança está pronta para staging ou release e prepara checklist operacional. Use depois da revisão e dos gates de qualidade.
+metadata:
+  invocation: explicit
+  version: 1.0.0
 ---
 
 # SLDC Release & Operations
