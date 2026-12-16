@@ -4,6 +4,9 @@ description: Implementa uma fatia aprovada no workspace permitido, usando contex
 metadata:
   invocation: explicit
   version: 1.0.0
+metadata:
+  invocation: explicit
+  version: 1.0.0
 ---
 
 # SLDC Implementation
