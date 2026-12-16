@@ -14,10 +14,10 @@ def frontmatter(path: Path) -> tuple[dict[str, str], list[str]]:
     errors: list[str] = []
     content = path.read_text(encoding="utf-8")
     if not content.startswith("---\n"):
-        return {}, [f"{path.relative_to(ROOT)}: missing YAML frontmatter"]
+        return {}, [f"{path.name}: missing YAML frontmatter"]
     end = content.find("\n---", 4)
     if end < 0:
-        return {}, [f"{path.relative_to(ROOT)}: unterminated YAML frontmatter"]
+        return {}, [f"{path.name}: unterminated YAML frontmatter"]
 
     values: dict[str, str] = {}
     seen_keys: set[str] = set()
