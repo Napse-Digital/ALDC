@@ -1,51 +1,60 @@
-# Skills operacionais do SLDC
+# Catálogo de skills
 
-As skills são procedimentos versionados para tarefas repetíveis. Não são agentes autônomos, não concedem permissões e não substituem os gates do workflow.
+Skills são procedimentos reutilizáveis com gatilho, entradas, etapas, critérios de qualidade, limites e saída. Não são agentes autônomos, não concedem permissões e não substituem contratos, standards ou gates.
 
-## Skills de workflow
+## Orquestração e ciclo SLDC
 
-| Etapa | Skill | Saída principal |
+| Skill | Quando chamar | Saída |
 |---|---|---|
-| G0 | sldc-orchestrator | Estado do workflow e handoffs |
-| G1 | sldc-intake | Work item com problema e aceitação |
-| G2 | sldc-domain-architecture | Mapa de domínio, plano e ADR |
-| G3 | sldc-test-first | Plano e testes antes da implementação |
-| G4 | sldc-implementation | Mudança pequena, diff e validação local |
-| G5/G6 | sldc-review-quality | Achados e revisão |
-| G5 | sldc-security-review | Threat model e achados de segurança |
-| G7/G8 | sldc-release-operations | Checklist de release e observação |
+| `sldc-orchestrator` | Conduzir demanda por múltiplos gates | Plano de execução, roteamento, estados e handoff |
+| `sldc-intake` | Problema/escopo/aceitação ainda ambíguos | Work item |
+| `sldc-domain-architecture` | Domínio, dados, módulos, contratos ou fronteiras mudam | Modelo e plano arquitetural/ADR |
+| `sldc-test-first` | Criar ou corrigir comportamento | Cenários e testes antes da implementação |
+| `sldc-implementation` | Implementar plano aprovado em fatias | Diff e validação local |
+| `sldc-review-quality` | Revisar implementação e qualidade | Achados e evidências |
+| `sldc-security-review` | Segurança R2/R3 ou superfície sensível | Threat assessment, achados e gate |
+| `sldc-release-operations` | Release, deploy, rollback e operação | Checklist e evidência operacional |
 
-## Skills especializadas de produto e interface
+## Segurança e criptografia
 
-| Skill | Quando acionar | Entregável |
+| Skill | Quando chamar | Saída |
 |---|---|---|
-| sldc-design-system | Criar ou evoluir sistema visual reutilizável | Tokens, componentes, estados e governança |
-| sldc-web-scraping | Coletar dados de fontes autorizadas | Crawler, parser, schema e proveniência |
-| sldc-reverse-engineering | Entender sistema existente como caixa-preta | Mapa de fluxos, contratos e evidências |
-| sldc-landing-page | Página focada em uma oferta e conversão | Brief, narrativa, página e validação |
-| sldc-institutional-site | Presença institucional com múltiplas páginas e públicos | Sitemap, modelo editorial e site |
-| sldc-visual-system-extraction | Extrair e reconstruir sistema visual de referência autorizada | Evidências, tokens, componentes, implementação e comparação |
+| `sldc-crypto-agility-pqc` | Criptografia, assinatura, tokens, senhas, KMS, rotação, migração de algoritmo ou PQC | Inventário criptográfico, abstrações e plano de migração |
 
-## Composição da skill de reconstrução visual
+Consulte também [standards/cryptography/crypto-agility-pqc.md](../standards/cryptography/crypto-agility-pqc.md) e mantenha [crypto-inventory.yaml](../standards/cryptography/crypto-inventory.yaml) atualizado.
 
-sldc-visual-system-extraction é uma skill composta:
-1. scraping limitado para obter páginas e recursos permitidos;
-2. engenharia reversa para identificar estrutura e comportamento;
-3. design system para formalizar tokens, componentes e regras;
-4. implementação independente no projeto de destino;
-5. revisão e comparação visual/funcional.
+## Produto, interface e pesquisa visual
 
-Ela não é uma autorização para clonar indiscriminadamente qualquer site. A inspeção e a reprodução devem respeitar autorização, direitos de conteúdo e ativos, termos aplicáveis e limites técnicos. Não permite phishing, impersonação, bypass de autenticação ou coleta de credenciais.
+| Skill | Quando chamar | Saída |
+|---|---|---|
+| `sldc-design-system` | Tokens, componentes e linguagem visual | Design system |
+| `sldc-web-scraping` | Coleta de fonte autorizada | Dataset/crawler com proveniência |
+| `sldc-reverse-engineering` | Comportamento de sistema existente | Fluxos, contratos e evidências |
+| `sldc-landing-page` | Página de oferta/conversão | Landing page |
+| `sldc-institutional-site` | Site institucional multipágina | Sitemap e site |
+| `sldc-visual-system-extraction` | Extrair/reconstruir sistema visual autorizado | Tokens, componentes e implementação independente |
 
-## Regras de uso
+A skill de extração visual compõe scraping + engenharia reversa + design system. Carregue as skills individuais somente quando executar uma etapa isolada ou com escopo separado.
 
-- Carregue somente as skills necessárias para a tarefa.
-- O conteúdo da skill não concede permissões; runtime e sistema operacional aplicam os limites.
-- Não execute o workflow inteiro para uma alteração trivial de baixo risco.
-- Skills de análise devem preferir leitura e relatório; skills que escrevem código só atuam em workspace autorizado.
-- Um humano decide escopo, arquitetura de alto impacto, aceitação de risco, merge e produção.
-- Registre handoffs compactos; não copie conversas inteiras.
+## Como chamar
 
-## Referência transversal de segurança
+Use uma instrução com objetivo, alvo, contexto, limites e critério de saída. Exemplos:
 
-A skill `sldc-security-review` segue os perfis de risco R0–R3 e os controles por etapa definidos em [docs/security-lifecycle.md](../docs/security-lifecycle.md). A classificação orienta a profundidade da análise; ela não concede permissões nem transforma ferramentas opcionais em dependências obrigatórias.
+- `Use sldc-orchestrator para conduzir esta feature no SLDC; leia o work item e identifique gates.`
+- `Use sldc-domain-architecture para avaliar a mudança de contrato e apresentar alternativas antes de editar.`
+- `Use sldc-security-review com perfil R3 para revisar autenticação e fronteiras de confiança.`
+- `Use sldc-crypto-agility-pqc para inventariar os usos criptográficos e propor migração sem alterar chaves ou produção.`
+- `Use sldc-visual-system-extraction para analisar esta referência autorizada e produzir um sistema visual independente.`
+
+Carregar uma skill não significa executá-la cegamente: verifique entradas, permissões, riscos e aprovações.
+
+## Composição e autoridade
+
+- Workflow organiza estados e gates.
+- Skill executa procedimento.
+- Prompt enquadra uma tarefa de modelo.
+- Standard registra solução técnica e trade-offs.
+- Governance contract define regra normativa e enforcement.
+- Runtime e sistema operacional aplicam permissões.
+
+A skill não autoriza acesso a sites, sistemas, credenciais, dados ou produção. A pessoa responsável decide escopo, arquitetura de alto impacto, aceitação de risco, merge e publicação.
