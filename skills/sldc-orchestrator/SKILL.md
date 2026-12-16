@@ -24,8 +24,8 @@ Leia AGENTS.md, GLOSSARY.md, docs/agents/README.md, docs/workflow.md e o perfil 
 7. **Aprender:** invoque sldc-retro somente quando solicitado ou quando a pessoa pedir avaliação do processo.
 
 ## On-ramps
-- Bug difícil/regressão: comece com reprodução mínima e um comando que falha pelo motivo correto. Não teorize antes de ter feedback observável.
-- Pergunta que exige resposta executável (estado, regra, UI ou integração): proponha protótipo descartável separado do produto, com escopo e descarte explícitos.
+- Bug difícil/regressão: invoque sldc-diagnosing-bugs. Exija reprodução mínima e feedback observável antes de teorizar.
+- Pergunta que exige resposta executável (estado, regra, UI ou integração): invoque sldc-prototype com uma pergunta e critério de sucesso explícitos; mantenha o artefato separado do produto.
 - Esforço grande demais para uma sessão: mapear decisões pendentes antes de criar spec ou tickets de implementação.
 - Tarefa especializada de produto/visual: consulte skills/README.md e carregue somente as skills necessárias.
 
