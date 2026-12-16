@@ -68,4 +68,4 @@ This roadmap is based on [the maturity comparison](2026-12-16-maturity-compariso
 
 ## Priority rationale
 
-P0 is implemented and the latest PR commit has a green GitHub Actions run. P1 is partially implemented. P2–P4 remain planned because they need further validation or a concrete consumer/runtime target. No distribution, issue publication or runtime permission was assumed.
+P0 is implemented and a GitHub Actions run for this PR passed. A subsequent documentation-only update has no separate check run recorded. P1 is partially implemented. P2–P4 remain planned because they need further validation or a concrete consumer/runtime target. No distribution, issue publication or runtime permission was assumed.
