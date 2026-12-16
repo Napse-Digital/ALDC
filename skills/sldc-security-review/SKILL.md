@@ -1,6 +1,9 @@
 ---
 name: sldc-security-review
 description: Avalia ameaças, fronteiras de confiança e controles de segurança proporcionais à mudança, da arquitetura ao runtime. Use em mudanças R2/R3 ou quando houver dados sensíveis, auth, integrações, dependências, rede, infraestrutura ou agentes.
+metadata:
+  invocation: implicit
+  version: 1.0.0
 ---
 
 # SLDC Security Review
