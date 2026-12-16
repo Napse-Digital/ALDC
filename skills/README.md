@@ -52,7 +52,7 @@ Estas skills podem ser acionadas pelo agente quando o gatilho corresponder clara
 | [sldc-reverse-engineering](sldc-reverse-engineering/SKILL.md) | Entender comportamento existente | Fluxos, contratos e evidências |
 | [sldc-landing-page](sldc-landing-page/SKILL.md) | Página de oferta/conversão | Landing page |
 | [sldc-institutional-site](sldc-institutional-site/SKILL.md) | Site institucional multipágina | Sitemap e site |
-| [sldc-visual-system-extraction](sldc-visual-system-extraction/SKILL.md) | Reconstruir sistema visual de referência autorizada | Tokens, componentes e implementação |
+| [sldc-visual-system-extraction](sldc-visual-system-extraction/SKILL.md) | Reconstruir sistema visual de referência autorizada | Tokens, componentes e implementação |\n| [sldc-editorial-conversion-design](sldc-editorial-conversion-design/SKILL.md) | Projetar páginas editoriais de conversão com direção visual, copy, scroll e engenharia responsiva | Narrativa, copy deck, visual/motion spec, tokens e validação |
 
 ## Fluxo principal: ideia → entrega
 
