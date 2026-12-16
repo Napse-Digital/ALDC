@@ -26,7 +26,7 @@ A amostra cobre uma alteração documental integrada, uma implementação de int
 
 O PR documentou assets do Creative Engine que já existiam na branch base e corrigiu o quick start. Não adicionou nem substituiu os SVGs descritos. O PR foi integrado à main; não foram encontrados check runs associados ao head.
 
-O corpo do PR declara que os três SVGs foram analisados como XML válido e que suas dimensões foram verificadas. Essa declaração é uma fonte rastreável, mas não é equivalente a um relatório de execução CI anexado e independente.
+A árvore do commit base do PR (`0fc75dbe0e9dc5db0157553f84a47687c7e8927a`, tree `acc9714b97660c3439d07b35a91233943c825a54`) contém os três SVGs com os mesmos blob SHAs citados no PR: `napse-organic-field.svg` (`38d69c…`), `napse-palette-board.svg` (`89573c…`) e `napse-social-template.svg` (`3f902a…`). O corpo do PR declara que foram analisados como XML válido e que suas dimensões foram verificadas. Essa declaração é rastreável, mas não é equivalente a um relatório de execução CI anexado e independente.
 
 **Representação no modelo:**
 
