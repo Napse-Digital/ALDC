@@ -42,7 +42,7 @@ Uma Change pode exibir resultados parciais, mas não é encerrada parcialmente. 
 
 ### Recuperação de falhas
 
-Cada tentativa mantém seu próprio resultado e histórico. Uma falha abre uma nova thread de recuperação vinculada à tentativa anterior, com motivo, escopo afetado e evidências disponíveis. O ALDC pode iniciar automaticamente uma nova tentativa, sem apagar a falha anterior. As repetições automáticas obedecem a um limite configurável por contexto e tipo de operação; ao atingir esse limite, a automação para e solicita decisão humana. Esse controle é separado das tentativas limitadas de verificação de condições externas. A Change permanece aberta enquanto houver trabalho corretivo ou entregas exigidas, sem encerramento parcial.
+Cada tentativa mantém seu próprio resultado e histórico. Uma falha abre uma nova thread de recuperação vinculada à tentativa anterior, com motivo, escopo afetado e evidências disponíveis. O ALDC pode iniciar automaticamente uma nova tentativa, sem apagar a falha anterior. As repetições automáticas obedecem a um limite configurável por contexto e tipo de operação; ao atingir esse limite, a automação para e solicita decisão humana. Após a autorização, o humano pode determinar novas tentativas sem limite numérico imposto pelo ALDC, mantendo-se os controles de segurança, autorização e auditoria. Esse controle é separado das tentativas limitadas de verificação de condições externas. A Change permanece aberta enquanto houver trabalho corretivo ou entregas exigidas, sem encerramento parcial.
 
 
 O domínio distingue:
