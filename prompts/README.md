@@ -34,6 +34,13 @@ Prompts são instruções versionadas e testáveis. Não são políticas, permis
 | A7 — Runtime operations | [08-runtime-operations](aldc/08-runtime-operations.md) |
 | A8 — Change/retirement | [09-change-retirement](aldc/09-change-retirement.md) |
 
+## Artefatos ALDC
+
+- [Manifesto do agente](../templates/agent-manifest.yaml): definição versionada e capacidades declaradas.
+- [Registro do ciclo de vida](../templates/agent-lifecycle-record.yaml): estados A0–A8, evidências, aprovações, exceções e transições de uma versão específica.
+
+O manifesto descreve o agente; o registro preserva a trilha de decisões e evidências. Não use um para substituir o outro.
+
 ## Como executar
 
 1. Leia o workflow correspondente: docs/workflow.md (SLDC) ou aldc/README.md (ALDC).

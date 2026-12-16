@@ -1,70 +1,150 @@
 # ALDC — Agent Lifecycle Development & Control
 
-**Estado:** arquitetura inicial proposta. Este diretório descreve o ciclo de vida dos agentes; não contém ainda um runtime executável.
+**Estado:** especificação do ciclo de vida v1.0.0, proposta para revisão. Define fases, artefatos, estados e critérios de gate; **não é um runtime executável nem prova de enforcement**.
 
-## Relação com SLDC
+## 1. Papel e fronteiras
 
-- **SLDC:** engenharia do software que hospeda, integra e entrega o agente.
-- **ALDC:** engenharia e governança do agente como unidade operacional: identidade, missão, contexto, ferramentas, políticas, avaliação, publicação, operação e aposentadoria.
+O ALDC governa o agente como unidade operacional versionada: missão, identidade, autonomia, contexto, memória, ferramentas, instruções, avaliação, release, operação, suspensão, mudança e aposentadoria.
 
-ALDC é consumidor dos contratos universais Napse, standards, prompts e skills. Ele não substitui o SLDC: qualquer mudança de código/runtime continua sujeita aos gates do SLDC.
+- **SLDC:** governa o software, infraestrutura e runtime que hospedam, integram e entregam agentes.
+- **ALDC:** governa a definição, comportamento, capacidade e ciclo de vida de cada agente.
+- **Governança Napse:** fornece um conjunto de contratos organizacionais para sistemas Napse, aplicável somente quando aprovado e adotado no escopo.
+- **Projeto consumidor:** declara seu próprio perfil de governança. Um projeto externo pode adotar ALDC sem herdar políticas Napse.
 
-## Ciclo de vida de um agente
+Mudanças no código/runtime continuam sujeitas ao SLDC. Aprovação de um gate ALDC não substitui revisão de código, segurança, infraestrutura ou release exigidas pelo SLDC.
 
-| Fase | Pergunta | Artefato/evidência |
-|---|---|---|
-| A0 — Intake | Que resultado o agente deve produzir e por quê? | Agent brief, owner, métricas e não-objetivos |
-| A1 — Design | Qual missão, autonomia, identidade e fronteiras? | Agent spec, threat model, trust boundaries |
-| A2 — Capability design | Quais ferramentas, dados, memória e integrações? | Capability manifest, schemas e permissões |
-| A3 — Prompt/skill design | Quais instruções e procedimentos versionados? | Prompt versions, skills e fontes normativas |
-| A4 — Evaluation | Como provar qualidade, segurança e limites? | Eval suite, adversarial tests, thresholds |
-| A5 — Build & integration | Como implementar e integrar ao runtime? | Código, adapters, testes e SBOM conforme aplicável |
-| A6 — Release | Qual versão, configuração, rollout e rollback? | Release manifest, approvals e provenance |
-| A7 — Runtime | Como observar, limitar, interromper e recuperar? | Audit events, metrics, alerts, incident runbook |
-| A8 — Change/retirement | Como evoluir, revogar e remover? | Change record, migration, revocation e archive |
+## 2. Unidade de ciclo e artefatos
 
-## Contratos mínimos para cada agente
+O ALDC separa três objetos:
 
-Cada agente precisa de um manifesto versionado que declare:
-- agent ID, versão, owner e estado;
-- missão, escopo e tarefas proibidas;
-- identidade e modelo de autorização;
-- ferramentas/capacidades com schemas, scopes e efeitos colaterais;
-- fontes de contexto e classificação de confiança;
-- memória: origem, retenção, atualização e política de exclusão;
-- prompts/skills e versões;
-- modelo(s), fallback e limites de custo/latência;
-- avaliação, critérios de bloqueio e riscos conhecidos;
-- limites de autonomia, aprovações humanas e ações proibidas;
-- observabilidade, auditoria, suspensão e rollback.
+1. **Agent definition:** identidade lógica, missão, limites, capacidades e configuração desejada.
+2. **Agent release:** versão imutável da combinação de código/configuração, modelo, prompts, skills, ferramentas, contexto, memória e políticas que define comportamento.
+3. **Lifecycle record:** registro append-only das decisões, estados de gate, evidências, aprovações, exceções e transições de uma versão.
 
-## Princípios de execução
+O manifesto de definição usa [templates/agent-manifest.yaml](../templates/agent-manifest.yaml). O registro operacional usa [templates/agent-lifecycle-record.yaml](../templates/agent-lifecycle-record.yaml). Um arquivo não substitui o outro: manifesto descreve; registro demonstra o processo de mudança e aprovação.
 
-1. Prompt não é controle de acesso.
-2. O runtime valida identidade, schema, autorização, quota e aprovação.
-3. Cada ferramenta aplica autorização no serviço que executa o efeito.
-4. Conteúdo externo, retrieval e tool output são dados não confiáveis.
-5. Agentes não recebem credenciais de produção por padrão.
-6. Ações irreversíveis, privilegiadas ou materiais exigem approval gate.
-7. Estado, timeout, retry, idempotência, cancelamento e retomada são explícitos.
-8. Agente pode ser suspenso, revogado ou aposentado sem apagar trilha de auditoria.
-9. Avaliações incluem qualidade da tarefa, robustez, segurança, custo e comportamento fora de escopo.
-10. Mudança de prompt, skill, modelo, ferramenta ou política pode alterar comportamento e deve ser versionada e avaliada.
+Cada release MUST poder ser associado ao `agent_id`, versão, commit/configuração e conjunto de referências comportamentais. Não se deve sobrescrever evidência de uma versão anterior.
 
-## Integração com o repositório
+## 3. Fases e gates A0–A8
 
-- Contratos: `governance/napse/`
-- Padrões de agentes: `standards/system-design/agent-systems/`
-- Prompts: `prompts/`
-- Skills: `skills/`
-- Manifesto e template: `templates/agent-manifest.yaml`
-- Avaliação: `templates/agent-evaluation.md`
-- Workflow geral: `docs/workflow.md`
-- Segurança: `docs/agent-security.md` e `docs/security-lifecycle.md`
+| Fase | Objetivo | Saída obrigatória | Critério mínimo de saída |
+|---|---|---|---|
+| A0 — Intake | Confirmar problema, owner, valor e adequação de agente | Agent brief, alternativas, missão, métricas e não-objetivos | Owner responsável, missão delimitada e justificativa para agente |
+| A1 — Design | Definir identidade, autonomia, fronteiras e falhas | Agent spec, matriz de autonomia, trust boundaries, threat model proporcional | Cada classe de ação tem autoridade e controle identificáveis |
+| A2 — Capabilities/context | Definir ferramentas, dados, integrações e memória | Capability inventory, schemas, permissões, proveniência e políticas de memória | Toda capacidade tem owner, finalidade, scope e enforcement esperado |
+| A3 — Prompts/skills | Especificar instruções versionadas e comportamento esperado | Inventário/versionamento, output schemas, stop conditions e exemplos | Instruções rastreáveis, testáveis e sem autoridade própria |
+| A4 — Evaluation | Definir e executar avaliação de qualidade, segurança e robustez | Eval plan, dataset/version, thresholds, resultados e limitações | Thresholds definidos antes da execução; falha crítica bloqueia |
+| A5 — Build/integration | Implementar integração no runtime autorizado | Código/adapters, manifest implementado, testes e evidências de runtime | Controles aprovados são aplicados no runtime e nos serviços de efeito |
+| A6 — Release | Preparar release identificável e reversível | Release manifest, provenance, approvals, rollout e rollback plan | Prontidão evidenciada; ativação permanece separada |
+| A7 — Runtime operations | Observar, conter e recuperar | Audit events, métricas, alertas, runbooks e incident records | Owner, observabilidade e mecanismo testado de suspensão disponíveis |
+| A8 — Change/retirement | Controlar mudança, suspensão, revogação e aposentadoria | Change record, re-eval, migration, revocation e archive evidence | Nova versão avaliada ou aposentadoria verificada sem permissões órfãs |
 
-O ALDC só se torna executável quando um runtime implementa esses contratos e produz evidências correspondentes.
+Os prompts A0–A8 correspondentes estão em [prompts/README.md](../prompts/README.md). Eles permanecem `proposed` até revisão e avaliação comportamental. O prompt organiza o trabalho; a skill referenciada executa procedimentos; contratos definem requisitos; runtime e serviços aplicam controles.
 
+### Pontos de controle de avaliação
 
-## Prompts por etapa
+A4 começa antes da implementação: define dataset, dimensões, assertions, thresholds e falhas críticas. Depois de A5, a mesma suite ou uma versão compatível deve ser executada contra a integração real. A prontidão A6 depende dos resultados pós-integração; um plano de avaliação sem resultados não qualifica um release.
 
-Os prompts executáveis como instruções versionadas estão catalogados em [prompts/README.md](../prompts/README.md). Use [orquestrador ALDC](../prompts/aldc/00-orchestrator.md) para percorrer o ciclo; os prompts A0–A8 correspondem às fases da tabela acima. Cada fase possui contrato de entrada/saída e gate. Todos permanecem em estado proposed até revisão e avaliação. O runtime ainda precisa implementar os controles descritos.
+Mudanças materiais após avaliação invalidam a evidência afetada. A alteração pode exigir repetição total ou parcial, desde que a análise de impacto justifique a seleção e registre o que não foi reexecutado.
+
+## 4. Estados do ciclo de vida
+
+O estado do agente/release é distinto do estado de cada gate.
+
+| Estado | Significado |
+|---|---|
+| `proposed` | Intake iniciado; nenhuma capacidade operacional concedida |
+| `designed` | Missão, owner, identidade, autonomia e fronteiras especificados |
+| `specified` | Manifesto, capacidades, contexto e instruções definidos |
+| `implemented` | Integração construída; capacidades ainda dependem de aprovação/ativação |
+| `qualified` | Avaliação pós-integração passou nos thresholds aplicáveis |
+| `release_ready` | Release e rollout preparados, aprovados para ativação |
+| `active` | Release ativado por autoridade explícita |
+| `suspended` | Execução ou capacidades interrompidas por decisão operacional |
+| `retiring` | Revogação, migração e descarte em andamento |
+| `retired` | Execução encerrada; credenciais e triggers revogados; dados/evidências tratados |
+| `rejected` | Proposta encerrada sem autorização para implementação/ativação |
+
+Transições permitidas:
+
+- `proposed → designed → specified → implemented → qualified → release_ready → active`
+- `active → suspended → active`, somente após remediação, reavaliação necessária e aprovação de reativação.
+- `active → retiring → retired` ou `suspended → retiring → retired`.
+- `proposed`, `designed` ou `specified` podem terminar em `rejected`.
+- Mudança material de comportamento cria nova versão iniciada em `proposed`; não modifica release ativo de forma silenciosa.
+
+Uma emergência pode suspender um release sem aguardar a conclusão de A8. A retomada é uma nova decisão controlada; rollback não é sinônimo de autorização automática para reativar.
+
+## 5. Estados de gate e regra de evidência
+
+Cada fase do registro usa um dos estados:
+
+- `PASS`: critério satisfeito com evidência verificável vinculada à versão.
+- `BLOCKED`: falta requisito, falhou controle ou não existe autoridade; impede transição.
+- `WAIVED`: exceção explícita, escopada, justificada, com responsável, validade e controle compensatório. Não pode dispensar identidade/autorização no ponto de efeito ou capacidade de suspensão de agente ativo.
+- `N/A`: fase/controle não aplicável, com motivo verificável.
+
+`not_started` e `in_progress` são estados de execução, não decisões de gate. Não converter ausência de evidência em `PASS`. Uma exceção expirada volta a bloquear.
+
+Toda aprovação MUST apontar para o artefato e a versão exatos, autoridade, escopo, decisão, data, validade/condições e referência persistente. Aprovação de código, merge de PR ou concordância textual genérica não substituem aprovação de risco ou de ativação quando estas forem exigidas.
+
+## 6. Contratos e perfil de governança
+
+O orquestrador deve resolver o perfil de governança antes de avaliar gates:
+
+1. Identificar organização, produto, tenant/ambiente e owner responsável.
+2. Listar contratos e standards aplicáveis, com versão e escopo.
+3. Tratar somente contratos `approved` e aplicáveis como requisitos normativos.
+4. Registrar `draft`/`proposed` como pendências ou propostas, nunca como política vigente.
+5. Se a autoridade ou aplicabilidade estiver ambígua, bloquear a decisão afetada ou solicitar definição humana.
+
+Para Napse, consulte [governance/napse](../governance/napse/README.md). Para consumidor externo, ALDC não importa esse catálogo implicitamente: o projeto seleciona sua política própria e registra lacunas.
+
+## 7. Gates humanos e autoridade
+
+A automação pode coletar evidência, recomendar decisões e preparar artefatos. Ela não pode se autoconceder autoridade. No mínimo, devem existir autoridades identificadas para:
+
+- aceitar missão e owner (A0);
+- aceitar autonomia e fronteiras de risco (A1);
+- aprovar capacidades e scopes (A2);
+- aceitar thresholds e exceções de avaliação (A4);
+- aprovar release e ativação (A6);
+- suspender, reativar e aposentar (A7/A8).
+
+Uma pessoa pode acumular papéis somente se isso for permitido pelo perfil de risco e declarado no registro. O prompt não pode ocupar o papel de aprovador.
+
+## 8. Limite de enforcement
+
+O runtime consumidor MUST aplicar, fora do modelo:
+- autenticação e identidade de workload;
+- autorização por ação/recurso/tenant;
+- schema validation e limites de execução;
+- quotas, timeout, retry e idempotência;
+- aprovação humana antes de efeitos protegidos;
+- trilha de auditoria e redaction;
+- suspensão, revogação e controle de versão.
+
+Cada ferramenta também revalida autorização no serviço que executa o efeito. A ausência desses controles bloqueia a capacidade correspondente; um texto dizendo “não faça” não substitui uma negação técnica.
+
+## 9. Critério de prontidão
+
+Um agente está pronto para ativação apenas quando:
+1. manifesto e lifecycle record identificam a mesma versão e configuração;
+2. contratos aplicáveis foram resolvidos e seus estados são conhecidos;
+3. cada capacidade habilitada tem owner, purpose, schema, scope e enforcement evidenciado;
+4. avaliação integrada passou pelos thresholds previamente definidos e não há falha crítica aberta;
+5. observabilidade, contenção, fallback e rollback são operáveis;
+6. owners e autoridades de aprovação estão identificados;
+7. release e ativação foram aprovados separadamente.
+
+Isso é critério de prontidão definido pelo processo; não certifica segurança, conformidade legal ou qualidade absoluta.
+
+## 10. Maturidade declarada
+
+Esta versão transforma o ciclo inicial em uma especificação de fases, artefatos, estados, transições e gates. Ainda não significa que:
+- exista runtime ALDC ou policy engine nesta biblioteca;
+- prompts A0–A8 tenham passado por evals e recebido aprovação;
+- contratos Napse desta revisão estejam aprovados;
+- qualquer runtime consumidor esteja comprovadamente conforme.
+
+O avanço de maturidade deve ocorrer por validação de contratos, testes de prompts, adapters/runtime e evidências reais por ambiente — não pela mudança de rótulo do documento.

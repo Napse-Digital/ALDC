@@ -59,11 +59,12 @@ Use [docs/adoption-checklist.md](docs/adoption-checklist.md). O kit não presume
 1. Leia [aldc/README.md](aldc/README.md).
 2. Use [prompts/README.md](prompts/README.md) e o [orquestrador ALDC](prompts/aldc/00-orchestrator.md) para selecionar o prompt correspondente a A0–A8.
 3. Crie um manifesto a partir de [templates/agent-manifest.yaml](templates/agent-manifest.yaml).
-4. Defina identidade, missão, permissões, ferramentas e fontes de contexto.
-5. Referencie prompts e skills versionados; não copie políticas normativas para dentro deles.
-6. Defina avaliação com [templates/agent-evaluation.md](templates/agent-evaluation.md).
-7. Só habilite ferramentas quando o runtime aplicar schema, autorização, quotas, auditoria e aprovação exigida.
-8. Passe código e infraestrutura pelos gates do SLDC.
+4. Crie um [registro do ciclo de vida](templates/agent-lifecycle-record.yaml) para a versão, gates, evidências e aprovações.
+5. Defina identidade, missão, permissões, ferramentas e fontes de contexto.
+6. Referencie prompts e skills versionados; não copie políticas normativas para dentro deles.
+7. Defina avaliação com [templates/agent-evaluation.md](templates/agent-evaluation.md).
+8. Só habilite ferramentas quando o runtime aplicar schema, autorização, quotas, auditoria e aprovação exigida.
+9. Passe código e infraestrutura pelos gates do SLDC.
 
 ### Para propor um contrato Napse
 
@@ -161,11 +162,11 @@ A presença de um arquivo no Git não significa aprovação Napse. Contratos uni
 
 ## 9. Estado atual
 
-A biblioteca contém a baseline de SLDC, catálogo de skills, política de segurança R0–R3, primeira skill de crypto-agility, estrutura de padrões, biblioteca de prompts, catálogo inicial de governança Napse e arquitetura ALDC proposta.
+A biblioteca contém a baseline de SLDC, catálogo de skills, política de segurança R0–R3, primeira skill de crypto-agility, estrutura de padrões, biblioteca de prompts, oito contratos Napse concretos em estado `proposed` e uma especificação ALDC A0–A8 com gates e transições, também `proposed`.
 
 Isso **não significa** que:
-- todos os contratos Napse já foram aprovados;
-- exista um runtime ALDC implementado;
+- os contratos Napse propostos já foram aprovados ou possuem enforcement implementado;
+- exista um runtime ALDC implementado ou que as transições documentadas sejam impostas automaticamente;
 - os prompts já tenham evals;
 - os scanners e controles de CI estejam todos instalados;
 - o sistema esteja certificado como PQC-ready.

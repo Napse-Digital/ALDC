@@ -1,0 +1,57 @@
+schema_version: 1
+
+record:
+  id: lifecycle-record-id
+  status: in_progress
+  created_at: ""
+  project_id: project-id
+  governance_profile: custom
+  applicable_contract_refs: []
+  agent_id: agent-id
+  agent_version: 0.1.0
+  manifest_ref: templates/agent-manifest.yaml
+  source_commit: ""
+  risk_profile: unclassified
+
+stages:
+  A0:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A1:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A2:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A3:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A4:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A5:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A6:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A7:
+    status: not_started
+    evidence: []
+    decision_ref: null
+  A8:
+    status: not_started
+    evidence: []
+    decision_ref: null
+
+approvals: []
+exceptions: []
+transitions: []
+residual_risks: []
