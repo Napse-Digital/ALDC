@@ -94,7 +94,7 @@ class GovernanceContractValidationTests(unittest.TestCase):
             "## Enforcement", "## Evidence and conformance tests", "## Exceptions",
             "## Compatibility and migration", "## Change log",
         ]
-        body = "\\n\\n".join(section for section in sections if section != omit_section)
+        body = "\n".join(section for section in sections if section != omit_section)
         path.write_text(
             f"""---
 id: NAPSE-IAM-001
