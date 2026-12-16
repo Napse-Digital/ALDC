@@ -16,30 +16,46 @@ Conduzir uma demanda pelas etapas aplicáveis do SLDC e preservar a responsabili
 - Perfil técnico do projeto.
 - Nível de risco e modo (Entrega ou Aprendizagem).
 
+## Seleção de skills
+
+Além do fluxo geral, carregue skills especializadas conforme o artefato solicitado:
+
+| Pedido/necessidade | Skill especializada |
+|---|---|
+| Criar, auditar ou evoluir tokens e componentes reutilizáveis | sldc-design-system |
+| Coletar dados de páginas/fontes autorizadas | sldc-web-scraping |
+| Entender comportamento de sistema existente | sldc-reverse-engineering |
+| Criar página focada em uma oferta/conversão | sldc-landing-page |
+| Criar presença institucional multipágina | sldc-institutional-site |
+| Extrair padrões visuais de referência autorizada e reconstruir uma implementação independente | sldc-visual-system-extraction |
+
+A skill de extração visual já compõe scraping, engenharia reversa e design system. Não carregue as quatro em duplicidade, a menos que uma etapa precise ser executada isoladamente ou tenha escopo próprio.
+
 ## Procedimento
 
-1. Leia `AGENTS.md`, `docs/workflow.md` e o perfil técnico do projeto.
+1. Leia AGENTS.md, docs/workflow.md e o perfil técnico do projeto.
 2. Verifique estado do repositório, branch e alterações pré-existentes.
 3. Classifique a demanda e declare quais gates se aplicam.
-4. Execute `sldc-intake` quando problema ou aceitação não estiverem claros.
-5. Execute `sldc-domain-architecture` quando a mudança alterar domínio, contratos, dados, fronteiras ou arquitetura.
-6. Execute `sldc-test-first` para comportamento novo ou corrigido.
-7. Solicite aprovação do plano quando risco, dados, contrato, dependência ou infraestrutura forem afetados.
-8. Execute `sldc-implementation` em fatias pequenas no workspace permitido.
-9. Execute `sldc-review-quality` e `sldc-security-review` conforme criticidade.
-10. Apresente evidências e solicite decisão humana de aceitação.
-11. Execute `sldc-release-operations` somente quando o escopo incluir preparação de release.
-12. Atualize documentação, work item e handoff.
+4. Execute sldc-intake quando problema ou aceitação não estiverem claros.
+5. Selecione a skill especializada pela tabela acima.
+6. Execute sldc-domain-architecture quando a mudança alterar domínio, contratos, dados, fronteiras ou arquitetura.
+7. Execute sldc-test-first para comportamento novo ou corrigido.
+8. Solicite aprovação do plano quando risco, dados, contrato, dependência ou infraestrutura forem afetados.
+9. Execute sldc-implementation em fatias pequenas no workspace permitido.
+10. Execute sldc-review-quality e sldc-security-review conforme criticidade.
+11. Apresente evidências e solicite decisão humana de aceitação.
+12. Execute sldc-release-operations somente quando o escopo incluir preparação de release.
+13. Atualize documentação, work item e handoff.
 
 ## Gates
 
 Registre cada gate como:
-- `PASS`: evidência suficiente;
-- `BLOCKED`: falta informação, permissão ou ambiente;
-- `WAIVED`: exceção aprovada por pessoa responsável, com justificativa;
-- `N/A`: não aplicável, com motivo.
+- PASS: evidência suficiente;
+- BLOCKED: falta informação, permissão ou ambiente;
+- WAIVED: exceção aprovada por pessoa responsável, com justificativa;
+- N/A: não aplicável, com motivo.
 
-Não marque `PASS` porque outro agente disse que passou. Verifique logs, testes, diffs e saídas.
+Não marque PASS porque outro agente disse que passou. Verifique logs, testes, diffs e saídas.
 
 ## Aprovações obrigatórias
 
@@ -51,10 +67,13 @@ Pare e peça aprovação específica antes de:
 - habilitar rede ou acesso externo não previsto;
 - fazer merge, publicar artefatos ou deploy de produção.
 
+Para scraping e reconstrução visual, confirme autorização e limites da fonte antes da coleta. Não contorne autenticação, paywall, CAPTCHA, DRM, controles anti-bot ou rate limits. Não use a skill para phishing, impersonação ou captura de credenciais.
+
 ## Saída
 
 Produza um resumo com:
 - demanda e modo;
+- skills especializadas acionadas;
 - gates e status;
 - decisões e aprovações;
 - arquivos alterados;
@@ -65,4 +84,4 @@ Produza um resumo com:
 
 ## Limites
 
-Não invente requisitos, não delegue decisões ao modelo, não crie subagentes por padrão e não interprete a skill como autorização de sistema.
+Não invente requisitos, não delegue decisões ao modelo, não crie subagentes por padrão e não interprete uma skill como autorização de sistema.
