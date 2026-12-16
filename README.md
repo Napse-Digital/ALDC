@@ -40,13 +40,14 @@ Visão arquitetural: [docs/repository-architecture.md](docs/repository-architect
 
 1. Leia [AGENTS.md](AGENTS.md): regras locais, limites e autoridade.
 2. Leia [docs/workflow.md](docs/workflow.md): etapas, gates e evidências do SLDC.
-3. Leia [docs/agent-security.md](docs/agent-security.md) se houver agente com terminal, filesystem, rede ou ferramentas.
-4. Preencha [templates/project-profile.md](templates/project-profile.md) com stack, comandos e ambientes reais.
-5. Registre a demanda com [templates/work-item.md](templates/work-item.md).
-6. Consulte [skills/README.md](skills/README.md) e carregue somente as skills necessárias.
-7. Para decisões difíceis de reverter, use [templates/adr.md](templates/adr.md).
-8. Classifique risco e controles em [docs/security-lifecycle.md](docs/security-lifecycle.md).
-9. Não marque um gate como aprovado sem evidência verificável.
+3. Use [prompts/README.md](prompts/README.md) para selecionar o prompt de cada gate; o orquestrador SLDC está em [prompts/sldc/00-orchestrator.md](prompts/sldc/00-orchestrator.md).
+4. Leia [docs/agent-security.md](docs/agent-security.md) se houver agente com terminal, filesystem, rede ou ferramentas.
+5. Preencha [templates/project-profile.md](templates/project-profile.md) com stack, comandos e ambientes reais.
+6. Registre a demanda com [templates/work-item.md](templates/work-item.md).
+7. Consulte [skills/README.md](skills/README.md) e carregue somente as skills necessárias.
+8. Para decisões difíceis de reverter, use [templates/adr.md](templates/adr.md).
+9. Classifique risco e controles em [docs/security-lifecycle.md](docs/security-lifecycle.md).
+10. Não marque um gate como aprovado sem evidência verificável.
 
 ### Para aplicar o kit a um produto existente
 
@@ -55,12 +56,13 @@ Use [docs/adoption-checklist.md](docs/adoption-checklist.md). O kit não presume
 ### Para criar ou operar um agente
 
 1. Leia [aldc/README.md](aldc/README.md).
-2. Crie um manifesto a partir de [templates/agent-manifest.yaml](templates/agent-manifest.yaml).
-3. Defina identidade, missão, permissões, ferramentas e fontes de contexto.
-4. Referencie prompts e skills versionados; não copie políticas normativas para dentro deles.
-5. Defina avaliação com [templates/agent-evaluation.md](templates/agent-evaluation.md).
-6. Só habilite ferramentas quando o runtime aplicar schema, autorização, quotas, auditoria e aprovação exigida.
-7. Passe código e infraestrutura pelos gates do SLDC.
+2. Use [prompts/README.md](prompts/README.md) e o [orquestrador ALDC](prompts/aldc/00-orchestrator.md) para selecionar o prompt correspondente a A0–A8.
+3. Crie um manifesto a partir de [templates/agent-manifest.yaml](templates/agent-manifest.yaml).
+4. Defina identidade, missão, permissões, ferramentas e fontes de contexto.
+5. Referencie prompts e skills versionados; não copie políticas normativas para dentro deles.
+6. Defina avaliação com [templates/agent-evaluation.md](templates/agent-evaluation.md).
+7. Só habilite ferramentas quando o runtime aplicar schema, autorização, quotas, auditoria e aprovação exigida.
+8. Passe código e infraestrutura pelos gates do SLDC.
 
 ### Para propor um contrato Napse
 
