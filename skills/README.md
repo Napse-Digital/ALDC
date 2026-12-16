@@ -45,3 +45,7 @@ Ela não é uma autorização para clonar indiscriminadamente qualquer site. A i
 - Skills de análise devem preferir leitura e relatório; skills que escrevem código só atuam em workspace autorizado.
 - Um humano decide escopo, arquitetura de alto impacto, aceitação de risco, merge e produção.
 - Registre handoffs compactos; não copie conversas inteiras.
+
+## Referência transversal de segurança
+
+A skill `sldc-security-review` segue os perfis de risco R0–R3 e os controles por etapa definidos em [docs/security-lifecycle.md](../docs/security-lifecycle.md). A classificação orienta a profundidade da análise; ela não concede permissões nem transforma ferramentas opcionais em dependências obrigatórias.
