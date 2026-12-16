@@ -26,6 +26,8 @@ Não existe autorização implícita para alterar produção, expor credenciais,
 3. Use [templates/work-item.md](templates/work-item.md) para registrar uma demanda.
 4. Registre decisões arquiteturais em [templates/adr.md](templates/adr.md).
 5. Adapte a [toolchain](docs/toolchain.md) à stack real do projeto antes de ativar automações.
+6. Use o [checklist de adoção](docs/adoption-checklist.md) para aplicar o kit em um repositório existente.
+7. Consulte o [catálogo de skills](skills/README.md) para tarefas especializadas.
 
 ## Mapa do repositório
 
@@ -41,7 +43,9 @@ Não existe autorização implícita para alterar produção, expor credenciais,
 | `docs/agent-context.md` | Contexto, memória e skills |
 | `docs/delivery-operations.md` | CI, releases, deploy e operação |
 | `docs/measurement.md` | Métricas de qualidade, custo e aprendizado |
+| `docs/adoption-checklist.md` | Aplicação do kit em cada repositório |
 | `templates/` | Artefatos reutilizáveis |
+| `skills/` | Procedimentos especializados para agentes |
 | `.github/` | Templates de issues e pull requests |
 
 ## O que não é imposto
