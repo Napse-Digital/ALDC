@@ -11,8 +11,8 @@ It is not a second authority for ALDC policy, domain semantics or lifecycle deci
 - changes/: bootstrap Change records until the executable core can record formal Changes.
 - tasks/README.md: local task-register convention.
 - tasks/phase-0.md: completed continuity/documentation work.
-- tasks/p1-executable-core.md: active P1 work item.
-- tasks/roadmap.md: the planned route from documentary baseline to executable core.
+- tasks/p1-executable-core.md: completed P1 work item and merge evidence.
+- tasks/roadmap.md: cross-repository phase roadmap and implementation order.
 - progress.md: latest session checkpoint.
 
 ## Rules
