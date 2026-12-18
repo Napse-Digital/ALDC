@@ -56,7 +56,7 @@ The detailed records are in docs/architecture/decisions/ and docs/repository-arc
 
 ## 5. NAF project relationship
 
-The target NAF repository is https://github.com/Napse-Digital/napse-agent-framework. It currently contains a draft v0.1.0 product/architecture/contract baseline and no executable runtime or SDK.
+The target NAF repository is https://github.com/Napse-Digital/napse-agent-framework. It currently contains a draft v0.1.0 product/architecture/contract baseline, reference identity/authorization/dispatch components and an in-process FastAPI composition. It has no deployed service or public SDK.
 
 The legacy NAF SDK repository is https://github.com/Napse-Digital/Naf-Sdk. It is a reference implementation to inspect selectively, not the destination architecture. The repository-level inventory is maintained in the NAF destination at docs/migration/legacy-reconstruction-map.md. It maps reusable and adaptable code, work that belongs in ALDC, legacy decisions to supersede, and implementation gaps.
 
@@ -71,7 +71,7 @@ The documentary baseline has advanced into a first executable slice:
 - NAF P2–P5 contract/reference increments have been merged in the NAF repository;
 - ALDC's outbound NAF adapter is merged, but it currently targets the OpenAPI projection rather than a deployed HTTP service.
 
-The ALDC core remains pure and in-memory. The wider initiative is currently in NAF P5; a live ALDC→NAF staging connection still requires a deployed NAF HTTP composition root and deployment-owned identity configuration.
+The ALDC core remains pure and in-memory. The wider initiative is currently in NAF P5. The NAF HTTP composition root now exists as an in-process reference app; live ALDC→NAF staging connectivity still requires a deployed service and deployment-owned identity configuration.
 
 ## 7. P1 — minimum executable ALDC core (merged)
 
@@ -108,3 +108,12 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 - P1 core: [ALDC PR #10](https://github.com/Napse-Digital/ALDC/pull/10), merge commit `1cc593b338ba849f789bf2b98feb99d59ca9471b`; 39-test CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336).
 - NAF outbound adapter: [ALDC PR #11](https://github.com/Napse-Digital/ALDC/pull/11), merge commit `a4a31623d8367a607f1df9454bfa39ad80044b8c`; 52-test PR and post-merge CI.
 - The adapter is not proof of live ALDC→NAF network connectivity. NAF HTTP handlers/composition root, staging IdP/service credentials and end-to-end tests are still pending.
+
+
+## NAF integration runner reconciliation — 2026-12-18
+
+- NAF FastAPI reference composition is merged in NAF PR #13; current NAF `main` baseline at this reconciliation is `216ca066da5639635e9bac6ef4b1b7355b3222a2`.
+- ALDC PR #14 (documentation reconciliation) merged as `76999aa440e5d3677c686bf885aa069a8fd181d9`; ALDC PR #15 (manual combined-checkout runner) merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
+- The runner is manual-only and checks out NAF using `NAF_REPOSITORY_READ_TOKEN`, with checkout credential persistence disabled. ALDC post-merge CI [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) passed; continuity updates passed [50327671264](https://github.com/Napse-Digital/ALDC/actions/runs/50327671264) and [50327680964](https://github.com/Napse-Digital/ALDC/actions/runs/50327680964).
+- OPS-0002 remains `in_progress`: an ALDC repository administrator must configure a token restricted to the NAF repository with `Contents: read`, then manually dispatch the workflow. The actual combined ALDC-adapter-over-NAF-ASGI test has not run.
+- This in-process test is not a deployed service or staging connection. P5/CHG-0009 production security and deployment gates remain separate and open.
