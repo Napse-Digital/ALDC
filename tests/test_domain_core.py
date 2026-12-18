@@ -375,7 +375,6 @@ class DomainCoreTests(unittest.TestCase):
 
     def test_verification_executor_must_match_the_actor_recording_it(self):
         aggregate = self.change()
-        aggregate = aggregate  # keep the Change scope as the verification target
         artifact = self.artifact(aggregate)
         aggregate = attach_artifact(aggregate, artifact)
         aggregate = add_evidence(aggregate, self.evidence(aggregate))
