@@ -10,7 +10,7 @@ repositories:
   - id: naf-current
     url: "https://github.com/Napse-Digital/napse-agent-framework"
     baseline_branch: "main"
-    baseline_commit: "67a8a6c155a258f9682b5d033ea482549ea4b0c3"
+    baseline_commit: "9b959824399d2b09e0bd3ea4de9f2514b104d945"
     integration_contract_revision: "9fd7772da6d8fef949a57741020f59a3372ed5b9"
     http_composition_draft_pr: 13
     http_composition_branch: "feat/chg-0010-fastapi-composition"
