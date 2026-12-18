@@ -271,6 +271,10 @@ class AgentVersionTransitionTests(unittest.TestCase):
             activation.checkpoints_to_resume[0].specification_version_ref,
             activation.registration.current_version.version_ref,
         )
+        self.assertEqual(
+            activation.registration.execution_interruptions[-1].reason,
+            AgentTransitionReason.ROLLBACK,
+        )
 
     def test_resumed_checkpoint_cannot_be_requested_for_resume_again(self):
         checkpoint = self.checkpoint()
@@ -296,6 +300,63 @@ class AgentVersionTransitionTests(unittest.TestCase):
         self.assertIsNotNone(resumed.execution_interruptions[0].resumed_at)
         with self.assertRaises(DomainError):
             record_agent_execution_resumed(resumed, resume_receipt)
+
+    def test_new_transition_is_blocked_until_restored_version_checkpoints_resume(self):
+        checkpoint = self.checkpoint()
+        pending_update = self.quiesce(self.begin(), checkpoints=(checkpoint,))
+        updated = self.approve_and_activate(pending_update).registration
+
+        rollback = self.begin(
+            updated, transition_id="rollback-pending-resume",
+            reason=AgentTransitionReason.ROLLBACK, target=self.v1,
+        )
+        rollback = self.quiesce(rollback, checkpoints=())
+        restored = self.approve_and_activate(rollback).registration
+
+        with self.assertRaises(DomainError):
+            self.begin(
+                restored, transition_id="update-before-resume",
+                reason=AgentTransitionReason.UPDATE, target=self.version("e"),
+            )
+
+        resume_receipt = AgentExecutionResumeReceipt(
+            checkpoint_ref=checkpoint.checkpoint_ref,
+            execution_ref=checkpoint.execution_ref,
+            agent_id=checkpoint.agent_id,
+            tenant_ref=checkpoint.tenant_ref,
+            specification_version_ref=checkpoint.specification_version_ref,
+            transition_id="rollback-pending-resume",
+            resumed_at=LATER + timedelta(minutes=8),
+        )
+        resumed = record_agent_execution_resumed(restored, resume_receipt)
+        next_transition = self.begin(
+            resumed, transition_id="update-after-resume",
+            reason=AgentTransitionReason.UPDATE, target=self.version("e"),
+        )
+        self.assertFalse(next_transition.execution_enabled)
+
+    def test_resume_receipt_must_match_checkpoint_tenant(self):
+        checkpoint = self.checkpoint()
+        pending = self.quiesce(self.begin(), checkpoints=(checkpoint,))
+        updated = self.approve_and_activate(pending).registration
+        rollback = self.begin(
+            updated, transition_id="rollback-tenant",
+            reason=AgentTransitionReason.ROLLBACK, target=self.v1,
+        )
+        rollback = self.quiesce(rollback, checkpoints=())
+        restored = self.approve_and_activate(rollback).registration
+
+        wrong_tenant = AgentExecutionResumeReceipt(
+            checkpoint_ref=checkpoint.checkpoint_ref,
+            execution_ref=checkpoint.execution_ref,
+            agent_id=checkpoint.agent_id,
+            tenant_ref="tenant://another-project",
+            specification_version_ref=checkpoint.specification_version_ref,
+            transition_id="rollback-tenant",
+            resumed_at=LATER + timedelta(minutes=8),
+        )
+        with self.assertRaises(DomainError):
+            record_agent_execution_resumed(restored, wrong_tenant)
 
     def test_resume_receipt_must_match_active_version_and_checkpoint(self):
         checkpoint = self.checkpoint()
