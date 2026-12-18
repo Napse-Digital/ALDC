@@ -47,12 +47,12 @@ The agent-specific specification may include mission, responsibilities, expected
 
 ### Agent version transition and checkpoint recovery
 
-Each project-specific agent registration has one current approved version. Version references are immutable Git references containing the repository, full commit SHA, repository-relative specification path and specification digest. The project Git repository remains the source of truth for specification bytes and prior versions; ALDC does not maintain a separate artifact archive.
+Each project-specific agent registration has one current approved version. Each AgentVersionReference carries both a declared semantic specification_version and an immutable Git version_ref containing the repository, full commit SHA, repository-relative specification path and specification digest. The semantic label describes the specification release; it is not a unique artifact identity. Two commits with the same semantic label remain different versions. The project Git repository remains the source of truth for specification bytes and prior versions; ALDC does not maintain a separate artifact archive.
 
 A version update or rollback follows one controlled sequence:
 
 1. ALDC begins a transition with a reason (`update` or `rollback`), source version, target Git version and requesting human. The current version pointer remains unchanged, but execution admission for that agent is disabled while the transition is active.
-2. NAF/runtime closes admission for the exact agent/tenant/source version, interrupts every execution already running against it, and returns a quiescence receipt. The receipt must match the agent, source version and ALDC transition; confirm admission closed and zero remaining running executions; and provide one version-bound checkpoint for every execution observed as running.
+2. NAF/runtime closes admission for the exact agent/tenant/source version, interrupts every execution already running against it, and returns a quiescence receipt. The receipt must match the agent, source semantic specification_version, immutable source version_ref and ALDC transition; confirm admission closed and zero remaining running executions; and provide one checkpoint per execution observed as running, with both version identifiers bound to the checkpoint.
 3. ALDC records the interruption cause and checkpoint descriptors, then permits formal human approval. The author and approver may be the same person.
 4. ALDC activates the target version only after approval. This is the point at which the single current-version pointer changes and new execution admission can reopen.
 
@@ -60,7 +60,7 @@ An absent, stale, partial or mismatched quiescence receipt blocks approval and a
 
 ALDC retains interruption cause, transition attribution and opaque checkpoint descriptors. It does not retain a full version, approval or rollback history. Checkpoint bytes and runtime-specific state remain in the NAF/runtime checkpoint store.
 
-Activation returns only unresumed checkpoints whose source specification version equals the newly active version. This supports rollback or reverting an update: a v1 checkpoint can resume after v1 is restored, but it cannot resume under v2. Cross-version checkpoint migration is outside this contract. A new version transition is blocked while checkpoints for the current active version remain pending resumption, preserving correlation with the activation that selected them.
+Activation returns only unresumed checkpoints whose source semantic specification_version and immutable version_ref both equal the newly active version. This supports rollback or reverting an update: a v1 checkpoint can resume after v1 is restored, but it cannot resume under v2. Cross-version checkpoint migration is outside this contract. A new version transition is blocked while checkpoints for the current active version remain pending resumption, preserving correlation with the activation that selected them.
 
 A checkpoint includes references to external effects whose outcomes were unresolved at interruption. NAF must reconcile every such effect to a confirmed terminal outcome before resuming. A confirmed completed effect must not be replayed. External effects that completed before interruption remain completed; no automatic compensation is performed.
 
@@ -112,7 +112,7 @@ The following commands define domain intent; an implementation may expose them t
 - begin a version update or rollback, blocking execution admission for the transition;
 - accept a NAF quiescence receipt and record interruption cause/checkpoint references;
 - formally approve and activate the target Git version only after quiescence;
-- issue resume directives only for unresumed checkpoints whose exact source version is active again;
+- issue resume directives only for unresumed checkpoints whose exact semantic version and immutable source ref are both active again;
 - reconcile lifecycle state with runtime state;
 - suspend, reactivate or retire an agent under the applicable lifecycle rules.
 
