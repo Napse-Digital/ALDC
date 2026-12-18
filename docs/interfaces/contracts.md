@@ -104,13 +104,17 @@ The following commands define domain intent; an implementation may expose them t
 - authorize, revoke and inspect Release.
 
 ### Agent lifecycle
-- create or update the canonical agent registry/lifecycle record referencing a NAF-issued technical identity;
+- create the canonical agent registry/lifecycle record referencing a NAF-issued technical identity;
 - submit specification values for NAF schema validation;
 - request NAF-side evaluation;
 - record NAF operational events;
 - qualify an agent version;
-- authorize activation, suspension, reactivation or retirement;
-- reconcile lifecycle state with runtime state.
+- begin a version update or rollback, blocking execution admission for the transition;
+- accept a NAF quiescence receipt and record interruption cause/checkpoint references;
+- formally approve and activate the target Git version only after quiescence;
+- issue resume directives only for unresumed checkpoints whose exact source version is active again;
+- reconcile lifecycle state with runtime state;
+- suspend, reactivate or retire an agent under the applicable lifecycle rules.
 
 ## Event envelope
 
