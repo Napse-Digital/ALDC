@@ -1,4 +1,4 @@
-snapshot_date: "2026-12-17"
+snapshot_date: "2026-12-18"
 timezone: "America/Sao_Paulo"
 initiative: "NAPSE Foundation Reconstruction"
 repositories:
@@ -12,8 +12,12 @@ repositories:
     baseline_branch: "main"
     baseline_commit: "67a8a6c155a258f9682b5d033ea482549ea4b0c3"
     integration_contract_revision: "9fd7772da6d8fef949a57741020f59a3372ed5b9"
+    http_composition_draft_pr: 13
+    http_composition_branch: "feat/chg-0010-fastapi-composition"
+    http_composition_head: "38224e1a6ad3e7b3f82548f3fd73fed6f71a4d62"
+    http_composition_status: "FastAPI reference app under draft PR; NAF CI green, actual ALDC adapter-over-HTTP test pending"
     adapter_merge_commit: "a4a31623d8367a607f1df9454bfa39ad80044b8c"
-    role: "NAF technical agent foundation; ALDC outbound adapter merged, live HTTP deployment remains pending."
+    role: "NAF technical agent foundation; ALDC outbound adapter merged. FastAPI reference composition is in draft PR #13; cross-repository adapter integration and deployment remain pending."
   - id: naf-legacy
     url: "https://github.com/Napse-Digital/Naf-Sdk"
     baseline_branch: "codex/backend-cli-mcp-ci-memory"
