@@ -162,6 +162,45 @@ class DomainCoreTests(unittest.TestCase):
         self.assertFalse(is_verification_current(aggregate, verification.verification_id))
         self.assertEqual(aggregate.verifications[0], verification)
 
+    def test_scope_revision_reopens_completed_work_units_and_preserves_execution_history(self):
+        aggregate = self.verified_work_unit(self.change())
+        previous_execution = aggregate.executions[0]
+        previous_verification = aggregate.verifications[0]
+        at = aggregate.events[-1].occurred_at + timedelta(seconds=1)
+
+        aggregate = revise_scope(
+            aggregate, scope_revision_id="change-1-scope-2",
+            included=("aldc/core/**", "tests/**", "docs/**"),
+            excluded=("deployment/**",), targets=("repo:Napse-Digital/ALDC",),
+            snapshot_digest="sha256:expanded", reason="The accepted scope expanded.",
+            actor=self.human, at=at,
+        )
+
+        self.assertEqual(aggregate.work_units[0].state, WorkUnitState.READY)
+        self.assertEqual(aggregate.executions[0], previous_execution)
+        self.assertEqual(aggregate.executions[0].scope_revision_id, "change-1-scope-1")
+        self.assertEqual(aggregate.verifications[0], previous_verification)
+        self.assertFalse(is_verification_current(aggregate, previous_verification.verification_id))
+
+    def test_scope_revision_is_rejected_while_an_execution_is_running(self):
+        aggregate = add_work_unit(
+            self.change(), work_unit_id="wu-1", objective="Implement",
+            sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
+        )
+        aggregate, execution_at = self.begin_change(aggregate)
+        aggregate = start_execution(
+            aggregate, work_unit_id="wu-1", execution_id="exec-running",
+            actor=self.agent, at=execution_at,
+        )
+        with self.assertRaises(DomainError):
+            revise_scope(
+                aggregate, scope_revision_id="change-1-scope-2",
+                included=("aldc/core/**", "tests/**"), excluded=("deployment/**",),
+                targets=("repo:Napse-Digital/ALDC",), snapshot_digest="sha256:changed",
+                reason="Attempted to revise scope during execution.",
+                actor=self.human, at=execution_at + timedelta(minutes=1),
+            )
+
     def test_exploratory_promotion_creates_a_new_delivery_change(self):
         source = self.change(ChangeRegime.EXPLORATORY)
         source = transition_change(source, ChangeState.PENDING, actor=self.human, at=LATER)
