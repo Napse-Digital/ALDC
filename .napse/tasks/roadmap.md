@@ -39,7 +39,7 @@
 
 ## FastAPI HTTP composition update (2026-12-18)
 
-NAF owner selected FastAPI. Draft PR #13 implements a Python/FastAPI reference composition for ALDC-facing operations and currently reports 216 passing NAF tests. The adapter in ALDC remains unchanged and its CHG-0002 acceptance is still the outbound-client slice only. Do not record a completed cross-repository integration until the actual `NafAgentFoundationAdapter` is exercised through HTTP against the NAF app.
+NAF owner selected FastAPI. PR #13 merged the Python/FastAPI in-process reference composition for ALDC-facing operations; its post-merge CI passed 216 tests and OpenAPI validation. The adapter in ALDC remains unchanged and its CHG-0002 acceptance is still the outbound-client slice only. Do not record a completed cross-repository integration until the actual `NafAgentFoundationAdapter` is exercised through HTTP against the NAF app.
 
 
 ## NAF FastAPI composition merge — 2026-12-18
