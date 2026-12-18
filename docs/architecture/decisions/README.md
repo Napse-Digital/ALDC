@@ -6,5 +6,6 @@ This folder records the architectural decisions that clarify the current ALDC/NA
 - ADR-0004: Deep Agents is the ALDC engineering harness; LangGraph orchestrates ALDC workflows.
 - ADR-0005: SLDC and agent lifecycle are specialized domains over one integrated ALDC core.
 - ADR-0006: the initial executable domain core is dependency-free, Python-based, and stays under aldc/core/; persistence and interfaces remain separate decisions.
+- ADR-0007: the NAF agent-foundation adapter is an injected ALDC infrastructure client; NAF owns technical identity/schema/binding/evaluation, while ALDC retains registry and lifecycle authority.
 
 An accepted architectural direction does not imply implementation. See each ADR for scope and consequences.
