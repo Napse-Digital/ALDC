@@ -2,7 +2,7 @@
 
 **Task ID:** ALDC-P1-CORE  
 **Change:** [CHG-0001](../changes/CHG-0001-aldc-executable-core-p1.md)  
-**Status:** in_progress — implementation and verification complete; maintainer acceptance pending  
+**Status:** done — merged in ALDC PR #10  
 **Priority:** P1  
 **Owner repository:** Napse-Digital/ALDC  
 **Parent initiative:** NAPSE Foundation Reconstruction  
@@ -59,4 +59,6 @@ Excluded: persistence, policy-bundle engine, waivers, full gate engine, remote a
 
 ## Handoff
 
-PR #10 remains draft and unmerged: https://github.com/Napse-Digital/ALDC/pull/10. Maintainer review of the exact diff and explicit acceptance are still required.
+PR #10 merged 2026-12-18: https://github.com/Napse-Digital/ALDC/pull/10. Merge commit: `1cc593b338ba849f789bf2b98feb99d59ca9471b`. Final CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) passed the repository validator and all 39 tests.
+
+This closes P1 implementation. It does not add persistence, API/service hosting, trusted authentication, external authorization or production deployment.

@@ -1,8 +1,8 @@
 # ALDC project state
 
-**Snapshot:** 2026-12-17, America/Sao_Paulo  
+**Snapshot:** 2026-12-18, America/Sao_Paulo  
 **Repository:** Napse-Digital/ALDC  
-**Current maturity:** documented engineering/lifecycle library and validation tooling; executable domain core not yet implemented.
+**Current maturity:** documented engineering/lifecycle library plus a merged, dependency-free in-memory executable domain core; persistence, service/API hosting, trusted identity enforcement and full runtime governance remain future work.
 
 ## 1. Product and domain
 
@@ -20,6 +20,7 @@ The repository contains:
 - ADRs for library/runtime separation, integrated ALDC product direction, NAF authority, Deep Agents harness, and SLDC/agent engineering domains;
 - a conceptual Change data model and an OpenAPI draft;
 - versioned skills, prompts, templates, engineering standards and proposed Napse governance contracts;
+- pure, dependency-free in-memory executable lifecycle core under `aldc/core/` (P1; merged in PR #10);
 - bootstrap tooling in scripts/aldc.py;
 - library validator in scripts/validate_library.py;
 - tests for bootstrap and library validation;
@@ -30,16 +31,16 @@ These assets establish a reusable engineering method and a documented target arc
 ## 3. What is not implemented
 
 At this snapshot, ALDC does not yet provide an executable domain/control core for:
-- canonical Project and Change records;
-- ScopeRevision and WorkUnit persistence/lifecycle;
-- EngineeringExecution and artifact references;
-- Evidence, Verification, Approval and AuthorityDecision services;
-- valid state transitions and policy enforcement;
+- durable canonical Project and Change records;
+- ScopeRevision and WorkUnit persistence;
+- persistent EngineeringExecution and artifact references;
+- durable Evidence, Verification, Approval and AuthorityDecision services;
+- authenticated authority provisioning and external policy enforcement;
 - durable orchestration, pause/resume and recovery;
 - the Deep Agents harness adapter connected to authorized ALDC operations;
 - a working ALDC API/service/CLI for lifecycle operations.
 
-The src/ directory is still an implementation placeholder. The data model, API and lifecycle documents are specifications, not proof of a running system. The current issue tracker remains unconfigured.
+The `aldc/core/` package now implements pure in-memory domain records and commands; the data model, API and lifecycle documents remain broader specifications, not proof of a running service. The current issue tracker remains unconfigured.
 
 ## 4. Architecture decisions currently established
 
@@ -61,21 +62,18 @@ The legacy NAF SDK repository is https://github.com/Napse-Digital/Naf-Sdk. It is
 
 The main legacy lesson is that the old NAF package mixed agent runtime concerns with coding-agent engineering orchestration, static control-plane catalogs, a mocked frontend and placeholder integrations. Do not recreate Napse Core/Chavess as a parallel engineering governance layer inside NAF.
 
-## 6. Where the project stopped
+## 6. Current implementation checkpoint
 
-The project stopped after the documentary/architectural consolidation and before the first executable ALDC core implementation.
+The documentary baseline has advanced into a first executable slice:
+- the shared engineering domain and Change-centered model are documented;
+- the NAF/ALDC authority boundary is explicit;
+- the ALDC engineering core exists under `aldc/core/` and is merged;
+- NAF P2–P5 contract/reference increments have been merged in the NAF repository;
+- ALDC's outbound NAF adapter is merged, but it currently targets the OpenAPI projection rather than a deployed HTTP service.
 
-The boundary is deliberate:
-- the shared engineering domain and Change-centered model have been described;
-- the NAF/ALDC authority boundary is now explicit;
-- the engineering harness selection is recorded;
-- the old NAF SDK has been mapped for selective migration;
-- the initial implementation sequence is defined;
-- no runtime code has been written for the ALDC domain core in this phase.
+The ALDC core remains pure and in-memory. The wider initiative is currently in NAF P5; a live ALDC→NAF staging connection still requires a deployed NAF HTTP composition root and deployment-owned identity configuration.
 
-The next implementation phase starts inside ALDC, not NAF: make the smallest independently testable lifecycle domain executable, then use it to govern further work on ALDC and NAF.
-
-## 7. Next phase — minimum executable ALDC core
+## 7. P1 — minimum executable ALDC core (merged)
 
 The current planning baseline includes:
 - Project;
@@ -90,7 +88,7 @@ The current planning baseline includes:
 - policy/authority checks and valid lifecycle transitions;
 - a Deep Agents harness adapter that invokes only authorized ALDC operations.
 
-The first implementation must not depend on a running NAF instance and must not assume a persistence technology, service topology or broad UI before the domain contracts prove the need. Acceptance requires tests for valid/invalid transitions, scope changes, evidence provenance, approval authority, blocked/waived gates and retry/recovery semantics where applicable.
+The first implementation remains independent of a running NAF instance and deliberately does not select a persistence technology, service topology or broad UI. P1 is integrated in [PR #10](https://github.com/Napse-Digital/ALDC/pull/10), merge commit `1cc593b338ba849f789bf2b98feb99d59ca9471b`; final CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) passed 39 tests. Its acceptance scope is the in-memory lifecycle domain only; persistence, trusted identity and external policy enforcement are not included.
 
 
 
@@ -103,3 +101,10 @@ ALDC remains canonical registry/lifecycle authority; NAF owns technical identity
 PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/50216794298) and post-merge main CI [50217069713](https://github.com/Napse-Digital/ALDC/actions/runs/50217069713) passed 52 tests and repository validation. PR #11: https://github.com/Napse-Digital/ALDC/pull/11.
 
 **Limit:** NAF currently provides an OpenAPI contract projection but no deployed HTTP composition root. This is a tested outbound client, not a live end-to-end network connection. Deployment credentials, issuer/claim mapping and staging integration remain external prerequisites. P1 human maintainer acceptance remains pending; this adapter does not unblock P2 on its own.
+
+
+## 8. Evidence — ALDC P1 and NAF adapter
+
+- P1 core: [ALDC PR #10](https://github.com/Napse-Digital/ALDC/pull/10), merge commit `1cc593b338ba849f789bf2b98feb99d59ca9471b`; 39-test CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336).
+- NAF outbound adapter: [ALDC PR #11](https://github.com/Napse-Digital/ALDC/pull/11), merge commit `a4a31623d8367a607f1df9454bfa39ad80044b8c`; 52-test PR and post-merge CI.
+- The adapter is not proof of live ALDC→NAF network connectivity. NAF HTTP handlers/composition root, staging IdP/service credentials and end-to-end tests are still pending.

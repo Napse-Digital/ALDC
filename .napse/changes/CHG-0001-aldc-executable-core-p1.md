@@ -1,11 +1,11 @@
 # CHG-0001 — Minimum executable ALDC domain core
 
 **Record type:** bootstrap Change record (versioned documentation; not yet an ALDC runtime record)  
-**Status:** running — implementation and internal verification complete; maintainer acceptance pending  
+**Status:** merged in ALDC PR #10 — implementation integrated into main  
 **Regime:** delivery  
 **Project:** ALDC  
 **Created from:** explicit maintainer request in ChatGPT session, 2026-12-17  
-**Execution branch:** codex/aldc-executable-core-p1  
+**Execution branch:** codex/aldc-executable-core-p1 (merged)  
 **Risk:** R2 — lifecycle and authority semantics; implementation remains a local, dependency-free domain core.
 
 ## Intent
@@ -42,7 +42,7 @@ This is the first bootstrap Change because the ALDC runtime cannot yet create it
 | WU-02 | Implement immutable domain records and aggregate invariants | done — implementation committed |
 | WU-03 | Implement scope, WorkUnit, execution and evidence commands | done — implementation committed |
 | WU-04 | Implement verification, authority and approval commands | done — implementation committed and reviewed |
-| WU-05 | Run CI, review the diff and update the handoff | done — 39-test GREEN CI and internal reviews recorded; maintainer acceptance pending |
+| WU-05 | Run CI, review the diff and update the handoff | done — 39-test GREEN CI; PR #10 merged into main |
 
 ## Acceptance criteria
 
@@ -92,6 +92,8 @@ This core validates domain-level role assignments and scope binding. It does not
 - Architecture boundary: [ADR-0006](../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md).
 - Test plan: `.napse/tasks/p1-executable-core.md`.
 - Final GREEN CI: [run 80](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) — repository validator PASS; 39 tests PASS.
-- Pull request: https://github.com/Napse-Digital/ALDC/pull/10 (draft, not merged).
+- Pull request: https://github.com/Napse-Digital/ALDC/pull/10 (merged 2026-12-18).
+- Merge commit: `1cc593b338ba849f789bf2b98feb99d59ca9471b`.
+- Final CI: [run 50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) — repository validator PASS; 39 tests PASS.
 
-No self-approval is recorded. Final acceptance remains pending maintainer review of the exact diff.
+The merge state closes this implementation Change. The security and persistence limitations documented above remain; merge does not certify a production authorization boundary.
