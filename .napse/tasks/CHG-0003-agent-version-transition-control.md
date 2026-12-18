@@ -58,7 +58,9 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - [x] Rollback selects only unresumed checkpoints for the restored exact version.
 - [x] ALDC validates semantic specification_version and immutable Git version_ref independently on quiescence and resume receipts.
 - [x] ALDC domain CI passes with the dual semantic/immutable version binding tests (80 tests, 1 manual cross-repository integration skipped).
-- [ ] ALDC outbound adapter mapping and cross-repository integration are implemented and verified against NAF's contract. NAF's current request/receipt value contracts and trusted invocation-ledger check are in PR #16.
+- [x] ALDC strict outbound receipt mapping is implemented for NAF quiescence and resume receipts, with trusted expected agent/tenant/semantic version/immutable Git ref/transition context.
+- [x] A cross-repository contract test now constructs actual NAF receipt value objects, serializes them and maps them into ALDC domain values. The manually triggered workflow runs both this contract test and the existing ASGI HTTP integration when NAF is checked out at the matching branch.
+- [ ] Execute the manual cross-repository workflow against NAF branch `feat/version-transition-execution-control`; it requires the repository's read-only `NAF_REPOSITORY_READ_TOKEN` secret.
 - [ ] A concrete NAF runtime adapter proves immediate interruption and durable checkpoint/resume behavior. Until then, runtime control remains a contract, not a working execution service.
 - [ ] Production persistence, deployment and runtime conformance are separately reviewed and accepted.
 
