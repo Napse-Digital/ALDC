@@ -1,7 +1,7 @@
 # NAPSE Foundation Reconstruction — roadmap
 
-**Current phase:** P1 merged; joint initiative currently advances through NAF P5  
-**Initiative status:** P0 and P1 integrated. P1 merged in ALDC PR #10; P2 identity/specification contracts and ALDC outbound adapter are implemented. NAF FastAPI reference composition merged in NAF PR #13; the actual ALDC-adapter-over-HTTP test and any staging deployment remain pending.
+**Current phase:** ALDC P1 integrated; joint initiative currently advances through NAF P5  
+**Initiative status:** P0 and P1 integrated. P1 merged in ALDC PR #10; P2 identity/specification contracts and ALDC outbound adapter are implemented. NAF FastAPI reference composition merged in NAF PR #13; ALDC's manual combined-checkout runner merged in PR #15; actual test execution awaits the read-only NAF checkout secret, and staging deployment remains pending.
 
 | Phase | Owner | Workstream | Status | Exit condition |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@
 | P2 | NAF + ALDC | NAF AgentIdentity and AgentSpecification contracts/validation | contracts/adapter done; FastAPI reference composition merged in NAF PR #13 | Versioned schema/identity, ALDC-authored values and outbound adapter are implemented; actual adapter-over-HTTP integration and staging are still pending |
 | P3 | NAF | RuntimeBinding and safe execution | partial — contracts and reference dispatch integrated | RuntimeBinding/ExecutionRequest contracts and the later P5 authenticated in-process dispatcher, local idempotency and indeterminate outcomes exist; deployed runtime service and staging conformance remain |
 | P4 | NAF | Session, state and context | done — NAF PR #4 | Session, RuntimeState and ContextSnapshot contracts, repository ports and optional SQLite continuity adapter integrated; production isolation/retention operations remain deployment concerns |
-| P5 | NAF | Tools, connectors, provider adapters and policy enforcement | active — CHG-0005 through CHG-0009 reference slices merged | Production identity, external audit sink, distributed persistence, deployed HTTP composition and real effect-boundary evidence accepted |
+| P5 | NAF | Tools, connectors, provider adapters and policy enforcement | active — CHG-0005 through CHG-0009 reference slices merged | Production identity, external audit sink, distributed persistence, deployed HTTP service and real effect-boundary evidence accepted |
 | P6 | NAF | Memory | backlog | Provenance, scopes, retention and retrieval justified by measured needs |
 | P7 | NAF + ALDC | Evaluation execution and qualification handoff | backlog | NAF emits EvaluationRun facts; ALDC applies acceptance thresholds and qualification |
 | P8 | NAF + ALDC | Thin SDK, REST, MCP and CLI surfaces | backlog | All surfaces project the same canonical services/contracts |
@@ -45,3 +45,12 @@ NAF owner selected FastAPI. Draft PR #13 implements a Python/FastAPI reference c
 ## NAF FastAPI composition merge — 2026-12-18
 
 NAF PR #13 merged as `dc65c4db8ad7d88d81a574dcee5327f21cd27bf1`; post-merge CI [50312094888](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50312094888) passed 216 tests and OpenAPI validation. ALDC CHG-0002 remains complete as the outbound adapter. The optional integration test at `tests/test_naf_fastapi_integration.py` is still unexecuted because the isolated ALDC workflow does not install/checkout the separate NAF repository. No network/staging connection is inferred.
+
+
+## Combined ALDC–NAF integration runner (2026-12-18)
+
+- ALDC PR #14 merged as `76999aa440e5d3677c686bf885aa069a8fd181d9`; PR #15 merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
+- PR #15 adds a manual-only workflow that checks out private NAF into a sibling directory, installs the NAF test extra, and runs the actual ALDC `NafAgentFoundationAdapter` against the NAF FastAPI app over ASGI. The dedicated secret is used only for the NAF checkout and checkout credential persistence is disabled.
+- ALDC post-merge CI [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) passed. The static workflow contract tests passed, but the actual combined integration test has not run.
+- OPS-0002 is awaiting an ALDC repository administrator configuring `NAF_REPOSITORY_READ_TOKEN` with only `Contents: read` access to `Napse-Digital/napse-agent-framework`, followed by manual workflow dispatch.
+- CHG-0010 remains in progress until that combined test passes. No deployed service or staging connectivity is inferred.
