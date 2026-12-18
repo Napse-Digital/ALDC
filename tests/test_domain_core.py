@@ -1,8 +1,9 @@
 import unittest
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from aldc.core import (
-    Actor, ActorKind, Approval, ArtifactKind, ArtifactReference, ArtifactRelation,
+    Actor, ActorKind, Approval, ArtifactKind, ArtifactReference, ArtifactRelation, ChangeAggregate,
     AuthorityAction, AuthorityRole, ChangeRegime, ChangeState, DecisionOutcome,
     DomainError, Evidence, EvidenceMethod, ExecutionStatus, RoleAssignment,
     Verification, VerificationOutcome, WorkUnitState, add_evidence, add_work_unit,
@@ -370,6 +371,40 @@ class DomainCoreTests(unittest.TestCase):
         with self.assertRaises(DomainError):
             transition_change(
                 self.change(), ChangeState.COMPLETED, actor=self.human, at=LATER
+            )
+
+    def test_verification_executor_must_match_the_actor_recording_it(self):
+        aggregate = self.change()
+        aggregate = aggregate  # keep the Change scope as the verification target
+        artifact = self.artifact(aggregate)
+        aggregate = attach_artifact(aggregate, artifact)
+        aggregate = add_evidence(aggregate, self.evidence(aggregate))
+        verification = self.verification(aggregate)
+        with self.assertRaises(DomainError):
+            record_verification(aggregate, verification, actor=self.human)
+
+    def test_delivery_change_cannot_complete_from_planned_state(self):
+        aggregate = self.change(ChangeRegime.EXPLORATORY)
+        with self.assertRaises(DomainError):
+            complete_change(aggregate, actor=self.human, at=LATER)
+
+    def test_change_aggregate_rejects_non_contiguous_scope_revision_history(self):
+        aggregate = self.change()
+        invalid_scope = replace(
+            aggregate.current_scope_revision,
+            scope_revision_id="change-1-scope-3",
+            sequence=3,
+            previous_scope_revision_id="missing-scope-2",
+        )
+        invalid_change = replace(
+            aggregate.change,
+            current_scope_revision_id=invalid_scope.scope_revision_id,
+        )
+        with self.assertRaises(DomainError):
+            ChangeAggregate(
+                project=aggregate.project,
+                change=invalid_change,
+                scope_revisions=(aggregate.current_scope_revision, invalid_scope),
             )
 
     def test_domain_commands_append_governance_events(self):
