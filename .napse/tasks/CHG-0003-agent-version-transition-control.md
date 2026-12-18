@@ -1,6 +1,6 @@
 # CHG-0003 — Project-scoped agent version transition control
 
-- **Status:** in_progress
+- **Status:** partially complete — domain lifecycle merged; runtime conformance pending
 - **Priority:** high
 - **Owners:** ALDC lifecycle + NAF runtime
 - **Parent initiative:** NAPSE Foundation Reconstruction
@@ -50,33 +50,41 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 ## Acceptance criteria
 
 - [x] Project-scoped identity and Git-backed version reference implemented in ALDC (PR #17 merged).
-- [x] NAF interruption/resume contract types, ports and ADR-0010 added (PR #16 Draft; CI evidence available).
+- [x] NAF interruption/resume contract types, ports and ADR-0010 merged (PR #16, merge commit `debdc90782f13ddebfea4a9ab9d4c97cd1d3b8ef`).
 - [x] ALDC transition model and tests written before implementation.
 - [x] ALDC requires quiescence before approval and approval before activation.
 - [x] ALDC keeps current version unchanged until activation and blocks admission during transition.
 - [x] ALDC records the interruption cause and preserves the full opaque checkpoint descriptor.
 - [x] Rollback selects only unresumed checkpoints for the restored exact version.
 - [x] ALDC validates semantic specification_version and immutable Git version_ref independently on quiescence and resume receipts.
-- [x] ALDC domain CI passes with the dual semantic/immutable version binding tests (80 tests, 1 manual cross-repository integration skipped).
+- [x] ALDC domain CI passes with the dual semantic/immutable version binding and strict receipt-mapping tests (91 tests passed; 3 cross-repository integration tests skipped in standalone CI).
 - [x] ALDC strict outbound receipt mapping is implemented for NAF quiescence and resume receipts, with trusted expected agent/tenant/semantic version/immutable Git ref/transition context.
-- [x] A cross-repository contract test now constructs actual NAF receipt value objects, serializes them and maps them into ALDC domain values. The manually triggered workflow runs both this contract test and the existing ASGI HTTP integration when NAF is checked out at the matching branch.
-- [ ] Execute the manual cross-repository workflow against NAF branch `feat/version-transition-execution-control`; it requires the repository's read-only `NAF_REPOSITORY_READ_TOKEN` secret.
-- [ ] A concrete NAF runtime adapter proves immediate interruption and durable checkpoint/resume behavior. Until then, runtime control remains a contract, not a working execution service.
+- [x] A cross-repository contract test constructs actual NAF receipt value objects, serializes them and maps them into ALDC domain values. The manual workflow runs both this contract test and the existing ASGI HTTP integration against a selected NAF ref.
+- [ ] Execute the updated manual cross-repository workflow against NAF `main`. The read-only `NAF_REPOSITORY_READ_TOKEN` secret was previously confirmed usable in workflow 50335348975; the updated combined test itself has not yet been dispatched.
+- [ ] A concrete NAF runtime adapter proves immediate interruption, durable snapshot storage and exact-version checkpoint/resume behavior. The SQLite metadata repository in NAF PR #17 does not satisfy this criterion.
 - [ ] Production persistence, deployment and runtime conformance are separately reviewed and accepted.
 
 ## Current evidence
 
-- ALDC PR #18: https://github.com/Napse-Digital/ALDC/pull/18 (Draft, not merged).
+- ALDC PR #18 merged as `a6072754d53bb9bd716f826b25a86a0e0548a5c4`.
 - ALDC tests-only RED: [50354720947](https://github.com/Napse-Digital/ALDC/actions/runs/50354720947), failed because the transition domain API did not exist; 63 tests were discovered and one cross-repository test was skipped.
 - ALDC intermediate GREEN: [50355531135](https://github.com/Napse-Digital/ALDC/actions/runs/50355531135), 76 tests passed and one integration test was skipped. Subsequent tenant-binding coverage exposed a missing check in the resume receipt validator; it was corrected.
 - Latest pre-dual-version ALDC branch CI: [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655), 78 tests passed, one cross-repository integration test skipped. The dual-version follow-up is under verification.
-- NAF PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16 (Draft, not merged).
+- NAF PR #16 merged as `debdc90782f13ddebfea4a9ab9d4c97cd1d3b8ef`.
 - NAF tests-first RED: [50353686056](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353686056), missing execution-control module; 217 existing tests passed.
 - NAF original contract GREEN: [50353939369](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353939369), 229 tests passed. Dual semantic/immutable version binding follow-up: [50356762521](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50356762521), **231 tests passed** and OpenAPI YAML validation passed.
-- NAF PR #16 latest dual-version contract CI: [50356762521](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50356762521), **231 tests passed** and OpenAPI YAML validation passed. NAF still provides contracts/ports/documentation only; no generic worker, FastAPI interruption/resume endpoints or durable checkpoint storage.
+- NAF PR #16's final contract CI: [50358291499](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50358291499), **237 tests passed** and OpenAPI YAML validation passed. NAF now also has PR #17 in Draft for SQLite checkpoint metadata persistence; no generic worker, FastAPI interruption/resume endpoints or durable provider snapshot store exists.
 
 ## Residual risks and blockers
 
 - NAF/runtime support is still abstract. ALDC must fail closed until a concrete adapter can produce a valid quiescence receipt and later resume the exact checkpoint.
 - The existing ALDC→NAF HTTP adapter does not yet expose execution interruption/resume operations. No endpoint is assumed before it exists in NAF's public contract.
 - The standalone ALDC CI skips the cross-repository NAF integration test; a combined-checkout run against the matching NAF branch is still required.
+
+
+## Reconciliation after merge — 2026-12-18
+
+- ALDC PR #18 is merged into main as `a6072754d53bb9bd716f826b25a86a0e0548a5c4`; NAF PR #16 is merged as `debdc90782f13ddebfea4a9ab9d4c97cd1d3b8ef`.
+- NAF PR #17 is open as Draft: https://github.com/Napse-Digital/napse-agent-framework/pull/17. It adds a SQLite metadata repository and one-time resume markers only; snapshot bytes and actual runtime interruption/resumption remain outside its scope.
+- ALDC's combined manual workflow has been updated to execute both the actual NAF ASGI integration and the cross-repository receipt mapping tests. The updated workflow still needs a manual run against NAF main.
+- Runtime adapter conformance and production persistence/deployment/security acceptance remain open. No production execution control is claimed.
