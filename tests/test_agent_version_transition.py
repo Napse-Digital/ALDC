@@ -6,6 +6,7 @@ from aldc.core import (
     Actor,
     ActorKind,
     AgentExecutionCheckpointReference,
+    AgentExecutionResumeReceipt,
     AgentQuiescenceReceipt,
     AgentTransitionReason,
     DomainError,
