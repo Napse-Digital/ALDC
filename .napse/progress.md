@@ -81,3 +81,15 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - ALDC CHG-0002 remains correctly marked done as an outbound client implementation. This does not establish live integration: the NAF PR still lists an actual cross-repository test that drives `NafAgentFoundationAdapter` over HTTP into the FastAPI app as outstanding.
 - An optional combined-checkout integration harness has been added at `tests/test_naf_fastapi_integration.py`; it drives the actual ALDC adapter over Starlette TestClient/ASGI into NAF when the NAF package and `[test]` dependencies are installed. The isolated ALDC workflow does not install the separate NAF repository, so the test is expected to skip there. It has not yet been executed in a combined checkout.
 - No NAF service is deployed; no production persistence, IdP, service credential integration or staging connectivity is inferred from the draft PR.
+
+
+## NAF FastAPI composition merge — 2026-12-18
+
+- NAF PR #13 merged into `main` as `dc65c4db8ad7d88d81a574dcee5327f21cd27bf1`.
+- NAF post-merge CI [50312094888](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50312094888) passed 216 tests and OpenAPI YAML validation.
+- NAF now has an in-process FastAPI reference application for the five operations consumed by ALDC's outbound adapter. It derives tenant and role authority from verified `tenant_refs` and `roles` claims. No production service or staging connectivity is deployed.
+- The ALDC test `tests/test_naf_fastapi_integration.py` exercises the actual adapter against NAF through TestClient/ASGI when both repositories are available in one Python environment. The standalone ALDC CI [50307797606](https://github.com/Napse-Digital/ALDC/actions/runs/50307797606) passed 53 tests but skipped this integration test because NAF is not installed in the isolated job.
+- Manual combined-checkout invocation from ALDC repository root, with NAF at sibling path `../napse-agent-framework`:
+  `python -m pip install -e ../napse-agent-framework[test]`
+  `python -m unittest discover -s tests -p 'test_naf_fastapi_integration.py' -v`
+- The test has not yet run in a combined checkout. ALDC CHG-0002 remains complete as the outbound-client implementation; the cross-repo HTTP execution criterion remains an open integration follow-up.
