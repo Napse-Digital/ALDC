@@ -82,6 +82,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
         values = {
             "agent_id": self.registration.agent_id,
             "tenant_ref": "tenant://napse/project-alpha",
+            "source_specification_version": source.specification_version,
             "source_version_ref": source.version_ref,
             "transition_id": transition.transition_id,
             "admission_closed": True,
