@@ -87,7 +87,12 @@ def _require_equal(payload: Mapping[str, Any], field: str, expected: str) -> Non
         raise NafProtocolError(f"NAF response field {field} does not match the active ALDC transition")
 
 
-def _map_checkpoint(value: object, *, context: tuple[str, str, str, str]) -> AgentExecutionCheckpointReference:
+def _map_checkpoint(
+    value: object,
+    *,
+    context: tuple[str, str, str, str],
+    interrupted_at: datetime,
+) -> AgentExecutionCheckpointReference:
     payload = _object(value, "checkpoint")
     expected_agent, expected_tenant, expected_semantic, expected_ref = context
 
@@ -110,7 +115,7 @@ def _map_checkpoint(value: object, *, context: tuple[str, str, str, str]) -> Age
                 payload.get("unresolved_effect_refs"), "unresolved_effect_refs"
             ),
             created_at=_timestamp(payload.get("created_at"), "created_at"),
-            interrupted_at=_timestamp(payload.get("interrupted_at"), "interrupted_at"),
+            interrupted_at=interrupted_at,
         )
     except (DomainError, ValueError, TypeError) as exc:
         raise NafProtocolError("NAF checkpoint metadata violates the ALDC domain contract") from exc
@@ -157,15 +162,14 @@ def map_naf_quiescence_receipt(
         reason = _text(item.get("reason"), f"interruptions[{index}].reason")
         if reason != "version_transition":
             raise NafProtocolError("NAF interruption reason is not version_transition")
-        checkpoint = _map_checkpoint(
-            item.get("checkpoint"),
-            context=(expected_agent, expected_tenant, expected_semantic, expected_ref),
-        )
         interrupted_at = _timestamp(
             item.get("interrupted_at"), f"interruptions[{index}].interrupted_at"
         )
-        if interrupted_at != checkpoint.interrupted_at:
-            raise NafProtocolError("NAF interruption timestamp does not match checkpoint metadata")
+        checkpoint = _map_checkpoint(
+            item.get("checkpoint"),
+            context=(expected_agent, expected_tenant, expected_semantic, expected_ref),
+            interrupted_at=interrupted_at,
+        )
         mapped_interruptions.append(checkpoint)
 
     try:
