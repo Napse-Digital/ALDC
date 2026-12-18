@@ -208,6 +208,8 @@ def revise_scope(
     at,
 ) -> ChangeAggregate:
     _ensure_open(aggregate)
+    if any(item.status is ExecutionStatus.RUNNING for item in aggregate.executions):
+        raise DomainError("Scope cannot change while an EngineeringExecution is running")
     if any(item.scope_revision_id == scope_revision_id for item in aggregate.scope_revisions):
         raise DomainError("ScopeRevision identifier already exists")
     previous = aggregate.current_scope_revision
@@ -229,15 +231,52 @@ def revise_scope(
         current_scope_revision_id=revision.scope_revision_id,
         targets=targets,
     )
+    invalidated_work_unit_ids = {
+        item.work_unit_id
+        for item in aggregate.work_units
+        if item.state in {WorkUnitState.EXECUTED, WorkUnitState.COMPLETED}
+    }
+    work_units_by_id = _work_unit_map(aggregate)
+    reopened_work_units = []
+    for item in aggregate.work_units:
+        if item.work_unit_id not in invalidated_work_unit_ids:
+            reopened_work_units.append(item)
+            continue
+        dependencies_remain_complete = all(
+            dependency not in invalidated_work_unit_ids
+            and work_units_by_id[dependency].state is WorkUnitState.COMPLETED
+            for dependency in item.dependencies
+        )
+        reopened_work_units.append(
+            replace(
+                item,
+                state=(
+                    WorkUnitState.READY
+                    if dependencies_remain_complete
+                    else WorkUnitState.PLANNED
+                ),
+            )
+        )
     updated = replace(
         aggregate,
         change=change,
         scope_revisions=aggregate.scope_revisions + (revision,),
+        work_units=tuple(reopened_work_units),
     )
-    return _event(
+    updated = _event(
         updated, "scope_revision.created", actor.actor_id, revision.scope_revision_id, at,
         (("sequence", str(revision.sequence)), ("previous", previous.scope_revision_id)),
     )
+    for work_unit_id in sorted(invalidated_work_unit_ids):
+        updated = _event(
+            updated,
+            "work_unit.reopened_by_scope_revision",
+            actor.actor_id,
+            work_unit_id,
+            at,
+            (("scope_revision_id", revision.scope_revision_id),),
+        )
+    return updated
 
 
 def _work_unit_map(aggregate: ChangeAggregate) -> dict[str, WorkUnit]:
