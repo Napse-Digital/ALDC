@@ -3,15 +3,15 @@
 **Updated:** 2026-12-18 (America/Sao_Paulo)  
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
-**Working branch:** docs/reconcile-p1-merged-status (documentation reconciliation)  
-**Current ALDC phase:** P1 — core integrated; P2 identity/specification contract work delivered.  
+**Working branch:** main  
+**Current ALDC status:** P1 core integrated; P2 identity/specification contract and outbound adapter delivered; P3 integration client awaits deployed NAF service.  
 **Joint initiative phase:** NAF P5 — runtime authorization and effect-boundary completion  
 **Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; live ALDC→NAF staging connectivity remains unavailable.  
-**Active Change:** none for P1; CHG-0001 is merged and CHG-0002 is merged
+**Active Change:** none recorded; CHG-0001 and CHG-0002 are merged
 
 ## Baseline
 
-Phase 0 was merged into main. The issue tracker remains unconfigured. CHG-0001 is the bootstrap Change record for this first executable slice; it is stored as Markdown because the ALDC runtime cannot yet persist formal Change records.
+P0 and P1 are integrated into `main`; the joint Napse Foundation initiative is currently working through NAF P5. Phase 0 was merged into main. The issue tracker remains unconfigured. CHG-0001 is the bootstrap Change record for this first executable slice; it is stored as Markdown because the ALDC runtime cannot yet persist formal Change records.
 
 ## P1 result
 
@@ -62,3 +62,12 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 ## P1 reconciliation — CHG-0001 merged
 
 The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms ALDC PR #10 merged on 2026-12-18 as `1cc593b338ba849f789bf2b98feb99d59ca9471b`. The tests-first implementation and final 39-test CI are recorded above. The executable core remains deliberately in-memory and does not provide persistence, API/service hosting, authentication, policy enforcement or deployment. This is a documentation status correction; no production capability is inferred from the merge.
+
+
+## Continuity checkpoint — shared initiative
+
+- ALDC P1 is done (PR #10); P2 identity/specification integration adapter is done (PR #11).
+- NAF P2 and P4 contract/reference slices are merged; NAF P5 is the active joint phase.
+- The P3 runtime integration path remains partial: ALDC's HTTP client is tested against the NAF OpenAPI projection, but no deployed NAF HTTP composition root/staging endpoint exists.
+- The roadmap table is the sequencing guide across both repositories. NAF's roadmap and task register hold the current P5 implementation queue.
+- On the owner's message "próximo", resume the next ready, dependency-unblocked task. Ask only for unresolved architecture/language/framework/provider/security/product-scope decisions; otherwise execute the existing plan and update both caches.
