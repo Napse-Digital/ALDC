@@ -44,12 +44,13 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 
 ## CHG-0002 — NAF agent-foundation adapter
 
-- Branch: feat/CHG-0002-naf-foundation-adapter
-- PR: https://github.com/Napse-Digital/ALDC/pull/11 (draft; merge pending)
+- PR: https://github.com/Napse-Digital/ALDC/pull/11 (merged)
+- Merge commit: a4a31623d8367a607f1df9454bfa39ad80044b8c
 - Tests-first RED: [50215160658](https://github.com/Napse-Digital/ALDC/actions/runs/50215160658) failed on the absent adapter module; existing 40 tests passed.
-- Latest implementation CI: [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests.
+- PR CI: [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/50216794298) passed 52 tests.
+- Post-merge main CI: [50217069713](https://github.com/Napse-Digital/ALDC/actions/runs/50217069713) passed 52 tests and repository validation.
 - Provides NAF AgentIdentity create/read, specification validation, RuntimeBinding registration and EvaluationRun request through an injected outbound transport and audience-specific token provider.
 - No token cache; HTTPS-only; response validation; correlation/idempotency headers; no automatic retry of ambiguous mutating POSTs.
 - ADR-0007 and the interface/architecture contracts record the authority boundary.
-- NAF has no deployed HTTP composition root yet. The outbound adapter is implemented against its OpenAPI projection; live staging connectivity remains unverified.
+- NAF has no deployed HTTP composition root yet. The outbound adapter is implemented against its OpenAPI projection; live staging connectivity remains unverified. Feature branch was automatically removed after merge.
 - P1 human maintainer acceptance remains pending; CHG-0002 does not itself unblock P2 lifecycle implementation.
