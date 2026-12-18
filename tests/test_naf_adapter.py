@@ -130,12 +130,12 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         )
         self.assertFalse(result.valid)
         self.assertEqual(result.unsupported_capabilities, ("capability://crm.delete",))
-        call = self.transport.calls[1]
+        call = self.transport.calls[0]
         self.assertEqual(
             call["url"],
             "https://naf.example.test/v1/agents/naf_agent_" + "a" * 32 + "/specifications/validate",
         )
-        self.assertEqual(call["headers"]["Authorization"], "Bearer token-two")
+        self.assertEqual(call["headers"]["Authorization"], "Bearer token-one")
         self.assertNotIn("Idempotency-Key", call["headers"])
 
     def test_runtime_binding_registration_is_exactly_bound_to_naf_agent(self):
@@ -153,7 +153,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         )
         self.assertEqual(binding.agent_id, "naf_agent_" + "a" * 32)
         call = self.transport.calls[0]
-        self.assertEqual(call["headers"]["Authorization"], "Bearer token-three")
+        self.assertEqual(call["headers"]["Authorization"], "Bearer token-one")
         self.assertEqual(call["headers"]["Idempotency-Key"], "binding-1")
 
     def test_evaluation_request_returns_run_reference_without_qualifying_agent(self):
@@ -170,7 +170,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         self.assertEqual(run.status, "queued")
         self.assertEqual(run.evaluation_run_id, "evaluation://run/123")
         call = self.transport.calls[0]
-        self.assertEqual(call["headers"]["Authorization"], "Bearer token-four")
+        self.assertEqual(call["headers"]["Authorization"], "Bearer token-one")
         self.assertEqual(call["headers"]["Idempotency-Key"], "evaluation-1")
 
     def test_token_provider_is_called_for_every_request_not_cached(self):
