@@ -23,6 +23,7 @@ Use the phase roadmap for ordering and dependency visibility. A local task is no
 - **P1 minimum executable core — done, merged in PR #10:** [task record](p1-executable-core.md)
 - [CHG-0001 bootstrap Change](../changes/CHG-0001-aldc-executable-core-p1.md)
 - **CHG-0002 NAF agent-foundation adapter — done, merged in PR #11:** [task record](CHG-0002-naf-foundation-adapter.md)
+- **CHG-0003 project-scoped agent version transition — in progress; ALDC state machine and NAF contracts under Draft PRs #18/#16:** [task record](CHG-0003-agent-version-transition-control.md)
 - **OPS-0002 NAF FastAPI integration runner — in progress; awaiting read-only NAF checkout secret and manual run:** [task record](OPS-0002-naf-fastapi-integration-runner.md)
 - Implementation roadmap: roadmap.md
 
