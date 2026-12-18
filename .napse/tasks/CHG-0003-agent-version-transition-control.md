@@ -15,7 +15,7 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 
 - Each project agent instance has its own NAF-issued technical identity.
 - One active version per project agent at a time; NAF updates do not propagate automatically to projects.
-- Project Git is the source of truth for versioned specifications; ALDC stores the latest current/approved immutable Git reference only.
+- Project Git is the source of truth for versioned specifications; ALDC stores the latest current/approved semantic specification_version plus immutable Git reference only. Semantic labels are not artifact identities.
 - Both update and rollback require formal human approval; author and approver may be the same person.
 - Beginning a transition blocks new executions and requests immediate interruption of all executions running against the source version.
 - Target activation requires a valid NAF quiescence receipt and formal ALDC approval.
@@ -30,7 +30,7 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - Single in-flight version transition state, execution-admission gate, quiescence validation, formal approval and activation.
 - Interruption records carrying exact checkpoint descriptors, cause and transition attribution.
 - Activation returns only unresumed checkpoints for the exact version being restored.
-- Resume receipts are checked against agent, tenant, execution, checkpoint, active version and activation transition.
+- Quiescence checkpoints and resume receipts are checked against agent, tenant, execution, semantic specification_version, immutable Git reference, checkpoint and activation transition.
 - A new transition is blocked while checkpoints of the current version remain pending resumption.
 - Pure domain core remains independent of NAF SDK/HTTP dependencies.
 
@@ -56,7 +56,7 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - [x] ALDC keeps current version unchanged until activation and blocks admission during transition.
 - [x] ALDC records the interruption cause and preserves the full opaque checkpoint descriptor.
 - [x] Rollback selects only unresumed checkpoints for the restored exact version.
-- [ ] Final ALDC CI passes with the latest expanded tests.
+- [x] ALDC domain CI passes with the dual semantic/immutable version binding tests (latest verified run recorded below).
 - [ ] ALDC outbound adapter mapping and cross-repository integration are implemented and verified against NAF's contract.
 - [ ] A concrete NAF runtime adapter proves immediate interruption and durable checkpoint/resume behavior. Until then, runtime control remains a contract, not a working execution service.
 - [ ] Production persistence, deployment and runtime conformance are separately reviewed and accepted.
@@ -66,10 +66,10 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - ALDC PR #18: https://github.com/Napse-Digital/ALDC/pull/18 (Draft, not merged).
 - ALDC tests-only RED: [50354720947](https://github.com/Napse-Digital/ALDC/actions/runs/50354720947), failed because the transition domain API did not exist; 63 tests were discovered and one cross-repository test was skipped.
 - ALDC intermediate GREEN: [50355531135](https://github.com/Napse-Digital/ALDC/actions/runs/50355531135), 76 tests passed and one integration test was skipped. Subsequent tenant-binding coverage exposed a missing check in the resume receipt validator; it was corrected.
-- Latest ALDC branch CI: [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655), **78 tests passed**, one cross-repository integration test skipped. Repository validation also passed.
+- Latest pre-dual-version ALDC branch CI: [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655), 78 tests passed, one cross-repository integration test skipped. The dual-version follow-up is under verification.
 - NAF PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16 (Draft, not merged).
 - NAF tests-first RED: [50353686056](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353686056), missing execution-control module; 217 existing tests passed.
-- NAF contract GREEN: [50353939369](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353939369), 229 tests passed and OpenAPI YAML validation passed.
+- NAF original contract GREEN: [50353939369](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353939369), 229 tests passed. Dual semantic/immutable version binding follow-up: [50356762521](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50356762521), **231 tests passed** and OpenAPI YAML validation passed.
 - NAF PR #16 remains a contract/port/documentation slice. It does not provide a generic worker, FastAPI interruption/resume endpoints or durable checkpoint storage.
 
 ## Residual risks and blockers
