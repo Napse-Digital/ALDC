@@ -6,11 +6,11 @@
 | Phase | Owner | Workstream | Status | Exit condition |
 |---|---|---|---|---|
 | P0 | ALDC + NAF | Context, task storage, legacy inventory and authority alignment | done | Source maps and both repositories resumable |
-| P1 | ALDC | Minimum executable lifecycle core | in_progress — acceptance pending | Immutable domain records, valid transitions, scope/revision semantics, evidence, verification and authority/approval rules covered by tests and maintainer-approved |
+| P1 | ALDC | Minimum executable lifecycle core | done — merged PR #10 | Immutable domain records, valid transitions, scope/revision semantics, evidence, verification and authority/approval rules implemented; 39-test CI passed |
 | P2 | NAF + ALDC | NAF AgentIdentity and AgentSpecification contracts/validation | done — NAF PR #2 and ALDC adapter PR #11 | Versioned schema/identity, ALDC-authored values and outbound identity/specification adapter are implemented; live HTTP staging connectivity is a separate pending integration gate |
-| P3 | NAF | RuntimeBinding and safe execution | partial foundation in NAF; integrated deployment pending | Contracts, central reference dispatcher, local idempotency and indeterminate outcomes exist; real runtime service, credential-bearing adapters and staging conformance remain |
-| P4 | NAF | Session, state and context | backlog | Distinct semantics, isolation and retention contracts implemented |
-| P5 | NAF | Tools, connectors, provider adapters and policy enforcement | backlog | Capabilities declared; effectful operations authorized at execution boundary |
+| P3 | NAF | RuntimeBinding and safe execution | partial — contracts and reference dispatch integrated | RuntimeBinding/ExecutionRequest contracts and the later P5 authenticated in-process dispatcher, local idempotency and indeterminate outcomes exist; deployed runtime service and staging conformance remain |
+| P4 | NAF | Session, state and context | done — NAF PR #4 | Session, RuntimeState and ContextSnapshot contracts, repository ports and optional SQLite continuity adapter integrated; production isolation/retention operations remain deployment concerns |
+| P5 | NAF | Tools, connectors, provider adapters and policy enforcement | active — CHG-0005 through CHG-0009 reference slices merged | Production identity, external audit sink, distributed persistence, deployed HTTP composition and real effect-boundary evidence accepted |
 | P6 | NAF | Memory | backlog | Provenance, scopes, retention and retrieval justified by measured needs |
 | P7 | NAF + ALDC | Evaluation execution and qualification handoff | backlog | NAF emits EvaluationRun facts; ALDC applies acceptance thresholds and qualification |
 | P8 | NAF + ALDC | Thin SDK, REST, MCP and CLI surfaces | backlog | All surfaces project the same canonical services/contracts |

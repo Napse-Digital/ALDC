@@ -20,7 +20,7 @@ Use the phase roadmap for ordering and dependency visibility. A local task is no
 ## Current register
 
 - Phase 0 — completed: phase-0.md
-- [P1 minimum executable core](p1-executable-core.md)
+- **P1 minimum executable core — done, merged in PR #10:** [task record](p1-executable-core.md)
 - [CHG-0001 bootstrap Change](../changes/CHG-0001-aldc-executable-core-p1.md)
 - **CHG-0002 NAF agent-foundation adapter — done, merged in PR #11:** [task record](CHG-0002-naf-foundation-adapter.md)
 - Implementation roadmap: roadmap.md
