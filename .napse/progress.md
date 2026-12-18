@@ -40,3 +40,16 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 - Change record: [CHG-0001](changes/CHG-0001-aldc-executable-core-p1.md)
 - PR: https://github.com/Napse-Digital/ALDC/pull/10 (draft; not merged).
 - Human maintainer acceptance of the exact diff remains pending.
+
+
+## CHG-0002 — NAF agent-foundation adapter
+
+- Branch: feat/CHG-0002-naf-foundation-adapter
+- PR: https://github.com/Napse-Digital/ALDC/pull/11 (draft; merge pending)
+- Tests-first RED: [50215160658](https://github.com/Napse-Digital/ALDC/actions/runs/50215160658) failed on the absent adapter module; existing 40 tests passed.
+- Latest implementation CI: [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests.
+- Provides NAF AgentIdentity create/read, specification validation, RuntimeBinding registration and EvaluationRun request through an injected outbound transport and audience-specific token provider.
+- No token cache; HTTPS-only; response validation; correlation/idempotency headers; no automatic retry of ambiguous mutating POSTs.
+- ADR-0007 and the interface/architecture contracts record the authority boundary.
+- NAF has no deployed HTTP composition root yet. The outbound adapter is implemented against its OpenAPI projection; live staging connectivity remains unverified.
+- P1 human maintainer acceptance remains pending; CHG-0002 does not itself unblock P2 lifecycle implementation.
