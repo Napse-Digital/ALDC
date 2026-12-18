@@ -56,4 +56,4 @@ jobs:
 
       - name: Run actual ALDC adapter against NAF ASGI app
         working-directory: ALDC
-        run: python -m unittest discover -s tests -p 'test_naf_fastapi_integration.py' -v
+        run: python -m unittest discover -s tests -p 'test_naf_*integration.py' -v
