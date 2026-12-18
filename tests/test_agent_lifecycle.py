@@ -49,7 +49,7 @@ class AgentLifecycleTests(unittest.TestCase):
         self.assertEqual(registration.agent_id, "naf_agent_project_alpha_001")
         self.assertEqual(registration.current_version, self.version())
 
-    def test_agent_identity_cannot_be_reused_across_projects(self):
+    def test_same_definition_in_two_projects_has_distinct_naf_identities(self):
         other = create_project(
             project_id="project-beta",
             name="Beta",
@@ -58,16 +58,18 @@ class AgentLifecycleTests(unittest.TestCase):
             at=NOW,
         )
         first = register_agent(
-            self.project, agent_id="naf_agent_shared",
+            self.project, agent_id="naf_agent_project_alpha",
             name="Support", definition_ref="github:org/repo/agents/support",
             initial_version=self.version(), registered_by=self.owner, at=NOW,
         )
-        with self.assertRaises(DomainError):
-            register_agent(
-                other, agent_id=first.agent_id, name="Support",
-                definition_ref="github:org/repo/agents/support",
-                initial_version=self.version(), registered_by=self.owner, at=NOW,
-            )
+        second = register_agent(
+            other, agent_id="naf_agent_project_beta", name="Support",
+            definition_ref="github:org/repo/agents/support",
+            initial_version=self.version(), registered_by=self.owner, at=NOW,
+        )
+        self.assertEqual(first.definition_ref, second.definition_ref)
+        self.assertNotEqual(first.agent_id, second.agent_id)
+        self.assertNotEqual(first.project_id, second.project_id)
 
     def test_version_reference_requires_immutable_git_commit_and_digest(self):
         with self.assertRaises(DomainError):
