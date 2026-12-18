@@ -90,7 +90,7 @@ class _TestClientNafTransport:
 
 @unittest.skipUnless(
     NAF_HTTP_AVAILABLE,
-    "install NAF from its CHG-0010 branch with the [test] extra to run cross-repository HTTP integration",
+    "install NAF from its current main checkout with the [test] extra to run cross-repository HTTP integration",
 )
 class NafFastApiInProcessIntegrationTests(unittest.TestCase):
     """Drive the actual ALDC adapter through HTTP into the NAF FastAPI application."""
