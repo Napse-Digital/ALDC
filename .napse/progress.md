@@ -30,6 +30,8 @@ Test fixture correction commit: 4e039159461212cd42c0f2781acf2db1f01a95f6 (helper
 
 Additional review tests committed before their implementation: edae61b2623b9c0dd5f9454a9a9d873b9287fc82. They currently target executor attribution, allowed Change completion state, and contiguous ScopeRevision history; their RED run is being captured before the next implementation correction.
 
+Latest review-driven TDD cycle: tests-only commit edae61b2623b9c0dd5f9454a9a9d873b9287fc82; RED run https://github.com/Napse-Digital/ALDC/actions/runs/50197148496 reported the three expected invariant failures. Corrections were then committed in a8f66d40ab3902170bfcda9554fa7bb14b5bf9f8 (contiguous ScopeRevision history) and 9cc791d5a28736d65429ab1c554387b8219e402c (verification executor attribution and valid running-state completion/execution).
+
 ## Current handoff
 
 - Work item: [P1 core](tasks/p1-executable-core.md)
