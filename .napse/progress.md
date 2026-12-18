@@ -1,11 +1,11 @@
 # ALDC session checkpoint
 
-**Updated:** 2026-12-17 (America/Sao_Paulo)  
+**Updated:** 2026-12-18 (America/Sao_Paulo)  
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
-**Working branch:** codex/aldc-executable-core-p1  
+**Working branch:** docs/reconcile-p1-merged-status (documentation reconciliation)  
 **Current phase:** P1 — minimum executable ALDC domain core  
-**Status:** implementation and internal verification complete; maintainer acceptance pending  
+**Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; live ALDC→NAF staging connectivity remains unavailable.  
 **Active Change:** CHG-0001
 
 ## Baseline
@@ -38,8 +38,10 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 - Work item: [P1 core](tasks/p1-executable-core.md)
 - Architecture decision: [ADR-0006](../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md)
 - Change record: [CHG-0001](changes/CHG-0001-aldc-executable-core-p1.md)
-- PR: https://github.com/Napse-Digital/ALDC/pull/10 (draft; not merged).
-- Human maintainer acceptance of the exact diff remains pending.
+- PR #10: https://github.com/Napse-Digital/ALDC/pull/10 (merged 2026-12-18).
+- Merge commit: `1cc593b338ba849f789bf2b98feb99d59ca9471b`.
+- Final implementation CI: [run 50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) — repository validator and all 39 tests passed.
+- The core is integrated into `main`; its documented boundary remains an in-memory domain package, not a persistent ALDC service/API.
 
 
 ## CHG-0002 — NAF agent-foundation adapter
@@ -53,4 +55,9 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 - No token cache; HTTPS-only; response validation; correlation/idempotency headers; no automatic retry of ambiguous mutating POSTs.
 - ADR-0007 and the interface/architecture contracts record the authority boundary.
 - NAF has no deployed HTTP composition root yet. The outbound adapter is implemented against its OpenAPI projection; live staging connectivity remains unverified. Feature branch was automatically removed after merge.
-- P1 human maintainer acceptance remains pending; CHG-0002 does not itself unblock P2 lifecycle implementation.
+- P1 was subsequently integrated by PR #10; P1 is no longer a blocker. P2 contract work exists in NAF and the outbound adapter is merged, but actual staging connectivity still depends on a deployed NAF HTTP composition root.
+
+
+## P1 reconciliation — CHG-0001 merged
+
+The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms ALDC PR #10 merged on 2026-12-18 as `1cc593b338ba849f789bf2b98feb99d59ca9471b`. The tests-first implementation and final 39-test CI are recorded above. The executable core remains deliberately in-memory and does not provide persistence, API/service hosting, authentication, policy enforcement or deployment. This is a documentation status correction; no production capability is inferred from the merge.
