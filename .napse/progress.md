@@ -38,6 +38,8 @@ Additional scope-lifecycle tests were committed separately before implementation
 
 Scope lifecycle correction committed: e753eb05bd7673f69a4e2ea669ae748f060876e4. It prevents scope edits during active execution, reopens prior executed/completed WorkUnits on a new ScopeRevision, preserves historical executions/evidence, and records WorkUnit reopening events. A current-head GREEN run is pending.
 
+Latest complete GREEN before the final test-only assertion commit: https://github.com/Napse-Digital/ALDC/actions/runs/50197547939 (validator PASS; 37 tests PASS). Additional constructor/time/execution-state tests were then committed test-only as e36d70baee60846429ea0eef3c6c5e3c694d13cc; CI for that test-only commit is pending.
+
 ## Current handoff
 
 - Work item: [P1 core](tasks/p1-executable-core.md)
