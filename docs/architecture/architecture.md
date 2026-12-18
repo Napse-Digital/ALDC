@@ -70,10 +70,11 @@ NAF owns the agent meta-model and its technical/operational mechanisms. ALDC det
 | Concern | ALDC | NAF |
 |---|---|---|
 | Agent specification | Determines values and requirements; versions approved engineering specification | Defines schema/meta-model, validates structure and exposes technical constraints |
-| Agent identity | References NAF identity in engineering records | Allocates and maintains technical identity |
+| Agent technical identity | References NAF-issued identity | Defines/provisions the technical identity mechanism |
+| Canonical agent registry | Owns the authoritative agent record and its lifecycle associations | Does not maintain a competing registry of record |
 | Lifecycle | Owns lifecycle record, qualification, approval and release | Reports operational facts; does not change ALDC lifecycle state |
 | Runtime configuration | Defines required outcomes and constraints | Determines and materializes runtime configuration |
-| Registration | Records lifecycle association and release reference | Registers operational implementation/runtime bindings |
+| Operational registration record | Owns canonical registration record and links identity, project, spec/version and lifecycle | Supplies runtime-binding/configuration capabilities and operational facts |
 | Evaluation | Defines criteria, thresholds and acceptance decision | Provides evaluation execution and operational results |
 | Security/autonomy | Applies engineering gates to organizational/project requirements | Enforces runtime controls and platform baseline |
 | Tools/integrations | Specifies required capabilities | Catalogs, connects and executes available capabilities under policy |
@@ -104,7 +105,7 @@ The phrase **operational state** must be qualified. ALDC owns engineering/lifecy
 ## Architectural invariants
 
 1. One authoritative ALDC lifecycle record per managed lifecycle subject/version.
-2. One NAF technical identity for the logical agent; no parallel ALDC identity registry.
+2. NAF provides the technical identity mechanism; ALDC owns the canonical agent registry and registration record.
 3. Runtime state and lifecycle state remain separate.
 4. Specifications are schema-validated and versioned.
 5. Adapters declare capabilities and failure semantics.
