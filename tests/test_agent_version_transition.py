@@ -361,6 +361,30 @@ class AgentVersionTransitionTests(unittest.TestCase):
         )
         self.assertFalse(next_transition.execution_enabled)
 
+    def test_resume_receipt_must_match_semantic_version_even_when_git_ref_matches(self):
+        checkpoint = self.checkpoint()
+        pending = self.quiesce(self.begin(), checkpoints=(checkpoint,))
+        updated = self.approve_and_activate(pending).registration
+        rollback = self.begin(
+            updated, transition_id="rollback-semantic-version",
+            reason=AgentTransitionReason.ROLLBACK, target=self.v1,
+        )
+        rollback = self.quiesce(rollback, checkpoints=())
+        restored = self.approve_and_activate(rollback).registration
+
+        wrong_semantic_version = AgentExecutionResumeReceipt(
+            checkpoint_ref=checkpoint.checkpoint_ref,
+            execution_ref=checkpoint.execution_ref,
+            agent_id=checkpoint.agent_id,
+            tenant_ref=checkpoint.tenant_ref,
+            specification_version="9.9.9",
+            specification_version_ref=checkpoint.specification_version_ref,
+            transition_id="rollback-semantic-version",
+            resumed_at=LATER + timedelta(minutes=8),
+        )
+        with self.assertRaises(DomainError):
+            record_agent_execution_resumed(restored, wrong_semantic_version)
+
     def test_resume_receipt_must_match_checkpoint_tenant(self):
         checkpoint = self.checkpoint()
         pending = self.quiesce(self.begin(), checkpoints=(checkpoint,))
