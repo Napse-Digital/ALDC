@@ -538,31 +538,3 @@ def record_agent_execution_resumed(
     records[record_index] = updated_record
     return replace(registration, execution_interruptions=tuple(records))
 
-
-def approve_agent_version(
-    registration: AgentRegistration,
-    *,
-    candidate: AgentVersionReference,
-    approved_by: Actor,
-    at: datetime,
-) -> AgentRegistration:
-    """Compatibility helper for an initial, not-yet-running registry record.
-
-    Once an agent is registered this direct approval path is intentionally
-    unavailable; callers must use begin -> quiesce -> approve -> activate.
-    """
-    if not isinstance(registration, AgentRegistration):
-        raise DomainError("registration must be an AgentRegistration")
-    if registration.active_transition is not None or registration.execution_interruptions:
-        raise DomainError("registered agents must use the formal version transition lifecycle")
-    if not isinstance(candidate, AgentVersionReference):
-        raise DomainError("candidate must be an AgentVersionReference")
-    if not isinstance(approved_by, Actor) or approved_by.kind is not ActorKind.HUMAN:
-        raise DomainError("agent version approval requires a human actor")
-    _aware_datetime(at, "at")
-    return replace(
-        registration,
-        current_version=candidate,
-        approved_by=approved_by.actor_id,
-        approved_at=at,
-    )
