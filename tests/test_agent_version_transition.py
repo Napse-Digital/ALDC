@@ -69,6 +69,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             checkpoint_digest="sha256:" + "d" * 64,
             unresolved_effect_refs=(),
             created_at=LATER,
+            interrupted_at=LATER,
         )
 
     def receipt(self, transition, *, source=None, checkpoints=(), observed=None, running=0, **overrides):
@@ -184,6 +185,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             checkpoint_digest=wrong_agent.checkpoint_digest,
             unresolved_effect_refs=(),
             created_at=wrong_agent.created_at,
+            interrupted_at=wrong_agent.interrupted_at,
         )
         with self.assertRaises(DomainError):
             self.receipt(pending.active_transition, checkpoints=(wrong_agent,))
