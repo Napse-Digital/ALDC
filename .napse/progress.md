@@ -71,3 +71,12 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - The P3 runtime integration path remains partial: ALDC's HTTP client is tested against the NAF OpenAPI projection, but no deployed NAF HTTP composition root/staging endpoint exists.
 - The roadmap table is the sequencing guide across both repositories. NAF's roadmap and task register hold the current P5 implementation queue.
 - On the owner's message "próximo", resume the next ready, dependency-unblocked task. Ask only for unresolved architecture/language/framework/provider/security/product-scope decisions; otherwise execute the existing plan and update both caches.
+
+
+## NAF FastAPI HTTP composition update — 2026-12-18
+
+- NAF accepted FastAPI as its HTTP framework in ADR-0009 and is implementing CHG-0010 in draft [PR #13](https://github.com/Napse-Digital/napse-agent-framework/pull/13).
+- The NAF branch currently contains a process-local reference app with routes for the five operations used by ALDC's existing outbound adapter. It verifies signed `tenant_refs` and `roles` claims; each operation's required role is supplied by the NAF application composition.
+- NAF reported GREEN CI at 216 tests with OpenAPI validation on implementation commit `6a7a22483a89ca5265b3d9aa36cb73900c9db18b`; later OpenAPI/continuity updates are subject to their own CI.
+- ALDC CHG-0002 remains correctly marked done as an outbound client implementation. This does not establish live integration: the NAF PR still lists an actual cross-repository test that drives `NafAgentFoundationAdapter` over HTTP into the FastAPI app as outstanding.
+- No NAF service is deployed; no production persistence, IdP, service credential integration or staging connectivity is inferred from the draft PR.
