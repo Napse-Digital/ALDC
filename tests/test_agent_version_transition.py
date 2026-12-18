@@ -98,10 +98,16 @@ class AgentVersionTransitionTests(unittest.TestCase):
             at=LATER,
         )
 
-    def quiesce(self, transition, *, checkpoints=(), **kwargs):
+    def quiesce(self, registration, *, checkpoints=(), **kwargs):
+        active = registration.active_transition
         return record_agent_quiescence(
-            transition,
-            self.receipt(transition.active_transition, checkpoints=checkpoints, **kwargs),
+            registration,
+            self.receipt(
+                active,
+                source=active.source_version,
+                checkpoints=checkpoints,
+                **kwargs,
+            ),
         )
 
     def approve_and_activate(self, registration, *, approver=None, at=LATER + timedelta(minutes=1)):
@@ -137,35 +143,32 @@ class AgentVersionTransitionTests(unittest.TestCase):
 
     def test_quiescence_requires_closed_admission_and_zero_running_executions(self):
         pending = self.begin()
-        receipt = self.receipt(
-            pending.active_transition,
-            admission_closed=False,
-            observed_running_execution_count=0,
-            running_execution_count=0,
-            checkpoints=(),
-        )
         with self.assertRaises(DomainError):
-            record_agent_quiescence(pending, receipt)
-        receipt = self.receipt(
-            pending.active_transition,
-            admission_closed=True,
-            observed_running_execution_count=1,
-            running_execution_count=1,
-            checkpoints=(self.checkpoint(),),
-        )
+            self.receipt(
+                pending.active_transition,
+                admission_closed=False,
+                observed_running_execution_count=0,
+                running_execution_count=0,
+                checkpoints=(),
+            )
         with self.assertRaises(DomainError):
-            record_agent_quiescence(pending, receipt)
+            self.receipt(
+                pending.active_transition,
+                admission_closed=True,
+                observed_running_execution_count=1,
+                running_execution_count=1,
+                checkpoints=(self.checkpoint(),),
+            )
 
     def test_every_running_execution_must_have_one_checkpoint(self):
         pending = self.begin()
-        receipt = self.receipt(
-            pending.active_transition,
-            observed=2,
-            running=0,
-            checkpoints=(self.checkpoint(),),
-        )
         with self.assertRaises(DomainError):
-            record_agent_quiescence(pending, receipt)
+            self.receipt(
+                pending.active_transition,
+                observed=2,
+                running=0,
+                checkpoints=(self.checkpoint(),),
+            )
 
     def test_quiescence_rejects_checkpoint_bound_to_another_agent_or_version(self):
         pending = self.begin()
@@ -181,14 +184,12 @@ class AgentVersionTransitionTests(unittest.TestCase):
             unresolved_effect_refs=(),
             created_at=wrong_agent.created_at,
         )
-        receipt = self.receipt(pending.active_transition, checkpoints=(wrong_agent,))
         with self.assertRaises(DomainError):
-            record_agent_quiescence(pending, receipt)
+            self.receipt(pending.active_transition, checkpoints=(wrong_agent,))
 
         wrong_version = self.checkpoint(version=self.v2)
-        receipt = self.receipt(pending.active_transition, checkpoints=(wrong_version,))
         with self.assertRaises(DomainError):
-            record_agent_quiescence(pending, receipt)
+            self.receipt(pending.active_transition, checkpoints=(wrong_version,))
 
     def test_approval_and_activation_are_separate_and_update_only_after_approval(self):
         checkpoint = self.checkpoint()
@@ -210,7 +211,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
     def test_author_and_approver_may_be_the_same_person(self):
         pending = self.quiesce(self.begin(), checkpoints=())
         approved = approve_agent_version_transition(
-            pending, approved_by=self.owner, at=LATER,
+            pending, approved_by=self.owner, at=LATER + timedelta(seconds=20),
         )
         self.assertEqual(approved.active_transition.requested_by, self.owner.actor_id)
         self.assertEqual(approved.active_transition.approved_by, self.owner.actor_id)
