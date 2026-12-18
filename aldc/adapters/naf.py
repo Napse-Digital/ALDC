@@ -328,29 +328,35 @@ class NafAgentFoundationAdapter:
                 ) from exc
             raise NafDependencyUnavailableError("NAF transport is unavailable") from exc
 
-        if not isinstance(response, NafHttpResponse):
+        response_status = getattr(response, "status_code", None)
+        response_body = getattr(response, "body", None)
+        if (
+            isinstance(response_status, bool)
+            or not isinstance(response_status, int)
+            or not isinstance(response_body, bytes)
+        ):
             raise NafProtocolError("NAF transport returned an invalid response envelope")
-        if len(response.body) > self.max_response_bytes:
+        if len(response_body) > self.max_response_bytes:
             raise NafProtocolError("NAF response exceeded the configured size limit")
-        if response.status_code in (401, 403):
+        if response_status in (401, 403):
             raise NafAuthorizationError("NAF rejected integration authentication or authorization")
-        if response.status_code == 404:
+        if response_status == 404:
             raise NafNotFoundError("NAF resource was not found")
-        if response.status_code == 409:
+        if response_status == 409:
             raise NafConflictError("NAF reported an idempotency or resource conflict")
-        if response.status_code in (400, 422):
+        if response_status in (400, 422):
             raise NafValidationError("NAF rejected the submitted contract")
-        if response.status_code >= 500:
+        if response_status >= 500:
             if effectful:
                 raise NafIntegrationIndeterminateError(
                     idempotency_key=idempotency_key,
                     correlation_id=correlation_id,
                 )
             raise NafDependencyUnavailableError("NAF service is unavailable")
-        if not 200 <= response.status_code < 300:
-            raise NafAdapterError(f"NAF returned unexpected HTTP status {response.status_code}")
+        if not 200 <= response_status < 300:
+            raise NafAdapterError(f"NAF returned unexpected HTTP status {response_status}")
         try:
-            result = json.loads(response.body.decode("utf-8"))
+            result = json.loads(response_body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise NafProtocolError("NAF returned a malformed JSON response") from exc
         if not isinstance(result, dict):
