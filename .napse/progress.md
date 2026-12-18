@@ -127,3 +127,11 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - NAF Draft PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16; branch head `6dad7c59352351f48a6dadcfee71388aa0b5d239`. It defines ExecutionControlPort, immutable checkpoint metadata, JSON-safe serializers and trusted tenant-scoped invocation-ledger reconciliation. NAF CI [50358291499](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50358291499): **237 tests passed** and OpenAPI YAML validation passed.
 - **Runtime limitation:** NAF still has no generic execution worker, interruption/resume HTTP endpoints or concrete durable checkpoint backend. These PRs establish domain/transport contracts and ALDC mapping, not real execution interruption/resumption. A concrete runtime adapter must prove these behaviors before production use.
 - Remaining gates: manually dispatch the combined workflow with NAF ref `feat/version-transition-execution-control` (requires `NAF_REPOSITORY_READ_TOKEN`); implement and prove a concrete runtime execution-control adapter/worker plus durable checkpoint storage. No merge or deploy is performed.
+
+
+## CHG-0003 — NAF checkpoint repository merged (2026-12-18)
+
+- NAF PR #20 merged to `main` as `b2d6255223cc7de3ffbbe1ef878ae3e052317dbb`; stale NAF PR #17 closed as superseded.
+- NAF PR CI [50387856991](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387856991) and post-merge `main` CI [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756): 259 tests passed and OpenAPI YAML validation passed.
+- This repository persists checkpoint metadata and one-time resume markers only. Concrete runtime interruption, snapshot byte storage, effect reconciliation and restore remain unproven.
+- ALDC's manual combined workflow against NAF `main` remains pending; no dispatch is claimed.
