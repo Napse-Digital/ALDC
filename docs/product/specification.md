@@ -38,13 +38,15 @@ These are domains within one integrated ALDC system, not necessarily separate pr
 | Project, Change, WorkUnit and engineering execution records | ALDC |
 | Agent-specific engineering requirements and specification values | ALDC |
 | Agent specification meta-model, schemas and technical identity mechanisms | NAF |
-| Agent technical identity and runtime registration | NAF |
+| Agent technical identity mechanism | NAF |
+| Canonical agent registry and engineering/lifecycle record | ALDC |
+| Runtime binding and runtime configuration | NAF |
 | Agent lifecycle record, lifecycle state, qualification and release decision | ALDC |
 | Runtime configuration, bindings and execution state | NAF or selected external runtime |
 | Organization-wide security, privacy and autonomy requirements | Napse |
 | Enforcement of runtime restrictions | NAF, harness, adapters and effectful systems |
 
-ALDC determines the content of an agent's engineering specification using the models and contracts exposed by NAF. NAF validates and materializes the specification. ALDC records the approved specification version and governs its lifecycle. The technical identity issued by NAF is referenced by ALDC; ALDC does not create a competing technical identity registry.
+ALDC determines the content of an agent's engineering specification using the models and contracts exposed by NAF. NAF validates the specification and provides the technical identity mechanism. ALDC maintains the canonical agent record, including its NAF identity reference, specification versions and lifecycle history. NAF materializes runtime bindings and configuration; it must not become a competing canonical registry of agents.
 
 ## Engineering orchestration
 
