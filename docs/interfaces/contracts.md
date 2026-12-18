@@ -41,7 +41,7 @@ An agent's identity and specification have two related authorities:
 - NAF defines the agent meta-model, identity mechanism, schema and structural validation.
 - ALDC determines the agent-specific specification values and requirements, stores the approved engineering version, and governs its lifecycle.
 
-ALDC stores a reference to the NAF-issued technical identity. It owns the lifecycle record, lifecycle state, evidence, qualification, approvals and release decisions. NAF owns runtime registration, configuration, execution/session state and operational health. Do not merge lifecycle state with runtime state.
+ALDC stores the canonical agent registration record, including the NAF-issued technical identity, specification/version references and lifecycle associations. NAF owns runtime binding/configuration, execution/session state and operational health, but does not become a competing registry of record. Do not merge lifecycle state with runtime state.
 
 The agent-specific specification may include mission, responsibilities, expected capabilities, behavior, autonomy limits, input/output contracts, required tools/integrations and evaluation/acceptance criteria. ALDC determines these values through engineering. NAF defines the schema and validates compatibility.
 
@@ -83,7 +83,7 @@ The following commands define domain intent; an implementation may expose them t
 - authorize, revoke and inspect Release.
 
 ### Agent lifecycle
-- create or update an engineering record referencing a NAF agent identity;
+- create or update the canonical agent registry/lifecycle record referencing a NAF-issued technical identity;
 - submit specification values for NAF schema validation;
 - request NAF-side evaluation;
 - record NAF operational events;
