@@ -20,6 +20,7 @@ The repository contains:
 - ADRs for library/runtime separation, integrated ALDC product direction, NAF authority, Deep Agents harness, and SLDC/agent engineering domains;
 - a conceptual Change data model and an OpenAPI draft;
 - versioned skills, prompts, templates, engineering standards and proposed Napse governance contracts;
+- pure, dependency-free in-memory executable lifecycle core under `aldc/core/` (P1; merged in PR #10);
 - bootstrap tooling in scripts/aldc.py;
 - library validator in scripts/validate_library.py;
 - tests for bootstrap and library validation;
