@@ -4,9 +4,9 @@
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
 **Working branch:** main  
-**Current ALDC status:** P1 core integrated; P2 identity/specification contract and outbound adapter delivered; P3 integration client awaits deployed NAF service.  
+**Current ALDC status:** P1 core integrated; P2 identity/specification contract and outbound adapter delivered; actual adapter-to-NAF FastAPI/ASGI integration passed in-process; deployed HTTP service and staging connectivity remain pending.  
 **Joint initiative phase:** NAF P5 — runtime authorization and effect-boundary completion  
-**Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; live ALDC→NAF staging connectivity remains unavailable.  
+**Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; actual ALDC adapter-to-NAF in-process integration passed in workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975); deployed service, staging and production security acceptance remain open.  
 **Active Change:** none recorded; CHG-0001 and CHG-0002 are merged
 
 ## Baseline
@@ -104,3 +104,11 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - Tests-first evidence: RED [50313325924](https://github.com/Napse-Digital/ALDC/actions/runs/50313325924) (3 new workflow contract tests fail because workflow absent); GREEN [50313430938](https://github.com/Napse-Digital/ALDC/actions/runs/50313430938) and latest branch run [50313603884](https://github.com/Napse-Digital/ALDC/actions/runs/50313603884) passed 56 tests. The actual cross-repo integration test was skipped in the isolated workflow.
 - OPS-0002 is recorded in `.napse/tasks/OPS-0002-naf-fastapi-integration-runner.md`. The test runner is merged but has not yet been manually dispatched; the read-only repository secret is a prerequisite.
 - Post-merge ALDC validation [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) completed successfully. No production deployment or network connection is claimed.
+
+
+## NAF integration verification — 2026-12-18
+
+- NAF `main` now includes documentation reconciliation commit `e48fd988e6d3d4fe48ae2146657d47775acb0cf5` (NAF PR #15), recording the successful ALDC adapter integration and updating its README/task register.
+- ALDC manual combined workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) successfully checked out private NAF and ran `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` without skip: **1 test, OK**.
+- This verifies all adapter operations against the NAF in-process FastAPI/ASGI composition. It does not establish a deployed NAF service, network/staging connection or production readiness.
+- ALDC PR #16 remains open for the human review required by `AGENTS.md`; its branch CI passed before this source-baseline reconciliation and is being rerun after the update.
