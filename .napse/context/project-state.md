@@ -100,14 +100,14 @@ ALDC remains canonical registry/lifecycle authority; NAF owns technical identity
 
 PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/50216794298) and post-merge main CI [50217069713](https://github.com/Napse-Digital/ALDC/actions/runs/50217069713) passed 52 tests and repository validation. PR #11: https://github.com/Napse-Digital/ALDC/pull/11.
 
-**Limit:** NAF currently provides an OpenAPI contract projection but no deployed HTTP composition root. This is a tested outbound client, not a live end-to-end network connection. Deployment credentials, issuer/claim mapping and staging integration remain external prerequisites. P1 human maintainer acceptance remains pending; this adapter does not unblock P2 on its own.
+**Limit:** NAF now provides an in-process reference FastAPI composition root, but no deployed HTTP service or staging endpoint. The ALDC adapter remains a tested outbound client; live network connectivity, deployment credentials, issuer/claim mapping and staging integration remain external prerequisites.
 
 
 ## 8. Evidence — ALDC P1 and NAF adapter
 
 - P1 core: [ALDC PR #10](https://github.com/Napse-Digital/ALDC/pull/10), merge commit `1cc593b338ba849f789bf2b98feb99d59ca9471b`; 39-test CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336).
 - NAF outbound adapter: [ALDC PR #11](https://github.com/Napse-Digital/ALDC/pull/11), merge commit `a4a31623d8367a607f1df9454bfa39ad80044b8c`; 52-test PR and post-merge CI.
-- The adapter is not proof of live ALDC→NAF network connectivity. NAF HTTP handlers/composition root, staging IdP/service credentials and end-to-end tests are still pending.
+- The adapter is not proof of live ALDC→NAF network connectivity. The NAF in-process FastAPI composition exists, but a deployed service, staging IdP/service credentials and the combined adapter-over-HTTP test remain pending.
 
 
 ## NAF integration runner reconciliation — 2026-12-18
