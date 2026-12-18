@@ -67,6 +67,7 @@ class AgentExecutionCheckpointReference:
     checkpoint_digest: str
     unresolved_effect_refs: tuple[str, ...]
     created_at: datetime
+    interrupted_at: datetime
 
     def __post_init__(self) -> None:
         for field in (
@@ -85,6 +86,7 @@ class AgentExecutionCheckpointReference:
             raise DomainError("unresolved_effect_refs must not contain duplicates")
         object.__setattr__(self, "unresolved_effect_refs", unresolved)
         _aware_datetime(self.created_at, "created_at")
+        _aware_datetime(self.interrupted_at, "interrupted_at")
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,7 +138,11 @@ class AgentQuiescenceReceipt:
             checkpoint_refs.add(checkpoint.checkpoint_ref)
         object.__setattr__(self, "checkpoints", checkpoints)
         _aware_datetime(self.completed_at, "completed_at")
-        if any(checkpoint.created_at > self.completed_at for checkpoint in checkpoints):
+        if any(
+            checkpoint.created_at > self.completed_at
+            or checkpoint.interrupted_at > self.completed_at
+            for checkpoint in checkpoints
+        ):
             raise DomainError("checkpoint creation cannot occur after quiescence completion")
 
 
@@ -183,7 +189,7 @@ class AgentExecutionInterruptionRecord:
 
     @property
     def interrupted_at(self) -> datetime:
-        return self.checkpoint.created_at
+        return self.checkpoint.interrupted_at
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,20 +243,26 @@ class AgentVersionTransition:
         if self.status is AgentTransitionStatus.INTERRUPTING:
             if self.quiescence_receipt is not None or self.approved_by is not None or self.approved_at is not None:
                 raise DomainError("an interrupting transition cannot contain quiescence or approval")
-        elif self.status is AgentTransitionStatus.QUIESCED:
-            if self.quiescence_receipt is None:
+        elif self.status in {AgentTransitionStatus.QUIESCED, AgentTransitionStatus.APPROVED}:
+            if not isinstance(self.quiescence_receipt, AgentQuiescenceReceipt):
                 raise DomainError("a quiesced transition requires a quiescence receipt")
-            if self.approved_by is not None or self.approved_at is not None:
-                raise DomainError("a quiesced transition cannot contain approval")
-        elif self.status is AgentTransitionStatus.APPROVED:
-            if self.quiescence_receipt is None:
-                raise DomainError("an approved transition requires a quiescence receipt")
-            _required_text(self.approved_by or "", "approved_by")
-            if self.approved_at is None:
-                raise DomainError("an approved transition requires approved_at")
-            _aware_datetime(self.approved_at, "approved_at")
-            if self.approved_at < self.quiescence_receipt.completed_at:
-                raise DomainError("approval cannot precede runtime quiescence")
+            if (
+                self.quiescence_receipt.transition_id != self.transition_id
+                or self.quiescence_receipt.source_version_ref != self.source_version.version_ref
+            ):
+                raise DomainError("quiescence receipt does not match the transition source")
+            if self.quiescence_receipt.completed_at < self.requested_at:
+                raise DomainError("quiescence cannot precede the transition request")
+            if self.status is AgentTransitionStatus.QUIESCED:
+                if self.approved_by is not None or self.approved_at is not None:
+                    raise DomainError("a quiesced transition cannot contain approval")
+            else:
+                _required_text(self.approved_by or "", "approved_by")
+                if self.approved_at is None:
+                    raise DomainError("an approved transition requires approved_at")
+                _aware_datetime(self.approved_at, "approved_at")
+                if self.approved_at < self.quiescence_receipt.completed_at:
+                    raise DomainError("approval cannot precede runtime quiescence")
 
 
 @dataclass(frozen=True, slots=True)
@@ -319,6 +331,12 @@ class AgentVersionActivation:
         checkpoints = tuple(self.checkpoints_to_resume)
         if any(not isinstance(item, AgentExecutionCheckpointReference) for item in checkpoints):
             raise DomainError("checkpoints_to_resume contains an invalid checkpoint")
+        if any(
+            item.agent_id != self.registration.agent_id
+            or item.specification_version_ref != self.registration.current_version.version_ref
+            for item in checkpoints
+        ):
+            raise DomainError("resume checkpoints must target the activated agent version")
         object.__setattr__(self, "checkpoints_to_resume", checkpoints)
 
 
@@ -364,6 +382,13 @@ def begin_agent_version_transition(
     _required_text(transition_id, "transition_id")
     if registration.active_transition is not None:
         raise DomainError("an agent version transition is already active")
+    unresolved_current_checkpoints = [
+        item for item in registration.execution_interruptions
+        if item.source_version_ref == registration.current_version.version_ref
+        and item.resumed_at is None
+    ]
+    if unresolved_current_checkpoints:
+        raise DomainError("checkpoints for the current version must resume before another transition")
     if not isinstance(requested_by, Actor) or requested_by.kind is not ActorKind.HUMAN:
         raise DomainError("agent version transition must be requested by a human actor")
     if not isinstance(reason, AgentTransitionReason):
@@ -404,6 +429,10 @@ def record_agent_quiescence(
         or receipt.transition_id != transition.transition_id
     ):
         raise DomainError("quiescence receipt does not match the active agent transition")
+    if receipt.completed_at < transition.requested_at:
+        raise DomainError("quiescence cannot precede the active transition request")
+    if any(checkpoint.interrupted_at < transition.requested_at for checkpoint in receipt.checkpoints):
+        raise DomainError("an execution interruption cannot precede the version transition")
     existing_refs = {item.checkpoint_ref for item in registration.execution_interruptions}
     if any(checkpoint.checkpoint_ref in existing_refs for checkpoint in receipt.checkpoints):
         raise DomainError("quiescence receipt repeats a previously recorded checkpoint")
