@@ -112,6 +112,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         self.assertEqual(json.loads(call["body"])["aldc_subject_ref"], "aldc://agent/support")
 
     def test_specification_validation_returns_invalid_result_as_data(self):
+        self.transport.responses = [self.transport.responses[1]]
         result = self.adapter.validate_specification(
             agent_id="naf_agent_" + "a" * 32,
             specification={
@@ -138,6 +139,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         self.assertNotIn("Idempotency-Key", call["headers"])
 
     def test_runtime_binding_registration_is_exactly_bound_to_naf_agent(self):
+        self.transport.responses = [self.transport.responses[2]]
         binding = self.adapter.register_runtime_binding(
             agent_id="naf_agent_" + "a" * 32,
             runtime_binding={
@@ -155,6 +157,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         self.assertEqual(call["headers"]["Idempotency-Key"], "binding-1")
 
     def test_evaluation_request_returns_run_reference_without_qualifying_agent(self):
+        self.transport.responses = [self.transport.responses[3]]
         run = self.adapter.request_evaluation(
             agent_id="naf_agent_" + "a" * 32,
             evaluation={
