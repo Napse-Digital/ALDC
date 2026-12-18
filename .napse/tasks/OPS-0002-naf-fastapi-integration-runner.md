@@ -1,6 +1,6 @@
 # OPS-0002 — Manual NAF FastAPI cross-repository integration runner
 
-**Status:** in_progress — runner implemented and CI-verified; private read-only checkout credential and a successful manual dispatch remain outstanding  
+**Status:** in_progress — runner merged and CI-verified; private read-only checkout credential and a successful manual dispatch remain outstanding  
 **Priority:** integration verification prerequisite  
 **Repository:** Napse-Digital/ALDC  
 **Related repositories:** Napse-Digital/napse-agent-framework  
@@ -34,7 +34,7 @@ Do not use a broad personal token or a token with write/admin access for this ru
 4. [x] Workflow executes the actual ALDC adapter-to-NAF-ASGI integration test using unittest discovery.
 5. [x] Checkout credential persistence is disabled and secret values are not emitted in logs.
 6. [x] Normal ALDC CI remains green without the private NAF credential.
-7. [ ] Human review approves integration of the workflow.
+7. [x] Human owner explicitly authorized integration; PR #15 merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
 8. [ ] Administrator configures the dedicated read-only repository secret.
 9. [ ] Manual dispatch completes successfully and the real ALDC adapter integration test passes (not skipped).
 
@@ -46,6 +46,11 @@ Do not use a broad personal token or a token with write/admin access for this ru
 - GREEN: [50313430938](https://github.com/Napse-Digital/ALDC/actions/runs/50313430938) — 56 tests passed; optional integration test skipped in isolated ALDC CI because NAF is not installed.
 - Updated skip text: commit `1b2429803b39da5bcc9c712f5b05feb8603723b7`.
 - Latest branch CI: [50313603884](https://github.com/Napse-Digital/ALDC/actions/runs/50313603884) — 56 tests passed; optional integration test skipped as expected.
+
+## Merge and post-merge verification
+
+- PR #15 merged into `main` on 2026-12-18 as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
+- Post-merge repository validation [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) completed successfully.
 
 ## Current limitation
 
