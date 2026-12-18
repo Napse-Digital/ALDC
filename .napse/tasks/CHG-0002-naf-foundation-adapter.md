@@ -1,0 +1,54 @@
+# CHG-0002 — NAF agent-foundation integration adapter
+
+**Status:** implementation complete on branch; final documentation CI and PR merge pending  
+**Repository:** Napse-Digital/ALDC  
+**Branch:** feat/CHG-0002-naf-foundation-adapter  
+**PR:** https://github.com/Napse-Digital/ALDC/pull/11  
+**Related NAF work:** Napse-Digital/napse-agent-framework / CHG-0009
+
+## Objective
+
+Implement ALDC's outbound adapter to NAF's published agent-foundation contract. ALDC remains the canonical registry/lifecycle authority and determines agent-specific specification values. NAF remains the authority for technical AgentIdentity, schema validation, RuntimeBinding and technical evaluation execution.
+
+## Delivered
+
+- Outbound client provisions and reads NAF technical AgentIdentity, associates the opaque ALDC subject reference, validates ALDC-authored specification values, registers RuntimeBinding and requests EvaluationRun.
+- Typed adapter response objects and explicit error taxonomy for authentication, not found, conflict, validation, dependency unavailability, protocol error and indeterminate mutation outcome.
+- Injected token provider supplies a fresh audience-specific service access token for every request; the adapter does not cache bearer tokens or persist credentials.
+- HTTPS-only origin, no redirects, bounded timeout/response size, strict JSON request/response checks and exact agent-ID binding on binding/evaluation responses.
+- Correlation IDs on every call and required idempotency keys on effectful POSTs.
+- No automatic retry after transport failure, redirect or 5xx on a mutating POST; the adapter raises an indeterminate outcome carrying the original idempotency/correlation references.
+- Adapter is exported from aldc.adapters and remains outside aldc.core.
+
+## Authority invariants
+
+- The adapter does not create or mutate the ALDC canonical registry or lifecycle record.
+- The adapter does not qualify agents, approve release or change lifecycle status.
+- A NAF identity, valid schema, runtime binding or technical evaluation is not ALDC lifecycle approval.
+- requested_by is attribution metadata only; NAF must derive authenticated actor/tenant/role from the bearer principal.
+- No lifecycle approval is translated into NAF PolicyAuthority.ALDC effect grants. Such grants require a future exact-scope capability-delegation contract.
+- ALDC core remains independent of NAF SDKs/HTTP dependencies.
+
+## Acceptance evidence
+
+- [x] Tests-first RED: initial PR CI [50215160658](https://github.com/Napse-Digital/ALDC/actions/runs/50215160658) failed because the adapter module did not yet exist; the 40 previous tests passed.
+- [x] HTTPS-only base URL, bounded response size and timeout are tested.
+- [x] Fresh token-provider invocation per request; no token caching or token leakage in surfaced errors.
+- [x] Identity create/read, specification validation, binding registration and evaluation request paths and schemas tested.
+- [x] Effectful POSTs require idempotency and correlation headers.
+- [x] Timeout/transport failure, redirect and 5xx handling are indeterminate; no automatic retry is performed.
+- [x] Success payloads are structurally validated before typed results are returned.
+- [x] NAF OpenAPI projection documents bearer authentication and required idempotency/correlation headers.
+- [x] Latest implementation CI [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests.
+- [x] ADR-0007, architecture and interface-contract documentation record the boundary.
+- [ ] Final documentation CI and PR #11 merge/post-merge CI remain pending.
+
+## Integration limitation
+
+The current NAF repository provides a published OpenAPI contract projection, not a deployed HTTP handler/composition root. This PR implements a real outbound HTTP client against that contract; it does not claim a live ALDC → NAF network connection. End-to-end verification requires a deployed NAF composition root, configured issuer/audience/JWKS/claims, service credentials and a staging endpoint.
+
+## Unresolved decisions
+
+- Napse IdP/service principal, claims and credentials must be supplied by deployment ownership.
+- A future exact-scope capability-delegation contract is required before ALDC approvals can authorize NAF runtime effects.
+- P1 human maintainer acceptance remains pending; this adapter is infrastructure work and does not unblock the ALDC domain lifecycle phase by itself.

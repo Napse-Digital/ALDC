@@ -92,3 +92,14 @@ The current planning baseline includes:
 
 The first implementation must not depend on a running NAF instance and must not assume a persistence technology, service topology or broad UI before the domain contracts prove the need. Acceptance requires tests for valid/invalid transitions, scope changes, evidence provenance, approval authority, blocked/waived gates and retry/recovery semantics where applicable.
 
+
+
+## NAF agent-foundation adapter — CHG-0002
+
+ALDC branch feat/CHG-0002-naf-foundation-adapter implements an outbound HTTP adapter against the published NAF OpenAPI projection. PR #11 contains technical identity create/read, specification validation, runtime-binding registration and technical evaluation requests. Each call requests a fresh service token for the NAF audience; mutating POSTs carry idempotency and correlation identifiers. The adapter validates response resources and returns indeterminate for ambiguous mutating outcomes rather than retrying.
+
+ALDC remains canonical registry/lifecycle authority; NAF owns technical identity/schema/runtime binding/evaluation. NAF technical evaluation is evidence, not qualification/release. The adapter does not translate ALDC lifecycle approvals into runtime grants. It is infrastructure code outside aldc/core.
+
+Latest adapter CI [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests. PR #11: https://github.com/Napse-Digital/ALDC/pull/11.
+
+**Limit:** NAF currently provides an OpenAPI contract projection but no deployed HTTP composition root. This is a tested outbound client, not a live end-to-end network connection. Deployment credentials, issuer/claim mapping and staging integration remain external prerequisites. P1 human maintainer acceptance remains pending; this adapter does not unblock P2 on its own.

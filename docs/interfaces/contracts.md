@@ -198,3 +198,26 @@ Policy evaluation distinguishes organizational requirements (Napse), project/lif
 Every command identifies principal, delegated authority, subject, scope and policy context. High-risk operations may require segregation between proposer, executor, verifier and approver. Secrets are referenced, not embedded in specifications, context snapshots or audit payloads.
 
 Distributed operations define timeout, retry, idempotency, cancellation and reconciliation behavior. Cancellation does not imply rollback of already completed external side effects. Revocation or suspension decision and actual operational interruption are recorded separately until confirmed.
+
+
+## NAF agent-foundation integration adapter — CHG-0002
+
+The NAF adapter is an ALDC infrastructure client for the published NAF HTTP contract. It is injected at the application/integration boundary; the ALDC domain core must not import the NAF SDK, HTTP transport or provider-specific token implementation.
+
+The adapter provides these logical operations:
+
+| ALDC integration operation | NAF contract path | Result owned by |
+|---|---|---|
+| Provision technical identity | POST /v1/agents | NAF AgentIdentity; ALDC stores its reference |
+| Read technical identity | GET /v1/agents/{agent_id} | NAF |
+| Validate an ALDC-authored specification | POST /v1/agents/{agent_id}/specifications/validate | NAF schema validator; ALDC decides what to do with the result |
+| Register an implementation/runtime binding | POST /v1/agents/{agent_id}/runtime-bindings | NAF RuntimeBinding |
+| Request technical evaluation | POST /v1/agents/{agent_id}/evaluations | NAF EvaluationRun and evidence references |
+
+Every request obtains a fresh access token for the configured NAF audience through an injected service token provider. The adapter does not cache bearer tokens or persist token/secret material. It uses HTTPS, a bounded timeout and response size, no redirects, and a correlation reference on every request. Effectful POSTs require an idempotency key. A timeout, transport failure, redirect or server error after a mutating POST is indeterminate; the adapter does not automatically retry and returns the original idempotency/correlation references so the caller can reconcile without changing the operation identity.
+
+NAF 4xx validation responses remain technical validation/failure results; they do not mutate ALDC lifecycle. NAF identity, valid schema, registered runtime binding and completed technical evaluation are not qualification, approval or release. ALDC remains authoritative for those decisions.
+
+The adapter sends requested_by only as attribution metadata. NAF must derive authenticated actor/tenant/roles from the bearer principal, never from a request-body attribution field. No ALDC Change/Release approval is converted automatically into NAF PolicyAuthority.ALDC effect grants. Runtime grants require a separate exact-scope delegation contract carrying tenant, principal, agent/specification version, runtime binding, capability, operation, target and effect kind.
+
+**Deployment limitation:** this adapter consumes the published NAF OpenAPI contract. The current NAF repository still contains a logical contract projection rather than a deployed HTTP composition root. The adapter can be contract-tested now, but a real ALDC → NAF network connection is not established until NAF handlers, authentication composition and a staging endpoint are deployed and exercised.

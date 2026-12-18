@@ -116,3 +116,12 @@ The phrase **operational state** must be qualified. ALDC owns engineering/lifecy
 ## Deployment topology
 
 A modular monolith is a valid initial deployment. Separate services are justified only by scale, isolation, availability, security or integration needs. The contract does not mandate a database, queue, workflow persistence engine or cloud provider.
+
+
+## NAF agent-foundation client adapter — CHG-0002
+
+ALDC contains an outbound NAF infrastructure adapter for technical identity provisioning/lookup, specification validation, runtime-binding registration and technical evaluation requests. It is injected outside the domain core and uses the public NAF HTTP contract. The adapter obtains a service token per request, binds every call to a correlation ID, requires idempotency keys on mutating POSTs, bounds HTTPS transport and does not follow redirects.
+
+A failed or timed-out mutating POST is indeterminate, not an automatic retry. The same idempotency key and request fingerprint must be used when reconciling. NAF technical objects/results are recorded as references and evidence; they do not themselves change ALDC qualification, approval or release.
+
+This is a client implementation against the OpenAPI contract, not a live connection: NAF does not yet publish deployed handlers/composition root. End-to-end verification requires deployment of both sides and staging evidence.
