@@ -1,7 +1,7 @@
 # CHG-0001 — Minimum executable ALDC domain core
 
 **Record type:** bootstrap Change record (versioned documentation; not yet an ALDC runtime record)  
-**Status:** running — awaiting implementation verification and human acceptance  
+**Status:** running — implementation committed; verification and human acceptance pending  
 **Regime:** delivery  
 **Project:** ALDC  
 **Created from:** explicit maintainer request in ChatGPT session, 2026-12-17  
@@ -38,11 +38,11 @@ This is the first bootstrap Change because the ALDC runtime cannot yet create it
 
 | ID | Result | State |
 |---|---|---|
-| WU-01 | Freeze the initial domain boundary and write behavioral tests first | in_progress |
-| WU-02 | Implement immutable domain records and aggregate invariants | backlog |
-| WU-03 | Implement scope, WorkUnit, execution and evidence commands | backlog |
-| WU-04 | Implement verification, authority and approval commands | backlog |
-| WU-05 | Run CI, review the diff and update the handoff | backlog |
+| WU-01 | Freeze the initial domain boundary and write behavioral tests first | done — tests committed before code |
+| WU-02 | Implement immutable domain records and aggregate invariants | done — implementation committed |
+| WU-03 | Implement scope, WorkUnit, execution and evidence commands | done — implementation committed |
+| WU-04 | Implement verification, authority and approval commands | done — implementation committed; CI/review pending |
+| WU-05 | Run CI, review the diff and update the handoff | in_progress |
 
 ## Acceptance criteria
 
@@ -77,6 +77,9 @@ This core validates domain-level role assignments and scope binding. It does not
 - Domain basis: `docs/domain/change-data-model.md`.
 - Architecture basis: `docs/architecture/architecture.md` and ADR-0005.
 - Test plan: `.napse/tasks/p1-executable-core.md`.
-- Implementation evidence and final status are appended here after the tests and review have run.
+- Tests-only commit: 231b3359ad78d0b98af5179f2e68814563e3943b.
+- RED CI run: https://github.com/Napse-Digital/ALDC/actions/runs/50196434582. Validator and previous tests passed; new tests failed to import the intentionally absent aldc.core module.
+- Production implementation commit: 531e26e94c350f3845f6655616ae9b872e9323f7.
+- GREEN CI and independent review results: pending; do not infer success from the RED run.
 
 No self-approval is recorded. Final acceptance remains pending maintainer review of the exact diff.
