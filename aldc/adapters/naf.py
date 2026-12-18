@@ -285,10 +285,10 @@ class NafAgentFoundationAdapter:
             _required_text(idempotency_key, "idempotency_key")
         try:
             token = self._token_provider.get_access_token(audience=self.audience)
-        except Exception as exc:
+        except Exception:
             raise NafDependencyUnavailableError(
                 "ALDC access-token provider is unavailable"
-            ) from exc
+            ) from None
         if not isinstance(token, str) or not token.strip():
             raise NafAuthorizationError("ALDC access-token provider returned no bearer token")
 
@@ -320,13 +320,13 @@ class NafAgentFoundationAdapter:
                 timeout_seconds=self.timeout_seconds,
                 max_response_bytes=self.max_response_bytes,
             )
-        except Exception as exc:
+        except Exception:
             if effectful:
                 raise NafIntegrationIndeterminateError(
                     idempotency_key=idempotency_key,
                     correlation_id=correlation_id,
-                ) from exc
-            raise NafDependencyUnavailableError("NAF transport is unavailable") from exc
+                ) from None
+            raise NafDependencyUnavailableError("NAF transport is unavailable") from None
 
         response_status = getattr(response, "status_code", None)
         response_body = getattr(response, "body", None)
@@ -338,6 +338,13 @@ class NafAgentFoundationAdapter:
             raise NafProtocolError("NAF transport returned an invalid response envelope")
         if len(response_body) > self.max_response_bytes:
             raise NafProtocolError("NAF response exceeded the configured size limit")
+        if 300 <= response_status < 400:
+            if effectful:
+                raise NafIntegrationIndeterminateError(
+                    idempotency_key=idempotency_key,
+                    correlation_id=correlation_id,
+                )
+            raise NafDependencyUnavailableError("NAF returned a redirect; redirects are not followed")
         if response_status in (401, 403):
             raise NafAuthorizationError("NAF rejected integration authentication or authorization")
         if response_status == 404:
