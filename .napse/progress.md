@@ -3,11 +3,11 @@
 **Updated:** 2026-12-18 (America/Sao_Paulo)  
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
-**Working branch:** main  
-**Current ALDC status:** P1 core integrated; P2 identity/specification contract and outbound adapter delivered; actual adapter-to-NAF FastAPI/ASGI integration passed in-process; deployed HTTP service and staging connectivity remain pending.  
+**Working branch:** feat/agent-version-transition-control (ALDC PR #18, Draft)  
+**Current ALDC status:** P1 core and P2 NAF adapter integrated; CHG-0003 version transition implementation in progress; P2 identity/specification contract and outbound adapter delivered; actual adapter-to-NAF FastAPI/ASGI integration passed in-process; deployed HTTP service and staging connectivity remain pending.  
 **Joint initiative phase:** NAF P5 — runtime authorization and effect-boundary completion  
 **Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; actual ALDC adapter-to-NAF in-process integration passed in workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975); deployed service, staging and production security acceptance remain open.  
-**Active Change:** none recorded; CHG-0001 and CHG-0002 are merged
+**Active Change:** local CHG-0003 version transition control; CHG-0001 and CHG-0002 are merged
 
 ## Baseline
 
@@ -112,3 +112,14 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - ALDC manual combined workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) successfully checked out private NAF and ran `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` without skip: **1 test, OK**.
 - This verifies all adapter operations against the NAF in-process FastAPI/ASGI composition. It does not establish a deployed NAF service, network/staging connection or production readiness.
 - ALDC PR #16 remains open for the human review required by `AGENTS.md`; its branch CI passed before this source-baseline reconciliation and is being rerun after the update.
+
+
+## CHG-0003 — agent version transition control (2026-12-18)
+
+- Current ALDC main remains `425d75686ad2f509fd375f2d0aae03691ef8146a`; current working branch is `feat/agent-version-transition-control`, latest documented commit `bdea95665bbb3afdfccc533e4bdb1562b0ca9730`. ALDC Draft PR #18: https://github.com/Napse-Digital/ALDC/pull/18.
+- ALDC PR #17 is merged; project-scoped identity and immutable Git version references are now on main. PR #18 adds the transition lifecycle to the immutable core: interrupting → quiesced → approved → activated, with a one-current-version pointer and no duplicate ALDC artifact archive.
+- Interruption records preserve cause (update/rollback), exact checkpoint descriptors and execution attribution. Checkpoint recovery is exact-version only. Resume receipt must match agent, tenant, execution, checkpoint, active version and the activation that selected it. Pending checkpoints for the current active version block a subsequent transition.
+- Tests-first RED [50354720947](https://github.com/Napse-Digital/ALDC/actions/runs/50354720947) failed on the missing transition domain API; the implementation was incrementally corrected through subsequent test runs. Latest branch CI [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655) passed **78 tests**, with 1 NAF cross-repository test skipped in the standalone workflow.
+- ALDC ADR-0008 and interface contracts updated. Local task record: `.napse/tasks/CHG-0003-agent-version-transition-control.md`.
+- NAF Draft PR #16 defines ExecutionControlPort, checkpoint metadata and reconciliation requirements. Latest NAF head `cf5c01d6974ff8157fa156ed21c7c256b4902708`; CI [50354472091](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50354472091) passed. This is a contract/ports slice only.
+- Remaining: actual ALDC→NAF adapter mapping and combined test; a concrete NAF execution-control adapter/worker and durable checkpoint repository. The current branch does not provide live interruption/resume. No production deployment, merge or release is claimed.
