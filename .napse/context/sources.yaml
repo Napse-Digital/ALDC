@@ -5,18 +5,20 @@ repositories:
   - id: aldc
     url: "https://github.com/Napse-Digital/ALDC"
     baseline_branch: "main"
-    baseline_commit: "e44153f72352f25078a094a3b38cbe3b7a4635fd"
+    baseline_commit: "5ecfd82256d012208099d56630ee8033821fd74e"
     role: "Engineering lifecycle, governance and canonical agent registry."
   - id: naf-current
     url: "https://github.com/Napse-Digital/napse-agent-framework"
     baseline_branch: "main"
-    baseline_commit: "dc65c4db8ad7d88d81a574dcee5327f21cd27bf1"
+    baseline_commit: "e48fd988e6d3d4fe48ae2146657d47775acb0cf5"
     integration_contract_revision: "9fd7772da6d8fef949a57741020f59a3372ed5b9"
     http_composition_pr: 13
     http_composition_merge_commit: "dc65c4db8ad7d88d81a574dcee5327f21cd27bf1"
-    http_composition_status: "FastAPI reference app merged; combined ALDC adapter-over-HTTP test harness exists but has not been executed"
+    http_composition_status: "FastAPI reference app merged; actual ALDC adapter integration passed in workflow 50335348975; NAF documentation reconciliation merged as PR #15; production deployment remains pending"
     adapter_merge_commit: "a4a31623d8367a607f1df9454bfa39ad80044b8c"
-    role: "NAF technical agent foundation; FastAPI reference composition merged in PR #13. Combined adapter test execution and production deployment remain pending."
+    aldc_integration_runner_pr: 15
+    aldc_integration_runner_merge_commit: "6fe9a0dbc0a621c5028fef13fd3f914b17d53272"
+    role: "NAF technical agent foundation; FastAPI reference composition merged in PR #13. ALDC combined integration runner merged in PR #15; actual adapter-over-ASGI test passed in workflow 50335348975; production deployment remains pending."
   - id: naf-legacy
     url: "https://github.com/Napse-Digital/Naf-Sdk"
     baseline_branch: "codex/backend-cli-mcp-ci-memory"
