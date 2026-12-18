@@ -1,9 +1,10 @@
 # Architecture decisions
 
-This folder records the architectural decisions that clarify the current ALDC/NAF boundary and engineering model.
+This folder records the architectural decisions that clarify the current ALDC/NAF boundary and the implementation direction.
 
-- ADR-0003: agent specification authority and NAF boundary.
-- ADR-0004: Deep Agents as the ALDC engineering harness.
-- ADR-0005: SLDC and agent engineering as specialized domains of ALDC.
+- ADR-0003: NAF defines agent specification schemas; ALDC owns agent-specific values and canonical registry records.
+- ADR-0004: Deep Agents is the ALDC engineering harness; LangGraph orchestrates ALDC workflows.
+- ADR-0005: SLDC and agent lifecycle are specialized domains over one integrated ALDC core.
+- ADR-0006: the initial executable domain core is dependency-free, Python-based, and stays under aldc/core/; persistence and interfaces remain separate decisions.
 
-The earlier repository decisions remain preserved under docs/adr/. In particular, ADR-0001 and ADR-0002 there provide historical/foundational context. The decisions in this folder refine the current operating boundary; if an earlier explanatory document is ambiguous, consult the product specification and architecture baseline linked from the root README.
+An accepted architectural direction does not imply implementation. See each ADR for scope and consequences.

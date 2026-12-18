@@ -13,13 +13,15 @@ Tasks are stored as versioned Markdown under .napse/tasks/ for continuity betwee
 
 ## Required task information
 
-Each substantial task records a stable ID, title, status, priority, owning repository, parent initiative, outcome, scope/non-goals, dependencies, acceptance criteria, evidence and unresolved decisions.
+Each substantial task records a stable ID, title, status, owning repository, parent initiative, outcome, scope/non-goals, dependencies, acceptance criteria, evidence and unresolved decisions.
 
 Use the phase roadmap for ordering and dependency visibility. A local task is not complete merely because a draft or commit exists; link the evidence that satisfies its acceptance criteria.
 
 ## Current register
 
 - Phase 0 — completed: phase-0.md
+- [P1 minimum executable core](p1-executable-core.md)
+- [CHG-0001 bootstrap Change](../changes/CHG-0001-aldc-executable-core-p1.md)
 - Implementation roadmap: roadmap.md
 
 The external issue tracker remains unconfigured. Do not infer issue numbers, labels, assignment policy or native blocking relationships.
