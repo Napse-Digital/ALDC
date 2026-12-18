@@ -1,0 +1,59 @@
+name: NAF FastAPI in-process integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      naf_ref:
+        description: NAF branch, tag or commit to test against
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: ALDC adapter → NAF FastAPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout ALDC
+        uses: actions/checkout@v4
+        with:
+          path: ALDC
+          persist-credentials: false
+
+      - name: Require private NAF read token
+        shell: bash
+        env:
+          NAF_REPOSITORY_READ_TOKEN: ${{ secrets.NAF_REPOSITORY_READ_TOKEN }}
+        run: |
+          if [[ -z "${NAF_REPOSITORY_READ_TOKEN}" ]]; then
+            echo "::error::Configure the ALDC repository secret NAF_REPOSITORY_READ_TOKEN with contents:read access to Napse-Digital/napse-agent-framework."
+            exit 1
+          fi
+
+      - name: Checkout NAF
+        uses: actions/checkout@v4
+        with:
+          repository: Napse-Digital/napse-agent-framework
+          ref: ${{ inputs.naf_ref }}
+          token: ${{ secrets.NAF_REPOSITORY_READ_TOKEN }}
+          path: napse-agent-framework
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NAF test package
+        working-directory: ALDC
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ../napse-agent-framework[test]
+
+      - name: Run actual ALDC adapter against NAF ASGI app
+        working-directory: ALDC
+        run: python -m unittest discover -s tests -p 'test_naf_fastapi_integration.py' -v
