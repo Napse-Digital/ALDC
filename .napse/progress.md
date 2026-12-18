@@ -81,3 +81,14 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - ALDC CHG-0002 remains correctly marked done as an outbound client implementation. This does not establish live integration: the NAF PR still lists an actual cross-repository test that drives `NafAgentFoundationAdapter` over HTTP into the FastAPI app as outstanding.
 - An optional combined-checkout integration harness has been added at `tests/test_naf_fastapi_integration.py`; it drives the actual ALDC adapter over Starlette TestClient/ASGI into NAF when the NAF package and `[test]` dependencies are installed. The isolated ALDC workflow does not install the separate NAF repository, so the test is expected to skip there. It has not yet been executed in a combined checkout.
 - No NAF service is deployed; no production persistence, IdP, service credential integration or staging connectivity is inferred from the draft PR.
+
+
+## NAF FastAPI composition and guarded integration runner — 2026-12-18
+
+- NAF PR #13 merged into NAF `main` as `dc65c4db8ad7d88d81a574dcee5327f21cd27bf1`; post-merge CI [50312094888](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50312094888) passed 216 tests and OpenAPI validation.
+- NAF's FastAPI app is an in-process reference composition for ALDC's five adapter operations. It is not a deployed service and does not imply production persistence or staging connectivity.
+- ALDC's actual-adapter integration test is at `tests/test_naf_fastapi_integration.py`. The isolated ALDC workflow skips it because the NAF package is absent from that job.
+- Draft PR #15 adds a manual-only cross-repository workflow, guarded by the dedicated `NAF_REPOSITORY_READ_TOKEN` secret, and static tests for its security/execution contract. The secret must have only `Contents: read` access to the NAF repository; this PR does not create or reveal it.
+- Tests-first evidence: RED [50313325924](https://github.com/Napse-Digital/ALDC/actions/runs/50313325924) (3 new workflow contract tests fail because workflow absent); GREEN [50313430938](https://github.com/Napse-Digital/ALDC/actions/runs/50313430938) and latest branch run [50313603884](https://github.com/Napse-Digital/ALDC/actions/runs/50313603884) passed 56 tests. The actual cross-repo integration test was skipped in the isolated workflow.
+- OPS-0002 is recorded in `.napse/tasks/OPS-0002-naf-fastapi-integration-runner.md`. The test runner is implemented but has not yet been manually dispatched; the secret is a prerequisite.
+- PR #15 remains draft pending human review under ALDC AGENTS.md. No production deployment or network connection is claimed.
