@@ -53,3 +53,8 @@ The current NAF repository provides a published OpenAPI contract projection, not
 - Napse IdP/service principal, claims and credentials must be supplied by deployment ownership.
 - A future exact-scope capability-delegation contract is required before ALDC approvals can authorize NAF runtime effects.
 - P1 human maintainer acceptance remains pending; this adapter is infrastructure work and does not unblock the ALDC domain lifecycle phase by itself.
+
+
+## Follow-up status — NAF HTTP composition (2026-12-18)
+
+NAF has selected FastAPI and is implementing the HTTP composition in [draft PR #13](https://github.com/Napse-Digital/napse-agent-framework/pull/13). The reference app supports the adapter's six HTTP route operations and derives tenant/role context from verified OIDC claims. CHG-0002 remains **done** as the outbound adapter implementation, but the original integration limitation is not yet closed: the actual ALDC adapter has not yet been driven through the FastAPI app over in-process HTTP. PR #13 explicitly keeps that cross-repository acceptance criterion open. No staging or production connectivity is claimed.
