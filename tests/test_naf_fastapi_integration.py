@@ -4,15 +4,14 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 import unittest
 
-import jwt
-from cryptography.hazmat.primitives.asymmetric import rsa
-
 from aldc.adapters.naf import (
     NafAgentFoundationAdapter,
     NafHttpResponse,
 )
 
 try:
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
     from naf.authentication import OIDCPrincipalAuthenticator
     from naf.http.application import create_app
     from naf.specification import SCHEMA_VERSION
