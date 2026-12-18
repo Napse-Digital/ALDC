@@ -4,9 +4,10 @@
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
 **Working branch:** docs/reconcile-p1-merged-status (documentation reconciliation)  
-**Current phase:** P1 — minimum executable ALDC domain core  
+**Current ALDC phase:** P1 — core integrated; P2 identity/specification contract work delivered.  
+**Joint initiative phase:** NAF P5 — runtime authorization and effect-boundary completion  
 **Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; live ALDC→NAF staging connectivity remains unavailable.  
-**Active Change:** CHG-0001
+**Active Change:** none for P1; CHG-0001 is merged and CHG-0002 is merged
 
 ## Baseline
 
