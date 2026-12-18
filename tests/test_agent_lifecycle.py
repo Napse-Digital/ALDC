@@ -55,6 +55,7 @@ class AgentLifecycleTests(unittest.TestCase):
         receipt = AgentQuiescenceReceipt(
             agent_id=registration.agent_id,
             tenant_ref="tenant://napse/project-alpha",
+            source_specification_version=registration.current_version.specification_version,
             source_version_ref=registration.current_version.version_ref,
             transition_id=transition_id,
             admission_closed=True,
