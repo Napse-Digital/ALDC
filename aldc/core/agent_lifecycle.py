@@ -553,6 +553,7 @@ def record_agent_execution_resumed(
     if (
         record.execution_ref != receipt.execution_ref
         or record.agent_id != receipt.agent_id
+        or record.checkpoint.tenant_ref != receipt.tenant_ref
         or record.source_version_ref != receipt.specification_version_ref
     ):
         raise DomainError("resume receipt does not match the recorded interruption")
