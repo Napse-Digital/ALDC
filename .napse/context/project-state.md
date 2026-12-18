@@ -112,8 +112,9 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 
 ## NAF integration runner reconciliation — 2026-12-18
 
-- NAF FastAPI reference composition is merged in NAF PR #13; current NAF `main` baseline at this reconciliation is `216ca066da5639635e9bac6ef4b1b7355b3222a2`.
-- ALDC PR #14 (documentation reconciliation) merged as `76999aa440e5d3677c686bf885aa069a8fd181d9`; ALDC PR #15 (manual combined-checkout runner) merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
-- The runner is manual-only and checks out NAF using `NAF_REPOSITORY_READ_TOKEN`, with checkout credential persistence disabled. ALDC post-merge CI [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) passed; continuity updates passed [50327671264](https://github.com/Napse-Digital/ALDC/actions/runs/50327671264) and [50327680964](https://github.com/Napse-Digital/ALDC/actions/runs/50327680964).
-- OPS-0002 remains `in_progress`: an ALDC repository administrator must configure a token restricted to the NAF repository with `Contents: read`, then manually dispatch the workflow. The actual combined ALDC-adapter-over-NAF-ASGI test has not run.
-- This in-process test is not a deployed service or staging connection. P5/CHG-0009 production security and deployment gates remain separate and open.
+- NAF FastAPI reference composition is merged in NAF PR #13; current NAF `main` baseline is `216ca066da5639635e9bac6ef4b1b7355b3222a2`.
+- ALDC PR #14 (documentation reconciliation) merged as `76999aa440e5d3677c686bf885aa069a8fd181d9`; PR #15 (manual combined-checkout runner) merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
+- The manual workflow checks out private NAF using `NAF_REPOSITORY_READ_TOKEN`, with checkout credential persistence disabled. Combined run [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) completed successfully; the secret-presence check and private checkout passed.
+- The actual adapter test `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` ran without skip: **1 test, OK**. This validates the actual ALDC adapter against the NAF in-process FastAPI/ASGI composition.
+- OPS-0002 is complete for the in-process runner and its successful combined test. The workflow result confirms that the secret grants usable repository read access; the token's exact configured permission scope is not exposed in workflow logs.
+- CHG-0010's in-process integration acceptance is complete. P5/CHG-0009 production acceptance remains open for the separate IdP, secret-manager, distributed-storage, external-audit, deployment, real-adapter and operational-security gates. No production service or staging connectivity is claimed.
