@@ -26,6 +26,6 @@ ALDC must govern the engineering lifecycle of agents without duplicating the gen
 
 ## Alternatives rejected
 
-- ALDC owns a second agent registry and NAF becomes only an executor: rejected because it duplicates identity and registration.
+- NAF owns the canonical agent registry and ALDC only references it: rejected because the operational/engineering registration record belongs to ALDC. NAF remains responsible for the technical identity mechanism and runtime bindings.
 - NAF owns all agent specification values and lifecycle decisions: rejected because it moves engineering authority and release governance into a general-purpose runtime foundation.
 - Merge ALDC and NAF into one framework: rejected because their responsibilities and reuse boundaries differ.
