@@ -1,0 +1,13 @@
+{
+  "subject_ref": "agent-version://agent_opaque/0.2.0",
+  "qualification_ref": "qualification://qualification_opaque",
+  "target_environment": "staging",
+  "approval_refs": [
+    "approval://approval_opaque"
+  ],
+  "rollout_plan_ref": "artifact://rollout-plan/sha256:example",
+  "rollback_plan_ref": "artifact://rollback-plan/sha256:example",
+  "requested_by": "principal://engineering-release-authority",
+  "correlation_id": "corr_opaque",
+  "idempotency_key": "release-agent-opaque-0.2.0-staging"
+}
