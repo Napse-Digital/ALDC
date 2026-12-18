@@ -1,0 +1,25 @@
+# ALDC local task register
+
+Tasks are stored as versioned Markdown under .napse/tasks/ for continuity between sessions. This is a local work register; it does not create a formal ALDC Change/WorkUnit in an executable runtime and does not configure GitHub Issues.
+
+## Status vocabulary
+
+- backlog: known work, not yet ready to start.
+- ready: scoped work with prerequisites sufficiently clear.
+- in_progress: currently being executed.
+- blocked: a named dependency or decision prevents progress.
+- done: acceptance criteria have verifiable evidence.
+- deferred: intentionally postponed, with a reason.
+
+## Required task information
+
+Each substantial task records a stable ID, title, status, priority, owning repository, parent initiative, outcome, scope/non-goals, dependencies, acceptance criteria, evidence and unresolved decisions.
+
+Use the phase roadmap for ordering and dependency visibility. A local task is not complete merely because a draft or commit exists; link the evidence that satisfies its acceptance criteria.
+
+## Current register
+
+- Phase 0 — completed: phase-0.md
+- Implementation roadmap: roadmap.md
+
+The external issue tracker remains unconfigured. Do not infer issue numbers, labels, assignment policy or native blocking relationships.

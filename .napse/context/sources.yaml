@@ -1,0 +1,27 @@
+snapshot_date: "2026-12-17"
+timezone: "America/Sao_Paulo"
+initiative: "NAPSE Foundation Reconstruction"
+repositories:
+  - id: aldc
+    url: "https://github.com/Napse-Digital/ALDC"
+    baseline_branch: "main"
+    baseline_commit: "e44153f72352f25078a094a3b38cbe3b7a4635fd"
+    role: "Engineering lifecycle, governance and canonical agent registry."
+  - id: naf-current
+    url: "https://github.com/Napse-Digital/napse-agent-framework"
+    baseline_branch: "main"
+    baseline_commit: "67a8a6c155a258f9682b5d033ea482549ea4b0c3"
+    role: "New NAF destination; draft v0.1.0 contracts and architecture."
+  - id: naf-legacy
+    url: "https://github.com/Napse-Digital/Naf-Sdk"
+    baseline_branch: "codex/backend-cli-mcp-ci-memory"
+    baseline_commit: "57c8a4547d4479628b6c4e2c436dc775b7473eda"
+    role: "Legacy implementation audited for selective reuse and migration."
+authority:
+  ALDC_domain_and_lifecycle: "docs/domain/change-data-model.md, docs/architecture/architecture.md, docs/architecture/decisions/"
+  engineering_procedures: "skills/ and docs/workflow.md"
+  NAF_technical_contracts: "Napse-Digital/napse-agent-framework/docs/interfaces/contracts.md"
+  session_continuity_only: ".napse/"
+issue_tracker:
+  external_status: "unconfigured"
+  local_task_store: ".napse/tasks/"
