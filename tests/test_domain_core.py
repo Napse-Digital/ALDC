@@ -87,10 +87,11 @@ class DomainCoreTests(unittest.TestCase):
         )
 
     def verified_work_unit(self, aggregate, work_unit_id="wu-1"):
-        aggregate = add_work_unit(
-            aggregate, work_unit_id=work_unit_id, objective="Implement domain behavior",
-            sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
-        )
+        if not any(unit.work_unit_id == work_unit_id for unit in aggregate.work_units):
+            aggregate = add_work_unit(
+                aggregate, work_unit_id=work_unit_id, objective="Implement domain behavior",
+                sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
+            )
         aggregate = start_execution(
             aggregate, work_unit_id=work_unit_id, execution_id=f"{work_unit_id}-exec-1",
             actor=self.agent, at=LATER,
