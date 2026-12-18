@@ -135,3 +135,18 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 ## CHG-0003 / NAF reconciliation — 2026-12-18
 
 NAF SQLite checkpoint metadata repository merged through PR #20 (`b2d6255223cc7de3ffbbe1ef878ae3e052317dbb`); original divergent PR #17 closed as superseded. NAF PR CI `50387856991` and post-merge main CI `50387962756` passed 259 tests and OpenAPI validation. ALDC standalone CI `50388209578` passed 91 tests with 3 cross-repository tests skipped. The updated manual combined workflow against NAF `main` remains unexecuted; no runtime adapter or snapshot-byte store is available yet.
+
+
+## Reconciliation — current version-transition state (2026-12-18)
+
+The earlier checkpoint text in this file that labels ALDC PR #18 or NAF PR #16 as Draft is historical and superseded. Current GitHub state:
+
+- ALDC PR #18 is merged to `main` as `a6072754d53bb9bd716f826b25a86a0e0548a5c4`.
+- NAF PR #16 (framework-neutral transition contracts), #18 (adapter conformance criteria), #19 (typed capability declaration/fail-closed preflight) and #20 (SQLite checkpoint metadata repository) are merged. NAF PR #17 was closed as superseded, not merged.
+- NAF post-PR20 main CI [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756) and subsequent documentation CI [50388102736](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50388102736) passed 259 tests and OpenAPI YAML validation.
+- ALDC main CI [50388209578](https://github.com/Napse-Digital/ALDC/actions/runs/50388209578) passed 91 tests; 3 cross-repository tests were expected skips in isolated CI.
+- The updated manual combined workflow including transition receipt-contract integration has not yet been run against NAF `main`. The earlier successful run [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) proves the older CHG-0010 ASGI integration only.
+- NAF SQLite storage is metadata-only; it does not persist runtime snapshot bytes. No concrete runtime adapter/worker has demonstrated actual interruption, snapshot durability, effect reconciliation and exact-version restoration.
+- No runtime target is selected. Keep NAF framework-neutral; do not infer LangGraph/Deep Agents as a universal runtime.
+
+A live repository check on 2026-12-18 found no open PRs or issues in either ALDC or NAF.
