@@ -3,42 +3,40 @@
 **Updated:** 2026-12-17 (America/Sao_Paulo)  
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
-**Working branch:** codex/napse-continuity-phase-zero  
-**Current phase:** Phase 0 — documentary consolidation  
-**Status:** completed after repository verification
-**Phase 0 commit:** 15c6846c9f7820c9e1cb13213ce04ace6b6f6bb6
+**Working branch:** codex/aldc-executable-core-p1  
+**Current phase:** P1 — minimum executable ALDC domain core  
+**Status:** implementation and internal verification complete; maintainer acceptance pending  
+**Active Change:** CHG-0001
 
-## Where work stopped before this phase
+## Baseline
 
-ALDC had reached a coherent documentary and procedural baseline:
-- the SLDC skill library, prompts, templates, glossary, standards and Napse governance documents were in place;
-- bootstrap and library validation tooling existed, with tests and a GitHub Actions workflow;
-- the integrated lifecycle direction and Change-centered domain model had been documented;
-- ADRs clarified the NAF specification/registry boundary, Deep Agents as the ALDC engineering harness, and SLDC plus agent engineering as domains in one lifecycle system.
+Phase 0 was merged into main. The issue tracker remains unconfigured. CHG-0001 is the bootstrap Change record for this first executable slice; it is stored as Markdown because the ALDC runtime cannot yet persist formal Change records.
 
-However, the repository had not yet reached an executable ALDC domain core. The source tree's src/ directory was a placeholder; the domain model, workflow and authority rules were not enforced by a running application/service. The library and validator must not be described as a complete ALDC runtime.
+## P1 result
 
-## Current architecture
+A pure, dependency-free domain core now exists under aldc/core/. It models Project, Actor, Change, ScopeRevision, WorkUnit, EngineeringExecution, ArtifactReference, Evidence, Verification, RoleAssignment, AuthorityDecision and Approval. Pure commands implement scope revision, work decomposition, execution/retry, evidence, verification, authority decisions and evidence-backed completion.
 
-- ALDC is the engineering lifecycle and control authority. Change is the central unit of governance and may span software, agents, infrastructure and policy.
-- SLDC governs software engineering within ALDC; agent lifecycle has specialized phases and evidence while sharing the same core.
-- Deep Agents is the engineering harness; LangGraph is the ALDC workflow/runtime orchestration layer; LangChain abstractions are available; LangSmith is optional.
-- NAF is a separate agent foundation. NAF defines the agent meta-model and technical identity mechanism/runtime bindings. ALDC owns agent-specific specification values, the canonical agent registry/registration record, lifecycle, qualification, approval and release.
-- Chavess is not a required component or upstream authority.
-- Napse Digital Desktop is a separate consuming supervision/control-plane surface.
+The core remains in-memory. It is not an ALDC service, database, API, policy engine, remote orchestrator or production authorization boundary.
 
-## Phase 0 result
+## Test-first evidence
 
-- Added versioned .napse/ context and local task storage.
-- Recorded the current ALDC maturity and the exact implementation stop point.
-- Linked the NAF destination and the legacy reconstruction inventory.
-- Preserved the issue-tracker state as unconfigured; local tasks do not publish GitHub Issues.
-- Aligned repository instructions with the new continuity records.
+- Tests-only commit before the first implementation: 231b3359ad78d0b98af5179f2e68814563e3943b.
+- Initial RED (expected missing-module failure): https://github.com/Napse-Digital/ALDC/actions/runs/50196434582.
+- Additional scope/authority tests were committed separately before their corrections; RED runs: https://github.com/Napse-Digital/ALDC/actions/runs/50197148496 and https://github.com/Napse-Digital/ALDC/actions/runs/50197436644.
+- GREEN after the domain corrections: https://github.com/Napse-Digital/ALDC/actions/runs/50197515771.
+- Final test-only assertions: commit e36d70baee60846429ea0eef3c6c5e3c694d13cc.
+- Final GREEN: https://github.com/Napse-Digital/ALDC/actions/runs/50197622336 — repository validator PASS, 39 tests PASS.
 
-## Next planned workstream
+## Review
 
-P1 is the minimum executable ALDC lifecycle core: Project, Change, ScopeRevision, WorkUnit, EngineeringExecution, ArtifactReference, Evidence, Verification and Approval, with valid transitions, authority/policy decisions and auditable evidence. It must work independently of a running NAF. This work has **not** started in this phase.
+- Specification review: pass for CHG-0001's bounded scope.
+- Engineering standards review: pass; stdlib-only, pure commands and immutable records, no infrastructure/runtime additions.
+- Security review: bounded pass with residual risks clearly recorded; no authentication, trusted role provisioning, durable/tamper-resistant audit store, concurrency control or policy enforcement is implemented.
 
-## Verification
+## Current handoff
 
-Documentation-only change. The changed files and task ledger are read back after commit. No claim is made that an ALDC runtime or lifecycle enforcement exists.
+- Work item: [P1 core](tasks/p1-executable-core.md)
+- Architecture decision: [ADR-0006](../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md)
+- Change record: [CHG-0001](changes/CHG-0001-aldc-executable-core-p1.md)
+- PR: https://github.com/Napse-Digital/ALDC/pull/10 (draft; not merged).
+- Human maintainer acceptance of the exact diff remains pending.
