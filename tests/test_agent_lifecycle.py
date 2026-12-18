@@ -112,6 +112,7 @@ class AgentLifecycleTests(unittest.TestCase):
     def test_version_reference_requires_immutable_git_commit_and_digest(self):
         with self.assertRaises(DomainError):
             AgentVersionReference(
+                specification_version="1.0.0",
                 version_ref="github:org/repo@main",
                 repository="org/repo",
                 commit_sha="main",
