@@ -65,7 +65,8 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 
 - ALDC PR #18: https://github.com/Napse-Digital/ALDC/pull/18 (Draft, not merged).
 - ALDC tests-only RED: [50354720947](https://github.com/Napse-Digital/ALDC/actions/runs/50354720947), failed because the transition domain API did not exist; 63 tests were discovered and one cross-repository test was skipped.
-- ALDC intermediate GREEN: [50355531135](https://github.com/Napse-Digital/ALDC/actions/runs/50355531135), 76 tests passed and one integration test was skipped. Subsequent tests added tenant-binding and pending-resume coverage, exposing a missing tenant check in the resume receipt validator; that defect was corrected in the current branch and awaits its latest CI run.
+- ALDC intermediate GREEN: [50355531135](https://github.com/Napse-Digital/ALDC/actions/runs/50355531135), 76 tests passed and one integration test was skipped. Subsequent tenant-binding coverage exposed a missing check in the resume receipt validator; it was corrected.
+- Latest ALDC branch CI: [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655), **78 tests passed**, one cross-repository integration test skipped. Repository validation also passed.
 - NAF PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16 (Draft, not merged).
 - NAF tests-first RED: [50353686056](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353686056), missing execution-control module; 217 existing tests passed.
 - NAF contract GREEN: [50353939369](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353939369), 229 tests passed and OpenAPI YAML validation passed.
