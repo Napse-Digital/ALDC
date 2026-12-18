@@ -107,12 +107,12 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 
 - P1 core: [ALDC PR #10](https://github.com/Napse-Digital/ALDC/pull/10), merge commit `1cc593b338ba849f789bf2b98feb99d59ca9471b`; 39-test CI [50197622336](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336).
 - NAF outbound adapter: [ALDC PR #11](https://github.com/Napse-Digital/ALDC/pull/11), merge commit `a4a31623d8367a607f1df9454bfa39ad80044b8c`; 52-test PR and post-merge CI.
-- The adapter is not proof of live ALDC→NAF network connectivity. The NAF in-process FastAPI composition exists, but a deployed service, staging IdP/service credentials and the combined adapter-over-HTTP test remain pending.
+- The adapter test passed against the NAF in-process FastAPI/ASGI composition in workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975). This is not proof of live ALDC→NAF network connectivity; a deployed service, staging IdP/service credentials and staging conformance remain pending.
 
 
 ## NAF integration runner reconciliation — 2026-12-18
 
-- NAF FastAPI reference composition is merged in NAF PR #13; current NAF `main` baseline is `216ca066da5639635e9bac6ef4b1b7355b3222a2`.
+- NAF FastAPI reference composition is merged in NAF PR #13; current NAF `main` baseline is `e48fd988e6d3d4fe48ae2146657d47775acb0cf5`.
 - ALDC PR #14 (documentation reconciliation) merged as `76999aa440e5d3677c686bf885aa069a8fd181d9`; PR #15 (manual combined-checkout runner) merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
 - The manual workflow checks out private NAF using `NAF_REPOSITORY_READ_TOKEN`, with checkout credential persistence disabled. Combined run [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) completed successfully; the secret-presence check and private checkout passed.
 - The actual adapter test `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` ran without skip: **1 test, OK**. This validates the actual ALDC adapter against the NAF in-process FastAPI/ASGI composition.
