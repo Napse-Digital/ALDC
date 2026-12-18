@@ -10,14 +10,13 @@ repositories:
   - id: naf-current
     url: "https://github.com/Napse-Digital/napse-agent-framework"
     baseline_branch: "main"
-    baseline_commit: "9b959824399d2b09e0bd3ea4de9f2514b104d945"
+    baseline_commit: "dc65c4db8ad7d88d81a574dcee5327f21cd27bf1"
     integration_contract_revision: "9fd7772da6d8fef949a57741020f59a3372ed5b9"
-    http_composition_draft_pr: 13
-    http_composition_branch: "feat/chg-0010-fastapi-composition"
-    http_composition_head: "38224e1a6ad3e7b3f82548f3fd73fed6f71a4d62"
-    http_composition_status: "FastAPI reference app under draft PR; NAF CI green, actual ALDC adapter-over-HTTP test pending"
+    http_composition_pr: 13
+    http_composition_merge_commit: "dc65c4db8ad7d88d81a574dcee5327f21cd27bf1"
+    http_composition_status: "FastAPI reference app merged; combined ALDC adapter-over-HTTP test harness exists but has not been executed"
     adapter_merge_commit: "a4a31623d8367a607f1df9454bfa39ad80044b8c"
-    role: "NAF technical agent foundation; ALDC outbound adapter merged. FastAPI reference composition is in draft PR #13; cross-repository adapter integration and deployment remain pending."
+    role: "NAF technical agent foundation; FastAPI reference composition merged in PR #13. Combined adapter test execution and production deployment remain pending."
   - id: naf-legacy
     url: "https://github.com/Napse-Digital/Naf-Sdk"
     baseline_branch: "codex/backend-cli-mcp-ci-memory"
