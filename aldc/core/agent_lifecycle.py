@@ -142,35 +142,48 @@ class AgentQuiescenceReceipt:
 
 @dataclass(frozen=True, slots=True)
 class AgentExecutionInterruptionRecord:
-    """Lifecycle attribution for one runtime interruption; snapshot bytes stay in NAF."""
+    """Lifecycle attribution plus the opaque NAF checkpoint descriptor."""
 
-    agent_id: str
-    execution_ref: str
-    checkpoint_ref: str
-    source_version_ref: str
+    checkpoint: AgentExecutionCheckpointReference
     reason: AgentTransitionReason
     transition_id: str
-    interrupted_at: datetime
     resumed_at: datetime | None = None
     resumed_by_transition_id: str | None = None
 
     def __post_init__(self) -> None:
-        for field in (
-            "agent_id", "execution_ref", "checkpoint_ref", "source_version_ref",
-            "transition_id",
-        ):
-            _required_text(getattr(self, field), field)
+        if not isinstance(self.checkpoint, AgentExecutionCheckpointReference):
+            raise DomainError("checkpoint must be an AgentExecutionCheckpointReference")
         if not isinstance(self.reason, AgentTransitionReason):
             raise DomainError("reason must be an AgentTransitionReason")
-        _aware_datetime(self.interrupted_at, "interrupted_at")
+        _required_text(self.transition_id, "transition_id")
         if self.resumed_at is None:
             if self.resumed_by_transition_id is not None:
                 raise DomainError("resumed_by_transition_id requires resumed_at")
         else:
             _aware_datetime(self.resumed_at, "resumed_at")
-            if self.resumed_at < self.interrupted_at:
-                raise DomainError("resumed_at cannot precede interrupted_at")
+            if self.resumed_at < self.checkpoint.created_at:
+                raise DomainError("resumed_at cannot precede checkpoint creation")
             _required_text(self.resumed_by_transition_id or "", "resumed_by_transition_id")
+
+    @property
+    def agent_id(self) -> str:
+        return self.checkpoint.agent_id
+
+    @property
+    def execution_ref(self) -> str:
+        return self.checkpoint.execution_ref
+
+    @property
+    def checkpoint_ref(self) -> str:
+        return self.checkpoint.checkpoint_ref
+
+    @property
+    def source_version_ref(self) -> str:
+        return self.checkpoint.specification_version_ref
+
+    @property
+    def interrupted_at(self) -> datetime:
+        return self.checkpoint.created_at
 
 
 @dataclass(frozen=True, slots=True)
@@ -396,13 +409,9 @@ def record_agent_quiescence(
         raise DomainError("quiescence receipt repeats a previously recorded checkpoint")
     records = tuple(
         AgentExecutionInterruptionRecord(
-            agent_id=checkpoint.agent_id,
-            execution_ref=checkpoint.execution_ref,
-            checkpoint_ref=checkpoint.checkpoint_ref,
-            source_version_ref=checkpoint.specification_version_ref,
+            checkpoint=checkpoint,
             reason=transition.reason,
             transition_id=transition.transition_id,
-            interrupted_at=checkpoint.created_at,
         )
         for checkpoint in receipt.checkpoints
     )
@@ -474,35 +483,9 @@ def activate_agent_version_transition(
         if item.source_version_ref == updated.current_version.version_ref
         and item.resumed_at is None
     )
-    checkpoints_by_ref = {
-        checkpoint.checkpoint_ref: checkpoint
-        for checkpoint in (
-            transition.quiescence_receipt.checkpoints
-            if transition.quiescence_receipt is not None else ()
-        )
-    }
-    # The transition receipt contains checkpoints interrupted at this transition.
-    # Earlier checkpoints are retained as metadata records; the original runtime
-    # checkpoint locator remains sufficient for a resume adapter to retrieve them.
-    checkpoints_to_resume = tuple(
-        checkpoints_by_ref.get(item.checkpoint_ref)
-        or AgentExecutionCheckpointReference(
-            checkpoint_ref=item.checkpoint_ref,
-            execution_ref=item.execution_ref,
-            agent_id=item.agent_id,
-            tenant_ref=(
-                transition.quiescence_receipt.tenant_ref
-                if transition.quiescence_receipt is not None
-                else "tenant://unresolved"
-            ),
-            specification_version_ref=item.source_version_ref,
-            checkpoint_format="naf.execution-checkpoint.v1",
-            checkpoint_digest="sha256:" + ("0" * 64),
-            unresolved_effect_refs=(),
-            created_at=item.interrupted_at,
-        )
-        for item in eligible_records
-    )
+    # The complete opaque checkpoint descriptor is retained by reference;
+    # snapshot bytes remain exclusively in the NAF/runtime checkpoint store.
+    checkpoints_to_resume = tuple(item.checkpoint for item in eligible_records)
     return AgentVersionActivation(
         registration=updated,
         transition_id=transition.transition_id,
