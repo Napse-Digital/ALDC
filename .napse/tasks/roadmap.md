@@ -54,3 +54,12 @@ NAF PR #13 merged as `dc65c4db8ad7d88d81a574dcee5327f21cd27bf1`; post-merge CI [
 - The combined workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) passed. The secret-presence guard and private NAF checkout succeeded; the test `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` ran (not skipped): 1 test, `OK`.
 - OPS-0002 is complete for the in-process integration runner. Its task record retains the least-privilege recommendation; the workflow logs do not expose or independently audit the PAT permission configuration.
 - CHG-0010's in-process integration acceptance is complete. No deployed service or staging connectivity is inferred; P5/CHG-0009 production gates remain open.
+
+
+## CHG-0003 — agent version transition control (cross-cutting; in progress)
+
+ALDC PR #17 merged the initial project-scoped agent registration and Git-backed version reference. The follow-up lifecycle transition is being implemented in [ALDC PR #18](https://github.com/Napse-Digital/ALDC/pull/18), with the matching NAF execution-control contract in [NAF PR #16](https://github.com/Napse-Digital/napse-agent-framework/pull/16); both remain Draft pending review.
+
+The accepted lifecycle sequence is: begin transition (block new execution admission) → NAF interrupt source-version executions and return complete quiescence/checkpoint receipt → ALDC human approval → activation → resume only outstanding checkpoints whose exact source version is active again. ALDC records interruption cause and checkpoint metadata but keeps only the current approved Git version pointer. Git remains the source of truth for prior specification versions. External effects completed before interruption are not compensated; unresolved effects must be reconciled by NAF before resume.
+
+NAF PR #16 currently adds framework-neutral execution-control ports and exact-version checkpoint contracts, not a generic worker, API endpoints or durable checkpoint store. ALDC PR #18 adds the lifecycle state machine and receipt validation; its latest test/CI evidence is tracked in [CHG-0003](CHG-0003-agent-version-transition-control.md). Cross-repository adapter mapping and a concrete runtime adapter remain outstanding. Do not treat this domain/contract implementation as proof of real interruption/resume or production readiness.

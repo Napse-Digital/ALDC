@@ -3,11 +3,11 @@
 **Updated:** 2026-12-18 (America/Sao_Paulo)  
 **Initiative:** NAPSE Foundation Reconstruction  
 **Repository:** https://github.com/Napse-Digital/ALDC  
-**Working branch:** main  
-**Current ALDC status:** P1 core integrated; P2 identity/specification contract and outbound adapter delivered; actual adapter-to-NAF FastAPI/ASGI integration passed in-process; deployed HTTP service and staging connectivity remain pending.  
+**Working branch:** feat/agent-version-transition-control (ALDC PR #18, Draft)  
+**Current ALDC status:** P1 core and P2 NAF adapter integrated; CHG-0003 version transition implementation in progress; P2 identity/specification contract and outbound adapter delivered; actual adapter-to-NAF FastAPI/ASGI integration passed in-process; deployed HTTP service and staging connectivity remain pending.  
 **Joint initiative phase:** NAF P5 — runtime authorization and effect-boundary completion  
 **Status:** P1 core merged to main via PR #10; P1 implementation is integrated. Joint initiative currently advances through NAF P5; actual ALDC adapter-to-NAF in-process integration passed in workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975); deployed service, staging and production security acceptance remain open.  
-**Active Change:** none recorded; CHG-0001 and CHG-0002 are merged
+**Active Change:** local CHG-0003 version transition control; CHG-0001 and CHG-0002 are merged
 
 ## Baseline
 
@@ -112,3 +112,18 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - ALDC manual combined workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) successfully checked out private NAF and ran `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` without skip: **1 test, OK**.
 - This verifies all adapter operations against the NAF in-process FastAPI/ASGI composition. It does not establish a deployed NAF service, network/staging connection or production readiness.
 - ALDC PR #16 remains open for the human review required by `AGENTS.md`; its branch CI passed before this source-baseline reconciliation and is being rerun after the update.
+
+
+## CHG-0003 — agent version transition control (2026-12-18)
+
+- Current ALDC `main` baseline remains `425d75686ad2f509fd375f2d0aae03691ef8146a`; current working branch head is `e3ffbdf6530410639f5b50110cfd989040001800`. ALDC Draft PR #18: https://github.com/Napse-Digital/ALDC/pull/18.
+- ALDC PR #17 is merged. PR #18 implements project-scoped agent lifecycle transition: interrupting → quiesced → approved → activated. A single current semantic specification version + immutable Git ref is held per project agent. GitHub remains the source of truth; no central NAF artifact store is added.
+- Beginning an update or rollback blocks new execution admission without changing the active version pointer. ALDC accepts only a quiescence receipt matching agent, trusted tenant, semantic version, immutable Git ref and transition; it requires admission closed, zero running executions and one full checkpoint descriptor per observed running execution.
+- Interruption records preserve the update/rollback cause and exact NAF checkpoint descriptor. Approval and activation are distinct. Rollback emits only unresumed checkpoints whose semantic version and immutable Git ref match the restored version. Resume receipts are bound to checkpoint, execution, agent, tenant, both version identifiers and the activation transition. A further transition is blocked while restored-version checkpoints await resume.
+- ALDC now has strict mappers in `aldc/adapters/naf_execution_control.py` for NAF quiescence and resume receipts. They validate against trusted application context and reject tenant/identity/version/transition mismatches, malformed or naive timestamps, incomplete quiescence and invalid checkpoint metadata.
+- ALDC cross-repository contract test `tests/test_naf_execution_control_integration.py` constructs actual NAF receipt value objects, calls their serializers and maps the payloads into ALDC domain objects. The manual workflow now runs both the HTTP ASGI integration and this contract integration against the selected NAF ref.
+- Latest ALDC code/test CI [50358939084](https://github.com/Napse-Digital/ALDC/actions/runs/50358939084): **91 tests passed**, 3 tests skipped because the standalone workflow does not install NAF. Final task/state documentation head validation [50359215204](https://github.com/Napse-Digital/ALDC/actions/runs/50359215204) also passed. The new manual combined workflow has not yet been dispatched against the matching NAF branch.
+- ALDC ADR-0008, `docs/interfaces/contracts.md`, and `.napse/tasks/CHG-0003-agent-version-transition-control.md` record the lifecycle and adapter contract.
+- NAF Draft PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16; branch head `6dad7c59352351f48a6dadcfee71388aa0b5d239`. It defines ExecutionControlPort, immutable checkpoint metadata, JSON-safe serializers and trusted tenant-scoped invocation-ledger reconciliation. NAF CI [50358291499](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50358291499): **237 tests passed** and OpenAPI YAML validation passed.
+- **Runtime limitation:** NAF still has no generic execution worker, interruption/resume HTTP endpoints or concrete durable checkpoint backend. These PRs establish domain/transport contracts and ALDC mapping, not real execution interruption/resumption. A concrete runtime adapter must prove these behaviors before production use.
+- Remaining gates: manually dispatch the combined workflow with NAF ref `feat/version-transition-execution-control` (requires `NAF_REPOSITORY_READ_TOKEN`); implement and prove a concrete runtime execution-control adapter/worker plus durable checkpoint storage. No merge or deploy is performed.

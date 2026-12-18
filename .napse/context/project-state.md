@@ -118,3 +118,15 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 - The actual adapter test `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` ran without skip: **1 test, OK**. This validates the actual ALDC adapter against the NAF in-process FastAPI/ASGI composition.
 - OPS-0002 is complete for the in-process runner and its successful combined test. The workflow result confirms that the secret grants usable repository read access; the token's exact configured permission scope is not exposed in workflow logs.
 - CHG-0010's in-process integration acceptance is complete. P5/CHG-0009 production acceptance remains open for the separate IdP, secret-manager, distributed-storage, external-audit, deployment, real-adapter and operational-security gates. No production service or staging connectivity is claimed.
+
+## Agent version lifecycle and transition control — CHG-0003 (2026-12-18)
+
+- ALDC PR #17 is merged to `main`; it introduced project-scoped agent registration and Git-backed immutable version references. ALDC `main` baseline: `425d75686ad2f509fd375f2d0aae03691ef8146a`.
+- Current lifecycle work is ALDC Draft PR #18, branch `feat/agent-version-transition-control`, head `e3ffbdf6530410639f5b50110cfd989040001800`: https://github.com/Napse-Digital/ALDC/pull/18.
+- NAF matching contract work is Draft PR #16, branch `feat/version-transition-execution-control`, head `6dad7c59352351f48a6dadcfee71388aa0b5d239`: https://github.com/Napse-Digital/napse-agent-framework/pull/16.
+- ALDC domain rules: one active version; transition blocks new execution admission; quiescence must be proven before human approval; activation changes the version pointer only after approval; rollback selects only unresumed checkpoints for the exact restored semantic version and immutable Git ref.
+- ALDC validates NAF response data through `aldc/adapters/naf_execution_control.py`, using the trusted expected agent, tenant, semantic version, immutable Git ref and transition. The integration contract test serializes actual NAF receipt objects and maps them into ALDC objects.
+- Latest ALDC CI [50358939084](https://github.com/Napse-Digital/ALDC/actions/runs/50358939084): **91 tests passed**, 3 skipped in the standalone workflow (NAF not installed). NAF CI [50358291499](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50358291499): **237 tests passed** and OpenAPI syntax validation passed.
+- The ALDC manual integration workflow now runs both NAF's existing ASGI adapter integration and the new cross-repository receipt serialization/mapping test. It still needs a manual dispatch with NAF ref `feat/version-transition-execution-control`.
+- NAF currently provides typed contracts, serializers, ports and trusted invocation-ledger reconciliation only. There is no generic execution worker, interruption/resume HTTP endpoint or durable checkpoint backend; production interruption/resumption is not implemented or claimed.
+- No PR #18 or #16 merge, production deployment or release has occurred. Human review remains required.
