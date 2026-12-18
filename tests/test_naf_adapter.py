@@ -152,7 +152,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
             correlation_id="corr-binding-1",
         )
         self.assertEqual(binding.agent_id, "naf_agent_" + "a" * 32)
-        call = self.transport.calls[2]
+        call = self.transport.calls[0]
         self.assertEqual(call["headers"]["Authorization"], "Bearer token-three")
         self.assertEqual(call["headers"]["Idempotency-Key"], "binding-1")
 
@@ -169,7 +169,7 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
         )
         self.assertEqual(run.status, "queued")
         self.assertEqual(run.evaluation_run_id, "evaluation://run/123")
-        call = self.transport.calls[3]
+        call = self.transport.calls[0]
         self.assertEqual(call["headers"]["Authorization"], "Bearer token-four")
         self.assertEqual(call["headers"]["Idempotency-Key"], "evaluation-1")
 
