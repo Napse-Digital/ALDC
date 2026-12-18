@@ -23,11 +23,11 @@ class NafFastApiIntegrationWorkflowTests(unittest.TestCase):
         self.assertIn("permissions:", workflow)
         self.assertIn("contents: read", workflow)
 
-    def test_workflow_installs_naf_test_dependencies_and_runs_actual_aldc_adapter_test(self):
+    def test_workflow_installs_naf_test_dependencies_and_runs_http_and_contract_integration_tests(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("python -m pip install -e ../napse-agent-framework[test]", workflow)
         self.assertIn(
-            "python -m unittest discover -s tests -p 'test_naf_fastapi_integration.py' -v",
+            "python -m unittest discover -s tests -p 'test_naf_*integration.py' -v",
             workflow,
         )
         self.assertIn("working-directory: ALDC", workflow)
