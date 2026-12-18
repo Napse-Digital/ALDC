@@ -1,13 +1,13 @@
 # NAPSE Foundation Reconstruction — roadmap
 
 **Current phase:** P1 merged; joint initiative currently advances through NAF P5  
-**Initiative status:** P0 and P1 integrated. P1 merged in ALDC PR #10; P2 identity/specification contracts and ALDC outbound adapter are implemented. Live staging connectivity remains blocked by the absence of a deployed NAF HTTP composition root.
+**Initiative status:** P0 and P1 integrated. P1 merged in ALDC PR #10; P2 identity/specification contracts and ALDC outbound adapter are implemented. A FastAPI reference composition is now under draft NAF PR #13; the true ALDC-adapter-over-HTTP test and any staging deployment remain pending.
 
 | Phase | Owner | Workstream | Status | Exit condition |
 |---|---|---|---|---|
 | P0 | ALDC + NAF | Context, task storage, legacy inventory and authority alignment | done | Source maps and both repositories resumable |
 | P1 | ALDC | Minimum executable lifecycle core | done — merged PR #10 | Immutable domain records, valid transitions, scope/revision semantics, evidence, verification and authority/approval rules implemented; 39-test CI passed |
-| P2 | NAF + ALDC | NAF AgentIdentity and AgentSpecification contracts/validation | done — NAF PR #2 and ALDC adapter PR #11 | Versioned schema/identity, ALDC-authored values and outbound identity/specification adapter are implemented; live HTTP staging connectivity is a separate pending integration gate |
+| P2 | NAF + ALDC | NAF AgentIdentity and AgentSpecification contracts/validation | contracts/adapter done; FastAPI reference composition in draft NAF PR #13 | Versioned schema/identity, ALDC-authored values and outbound adapter are implemented; actual adapter-over-HTTP integration and staging are still pending |
 | P3 | NAF | RuntimeBinding and safe execution | partial — contracts and reference dispatch integrated | RuntimeBinding/ExecutionRequest contracts and the later P5 authenticated in-process dispatcher, local idempotency and indeterminate outcomes exist; deployed runtime service and staging conformance remain |
 | P4 | NAF | Session, state and context | done — NAF PR #4 | Session, RuntimeState and ContextSnapshot contracts, repository ports and optional SQLite continuity adapter integrated; production isolation/retention operations remain deployment concerns |
 | P5 | NAF | Tools, connectors, provider adapters and policy enforcement | active — CHG-0005 through CHG-0009 reference slices merged | Production identity, external audit sink, distributed persistence, deployed HTTP composition and real effect-boundary evidence accepted |
@@ -35,3 +35,8 @@
 - P2 identity/specification contracts are integrated in NAF PR #2; ALDC outbound integration adapter is integrated in [PR #11](https://github.com/Napse-Digital/ALDC/pull/11), with 52-test PR and post-merge CI.
 - PR #11 is a client against the NAF OpenAPI projection. It is not a live network connection: deployed NAF HTTP handlers/composition and staging configuration remain absent.
 - The joint NAF roadmap is currently in P5 (runtime effects, authorization and adapters). ALDC's P1 state must not be used as a proxy for production readiness of the wider initiative.
+
+
+## FastAPI HTTP composition update (2026-12-18)
+
+NAF owner selected FastAPI. Draft PR #13 implements a Python/FastAPI reference composition for ALDC-facing operations and currently reports 216 passing NAF tests. The adapter in ALDC remains unchanged and its CHG-0002 acceptance is still the outbound-client slice only. Do not record a completed cross-repository integration until the actual `NafAgentFoundationAdapter` is exercised through HTTP against the NAF app.
