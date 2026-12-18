@@ -1,0 +1,342 @@
+openapi: 3.1.0
+info:
+  title: ALDC API
+  version: 0.1.0
+  summary: Draft HTTP projection of ALDC domain contracts.
+  description: >
+    Draft interface only. Domain authority, lifecycle semantics and evidence
+    requirements are defined in ../contracts.md and existing domain documents.
+servers:
+  - url: /v1
+tags:
+  - name: Projects
+  - name: Changes
+  - name: WorkUnits
+  - name: Executions
+  - name: Evidence
+  - name: Governance
+paths:
+  /projects:
+    post:
+      tags: [Projects]
+      operationId: createProject
+      summary: Create an engineering project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectCreate' }
+      responses:
+        '201':
+          description: Project created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /projects/{project_id}/changes:
+    post:
+      tags: [Changes]
+      operationId: createChange
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeCreate' }
+      responses:
+        '201':
+          description: Change created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Change' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /changes/{change_id}:
+    get:
+      tags: [Changes]
+      operationId: getChange
+      parameters:
+        - name: change_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Change.
+          headers:
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Change' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /changes/{change_id}/work-units:
+    post:
+      tags: [WorkUnits]
+      operationId: createWorkUnit
+      parameters:
+        - name: change_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkUnitCreate' }
+      responses:
+        '201':
+          description: WorkUnit created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkUnit' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /changes/{change_id}/executions:
+    post:
+      tags: [Executions]
+      operationId: dispatchEngineeringExecution
+      parameters:
+        - name: change_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1 }
+        - name: X-Correlation-ID
+          in: header
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExecutionRequest' }
+      responses:
+        '202':
+          description: Execution accepted; completion is asynchronous.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Execution' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /executions/{execution_id}:
+    get:
+      tags: [Executions]
+      operationId: getEngineeringExecution
+      parameters:
+        - name: execution_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Execution state and references.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Execution' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /changes/{change_id}/evidence:
+    post:
+      tags: [Evidence]
+      operationId: recordEvidence
+      parameters:
+        - name: change_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EvidenceCreate' }
+      responses:
+        '201':
+          description: Evidence descriptor recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+  /approvals:
+    post:
+      tags: [Governance]
+      operationId: recordApprovalDecision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecision' }
+      responses:
+        '201':
+          description: Approval decision recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Approval' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  responses:
+    Problem:
+      description: Structured error.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    ProjectCreate:
+      type: object
+      additionalProperties: false
+      required: [name, project_type, owner_ref]
+      properties:
+        name: { type: string, minLength: 1 }
+        project_type: { type: string }
+        description: { type: string }
+        owner_ref: { type: string }
+        lifecycle_profile_ref: { type: string }
+        repository_refs:
+          type: array
+          items: { type: string }
+    Project:
+      allOf:
+        - $ref: '#/components/schemas/ProjectCreate'
+        - type: object
+          required: [project_id, status, created_at, revision]
+          properties:
+            project_id: { type: string }
+            status: { type: string }
+            created_at: { type: string, format: date-time }
+            revision: { type: integer, minimum: 1 }
+    ChangeCreate:
+      type: object
+      additionalProperties: false
+      required: [intent, regime, targets]
+      properties:
+        intent: { type: string, minLength: 1 }
+        regime: { type: string, enum: [exploratory, delivery] }
+        targets:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [target_type, locator]
+            properties:
+              target_type: { type: string }
+              locator: { type: string }
+        acceptance_criteria:
+          type: array
+          items: { type: string }
+    Change:
+      type: object
+      required: [change_id, project_id, lifecycle_state, revision, created_at]
+      properties:
+        change_id: { type: string }
+        project_id: { type: string }
+        lifecycle_state:
+          type: string
+          enum: [planned, pending, running, blocked, completed, failed, cancelled]
+        revision: { type: integer }
+        created_at: { type: string, format: date-time }
+        scope_revision_ref: { type: string }
+    WorkUnitCreate:
+      type: object
+      required: [title, objective, completion_criteria]
+      properties:
+        title: { type: string }
+        objective: { type: string }
+        completion_criteria:
+          type: array
+          minItems: 1
+          items: { type: string }
+        dependencies:
+          type: array
+          items: { type: string }
+    WorkUnit:
+      allOf:
+        - $ref: '#/components/schemas/WorkUnitCreate'
+        - type: object
+          required: [work_unit_id, change_id, status]
+          properties:
+            work_unit_id: { type: string }
+            change_id: { type: string }
+            status: { type: string }
+    ExecutionRequest:
+      type: object
+      required: [work_unit_refs, harness, autonomy_profile_ref]
+      properties:
+        work_unit_refs:
+          type: array
+          minItems: 1
+          items: { type: string }
+        harness: { type: string, enum: [deep-agents] }
+        autonomy_profile_ref: { type: string }
+        context_refs:
+          type: array
+          items: { type: string }
+        timeout_seconds: { type: integer, minimum: 1 }
+    Execution:
+      type: object
+      required: [execution_id, change_id, status, requested_at]
+      properties:
+        execution_id: { type: string }
+        change_id: { type: string }
+        status:
+          type: string
+          enum: [queued, running, blocked, completed, failed, cancelled, indeterminate]
+        requested_at: { type: string, format: date-time }
+        harness_run_ref: { type: string }
+        artifact_refs:
+          type: array
+          items: { type: string }
+        evidence_refs:
+          type: array
+          items: { type: string }
+    EvidenceCreate:
+      type: object
+      required: [evidence_type, subject_ref, source_ref, observed_at]
+      properties:
+        evidence_type: { type: string }
+        subject_ref: { type: string }
+        source_ref: { type: string }
+        observed_at: { type: string, format: date-time }
+        digest: { type: string }
+        metadata: { type: object }
+    Evidence:
+      allOf:
+        - $ref: '#/components/schemas/EvidenceCreate'
+        - type: object
+          required: [evidence_id, recorded_at]
+          properties:
+            evidence_id: { type: string }
+            recorded_at: { type: string, format: date-time }
+    ApprovalDecision:
+      type: object
+      required: [subject_ref, decision, authority_ref, scope]
+      properties:
+        subject_ref: { type: string }
+        decision: { type: string, enum: [approved, rejected, conditional] }
+        authority_ref: { type: string }
+        scope: { type: string }
+        rationale: { type: string }
+        expires_at: { type: string, format: date-time }
+    Approval:
+      allOf:
+        - $ref: '#/components/schemas/ApprovalDecision'
+        - type: object
+          required: [approval_id, decided_at]
+          properties:
+            approval_id: { type: string }
+            decided_at: { type: string, format: date-time }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlation_id: { type: string }

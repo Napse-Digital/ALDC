@@ -1,0 +1,8 @@
+{
+  "subject_ref": "release://rel_opaque",
+  "decision": "approved",
+  "authority_ref": "principal://napse/engineering-owner",
+  "scope": "release:staging",
+  "rationale": "Required evidence and applicable gates were reviewed.",
+  "expires_at": "2026-12-18T00:00:00Z"
+}

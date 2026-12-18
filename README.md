@@ -274,3 +274,18 @@ python scripts/aldc.py init ../projeto-existente --mode existing
 O modo vazio exige diretório vazio. O modo existente preserva arquivos e skills já presentes. A instalação padrão copia skills para `.agents/skills/`; symlink é opcional. Para detalhes, limites e integração com Codex, Deep Agents ou outro harness, consulte [bootstrap de workspace](docs/workspace-bootstrap.md) e [contrato de adapters](docs/harness-adapters.md).
 
 ALDC é independente do provedor de modelo. `aldc.config.toml` registra metadados de configuração, mas não autentica nem executa modelos. O runtime consumidor seleciona o provider/model e aplica permissões e aprovações fora do LLM.
+
+
+## Contract documentation baseline (v0.1)
+
+The contract-oriented documentation is organized under the requested project scope:
+
+- Product specification: docs/product/specification.md
+- Architecture and decisions: docs/architecture/architecture.md and docs/architecture/decisions/
+- Engineering discipline: docs/engineering/development.md
+- Domain and interface contracts: docs/interfaces/contracts.md
+- OpenAPI draft and examples: docs/interfaces/api/
+- Quality validation: docs/quality/validation.md
+- Deployment and operations: docs/operations/deployment.md
+
+These documents consolidate the current direction: ALDC is the engineering lifecycle authority; SLDC is its software-engineering domain; Deep Agents is the engineering harness; NAF remains the independent agent foundation. They are drafts and do not claim that APIs or enforcement mechanisms are implemented. Existing domain, workflow, governance and repository documents remain preserved.

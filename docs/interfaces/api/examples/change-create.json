@@ -1,0 +1,14 @@
+{
+  "intent": "Introduce a governed change to the NAF platform",
+  "regime": "delivery",
+  "targets": [
+    {
+      "target_type": "repository",
+      "locator": "scm://Napse-Digital/napse-agent-framework"
+    }
+  ],
+  "acceptance_criteria": [
+    "The interface contract is versioned",
+    "Required validation evidence is attached"
+  ]
+}
