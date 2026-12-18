@@ -28,7 +28,9 @@ class AgentLifecycleTests(unittest.TestCase):
         )
 
     def version(self, commit="a" * 40):
+        semantic_version = {"a": "1.0.0", "c": "2.0.0", "e": "3.0.0"}.get(commit[0], "1.0.0")
         return AgentVersionReference(
+            specification_version=semantic_version,
             version_ref=f"github:Napse-Digital/Alpha@{commit}",
             repository="Napse-Digital/Alpha",
             commit_sha=commit,
