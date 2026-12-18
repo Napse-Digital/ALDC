@@ -177,7 +177,7 @@ A Release is the controlled authorization of a qualified version for a target en
 
 ## Agent lifecycle contract
 
-ALDC owns the agent engineering record and lifecycle state. NAF owns the meta-model, schemas, technical identity and operational registration. An ALDC agent record must reference the NAF technical identity and the exact NAF schema version used to validate its specification.
+ALDC owns the canonical agent registry/registration record, engineering record and lifecycle state. NAF owns the meta-model, schemas, technical identity mechanism and runtime bindings/configuration. An ALDC agent record must reference the NAF technical identity and the exact NAF schema version used to validate its specification.
 
 The agent-specific values determined by ALDC may include mission, responsibilities, expected capabilities, behavioral requirements, autonomy limits, input/output contracts, required tools/integrations, context/memory requirements, dependencies, evaluation criteria and acceptance thresholds.
 
