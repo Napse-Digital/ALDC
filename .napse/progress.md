@@ -28,6 +28,8 @@ Exact scope, exclusions, acceptance criteria and risk boundary: [CHG-0001](chang
 
 Test fixture correction commit: 4e039159461212cd42c0f2781acf2db1f01a95f6 (helper now reuses an existing WorkUnit rather than duplicating it). The corrected test commit is included in the current branch head.
 
+Additional review tests committed before their implementation: edae61b2623b9c0dd5f9454a9a9d873b9287fc82. They currently target executor attribution, allowed Change completion state, and contiguous ScopeRevision history; their RED run is being captured before the next implementation correction.
+
 ## Current handoff
 
 - Work item: [P1 core](tasks/p1-executable-core.md)
