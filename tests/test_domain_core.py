@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from aldc.core import (
     Actor, ActorKind, Approval, ArtifactKind, ArtifactReference, ArtifactRelation, ChangeAggregate,
     AuthorityAction, AuthorityRole, ChangeRegime, ChangeState, DecisionOutcome,
-    DomainError, Evidence, EvidenceMethod, ExecutionStatus, RoleAssignment,
+    DomainError, EngineeringExecution, Evidence, EvidenceMethod, ExecutionStatus, RoleAssignment,
     Verification, VerificationOutcome, WorkUnitState, add_evidence, add_work_unit,
     attach_artifact, complete_change, complete_work_unit, create_change,
     create_project, finish_execution, is_verification_current,
@@ -136,6 +136,32 @@ class DomainCoreTests(unittest.TestCase):
             aggregate, work_unit_id=work_unit_id, actor=self.human,
             at=finished_at + timedelta(minutes=4),
         )
+
+    def test_domain_records_reject_empty_identifiers_and_naive_timestamps(self):
+        with self.assertRaises(DomainError):
+            Actor(" ", ActorKind.HUMAN)
+        with self.assertRaises(DomainError):
+            create_project(
+                project_id="project-naive", name="ALDC", owner_id="human:alice",
+                created_by=self.human, at=datetime(2026, 12, 17, 12, 0),
+            )
+
+    def test_terminal_execution_requires_a_valid_finished_state(self):
+        with self.assertRaises(DomainError):
+            EngineeringExecution(
+                execution_id="exec-invalid", change_id="change-1",
+                work_unit_id="wu-1", scope_revision_id="change-1-scope-1",
+                attempt=1, actor_id=self.agent.actor_id,
+                status=ExecutionStatus.FAILED, started_at=NOW,
+            )
+        with self.assertRaises(DomainError):
+            EngineeringExecution(
+                execution_id="exec-time-reversed", change_id="change-1",
+                work_unit_id="wu-1", scope_revision_id="change-1-scope-1",
+                attempt=1, actor_id=self.agent.actor_id,
+                status=ExecutionStatus.SUCCEEDED, started_at=NOW,
+                finished_at=NOW - timedelta(seconds=1),
+            )
 
     def test_project_and_change_creation_include_initial_scope_revision(self):
         aggregate = self.change()
