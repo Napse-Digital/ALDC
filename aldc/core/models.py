@@ -435,6 +435,16 @@ class ChangeAggregate:
             raise DomainError("ScopeRevision belongs to another Change")
         if self.change.current_scope_revision_id != self.scope_revisions[-1].scope_revision_id:
             raise DomainError("current ScopeRevision must be the last appended revision")
+        for index, revision in enumerate(self.scope_revisions, start=1):
+            if revision.sequence != index:
+                raise DomainError("ScopeRevision sequence must be contiguous and start at 1")
+            expected_previous = (
+                None if index == 1 else self.scope_revisions[index - 2].scope_revision_id
+            )
+            if revision.previous_scope_revision_id != expected_previous:
+                raise DomainError("ScopeRevision history must form a contiguous predecessor chain")
+        if self.change.targets != self.scope_revisions[-1].targets:
+            raise DomainError("Change targets must match the current ScopeRevision")
         self._assert_unique("scope_revisions", (item.scope_revision_id for item in self.scope_revisions))
         self._assert_unique("work_units", (item.work_unit_id for item in self.work_units))
         self._assert_unique("executions", (item.execution_id for item in self.executions))
