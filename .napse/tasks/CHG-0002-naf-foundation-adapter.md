@@ -1,9 +1,9 @@
 # CHG-0002 — NAF agent-foundation integration adapter
 
-**Status:** implementation complete on branch; final documentation CI and PR merge pending  
+**Status:** done — merged in PR #11; post-merge CI passed  
 **Repository:** Napse-Digital/ALDC  
-**Branch:** feat/CHG-0002-naf-foundation-adapter  
 **PR:** https://github.com/Napse-Digital/ALDC/pull/11  
+**Merge commit:** a4a31623d8367a607f1df9454bfa39ad80044b8c  
 **Related NAF work:** Napse-Digital/napse-agent-framework / CHG-0009
 
 ## Objective
@@ -24,7 +24,7 @@ Implement ALDC's outbound adapter to NAF's published agent-foundation contract. 
 
 - The adapter does not create or mutate the ALDC canonical registry or lifecycle record.
 - The adapter does not qualify agents, approve release or change lifecycle status.
-- A NAF identity, valid schema, runtime binding or technical evaluation is not ALDC lifecycle approval.
+- A NAF identity, valid schema, registered runtime binding or completed technical evaluation is not ALDC lifecycle approval.
 - requested_by is attribution metadata only; NAF must derive authenticated actor/tenant/role from the bearer principal.
 - No lifecycle approval is translated into NAF PolicyAuthority.ALDC effect grants. Such grants require a future exact-scope capability-delegation contract.
 - ALDC core remains independent of NAF SDKs/HTTP dependencies.
@@ -39,13 +39,14 @@ Implement ALDC's outbound adapter to NAF's published agent-foundation contract. 
 - [x] Timeout/transport failure, redirect and 5xx handling are indeterminate; no automatic retry is performed.
 - [x] Success payloads are structurally validated before typed results are returned.
 - [x] NAF OpenAPI projection documents bearer authentication and required idempotency/correlation headers.
-- [x] Latest implementation CI [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests.
+- [x] Latest PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/50216794298) passed 52 tests.
+- [x] Post-merge main CI [50217069713](https://github.com/Napse-Digital/ALDC/actions/runs/50217069713) passed 52 tests and repository validation.
 - [x] ADR-0007, architecture and interface-contract documentation record the boundary.
-- [ ] Final documentation CI and PR #11 merge/post-merge CI remain pending.
+- [x] PR #11 merged as a4a31623d8367a607f1df9454bfa39ad80044b8c; feature branch removed automatically.
 
 ## Integration limitation
 
-The current NAF repository provides a published OpenAPI contract projection, not a deployed HTTP handler/composition root. This PR implements a real outbound HTTP client against that contract; it does not claim a live ALDC → NAF network connection. End-to-end verification requires a deployed NAF composition root, configured issuer/audience/JWKS/claims, service credentials and a staging endpoint.
+The current NAF repository provides a published OpenAPI contract projection, not a deployed HTTP handler/composition root. This PR implements an outbound HTTP client against that contract; it does not claim a live ALDC → NAF network connection. End-to-end verification requires a deployed NAF composition root, configured issuer/audience/JWKS/claims, service credentials and a staging endpoint.
 
 ## Unresolved decisions
 
