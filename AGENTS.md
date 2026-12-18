@@ -19,6 +19,8 @@ O humano responsável:
 3. Verifique branch, arquivos modificados e mudanças não relacionadas. Não sobrescreva trabalho existente.
 4. Identifique o comportamento esperado, os limites do escopo, os riscos e como o resultado será verificado.
 5. Se faltar informação que possa mudar domínio, segurança, compatibilidade ou comportamento público, pare e pergunte. Não invente requisito.
+6. Ao retomar uma iniciativa em andamento, leia .napse/README.md, .napse/progress.md, o contexto do projeto e os registros de tarefa relacionados.
+7. Trate .napse/ como memória operacional de continuidade; ela não substitui ADRs, contratos aprovados, políticas, código ou evidências.
 
 ## Regras de implementação
 

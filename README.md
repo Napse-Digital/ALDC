@@ -289,3 +289,13 @@ The contract-oriented documentation is organized under the requested project sco
 - Deployment and operations: docs/operations/deployment.md
 
 These documents consolidate the current direction: ALDC is the engineering lifecycle authority; SLDC is its software-engineering domain; Deep Agents is the engineering harness; NAF remains the independent agent foundation. They are drafts and do not claim that APIs or enforcement mechanisms are implemented. Existing domain, workflow, governance and repository documents remain preserved.
+
+
+## Contexto operacional e tarefas locais
+
+O diretório .napse/ mantém contexto de continuidade, handoffs e tarefas versionadas do próprio repositório. Ele não é fonte normativa nem substitui ADRs, contratos, políticas, evidências ou o modelo de domínio.
+
+- [Memória do projeto e instruções de uso](.napse/README.md)
+- [Estado atual do ALDC](.napse/context/project-state.md)
+- [Checkpoint e handoff](.napse/progress.md)
+- [Roadmap de implementação](.napse/tasks/roadmap.md)
