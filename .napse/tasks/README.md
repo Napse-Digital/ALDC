@@ -22,7 +22,7 @@ Use the phase roadmap for ordering and dependency visibility. A local task is no
 - Phase 0 — completed: phase-0.md
 - [P1 minimum executable core](p1-executable-core.md)
 - [CHG-0001 bootstrap Change](../changes/CHG-0001-aldc-executable-core-p1.md)
-- [CHG-0002 NAF agent-foundation adapter](CHG-0002-naf-foundation-adapter.md)
+- **CHG-0002 NAF agent-foundation adapter — done, merged in PR #11:** [task record](CHG-0002-naf-foundation-adapter.md)
 - Implementation roadmap: roadmap.md
 
 The external issue tracker remains unconfigured. Do not infer issue numbers, labels, assignment policy or native blocking relationships.
