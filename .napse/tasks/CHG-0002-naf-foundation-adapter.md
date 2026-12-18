@@ -1,53 +1,54 @@
 # CHG-0002 — NAF agent-foundation integration adapter
 
-**Status:** in_progress — tests-first adapter contract opened  
+**Status:** implementation complete on branch; final documentation CI and PR merge pending  
 **Repository:** Napse-Digital/ALDC  
 **Branch:** feat/CHG-0002-naf-foundation-adapter  
+**PR:** https://github.com/Napse-Digital/ALDC/pull/11  
 **Related NAF work:** Napse-Digital/napse-agent-framework / CHG-0009
 
 ## Objective
 
 Implement ALDC's outbound adapter to NAF's published agent-foundation contract. ALDC remains the canonical registry/lifecycle authority and determines agent-specific specification values. NAF remains the authority for technical AgentIdentity, schema validation, RuntimeBinding and technical evaluation execution.
 
-## Included operations
+## Delivered
 
-- Create/provision a NAF technical AgentIdentity and link the ALDC canonical subject reference.
-- Submit ALDC-authored specification values for NAF structural/technical validation.
-- Register a NAF RuntimeBinding for the exact NAF-issued agent identity.
-- Request a technical NAF evaluation and return its run/evidence references to ALDC.
-- Read a NAF identity by its opaque technical identifier.
-- Authenticate each call using a freshly obtained service access token for the configured NAF audience.
-- Use idempotency keys for effectful POSTs and correlation IDs for all operations.
-- Never retry a timed-out or transport-failed POST automatically; return an indeterminate integration result carrying the idempotency/correlation references.
-- Keep transport/client details outside the ALDC domain core. Use injectable transport and token-provider ports.
+- Outbound client provisions and reads NAF technical AgentIdentity, associates the opaque ALDC subject reference, validates ALDC-authored specification values, registers RuntimeBinding and requests EvaluationRun.
+- Typed adapter response objects and explicit error taxonomy for authentication, not found, conflict, validation, dependency unavailability, protocol error and indeterminate mutation outcome.
+- Injected token provider supplies a fresh audience-specific service access token for every request; the adapter does not cache bearer tokens or persist credentials.
+- HTTPS-only origin, no redirects, bounded timeout/response size, strict JSON request/response checks and exact agent-ID binding on binding/evaluation responses.
+- Correlation IDs on every call and required idempotency keys on effectful POSTs.
+- No automatic retry after transport failure, redirect or 5xx on a mutating POST; the adapter raises an indeterminate outcome carrying the original idempotency/correlation references.
+- Adapter is exported from aldc.adapters and remains outside aldc.core.
 
 ## Authority invariants
 
-- The adapter does not create or mutate the ALDC canonical agent registry or lifecycle record.
-- The adapter does not decide whether an agent is qualified, approved, released or active.
-- A NAF identity, valid specification, runtime binding or completed evaluation is not an ALDC lifecycle approval.
-- ALDC's service token authenticates the integration service; caller-supplied requested_by metadata is attribution only and must not override authenticated identity at NAF.
-- This adapter does not translate an ALDC approval into NAF PolicyAuthority.ALDC effect grants. Such grants require an explicit exact-scope capability delegation contract, not inference from a Change/Release approval.
-- No token, client secret or provider credential is persisted or written to ALDC domain objects.
+- The adapter does not create or mutate the ALDC canonical registry or lifecycle record.
+- The adapter does not qualify agents, approve release or change lifecycle status.
+- A NAF identity, valid schema, runtime binding or technical evaluation is not ALDC lifecycle approval.
+- requested_by is attribution metadata only; NAF must derive authenticated actor/tenant/role from the bearer principal.
+- No lifecycle approval is translated into NAF PolicyAuthority.ALDC effect grants. Such grants require a future exact-scope capability-delegation contract.
+- ALDC core remains independent of NAF SDKs/HTTP dependencies.
 
-## Failure semantics
+## Acceptance evidence
 
-- 401/403: authentication/authorization failure.
-- 404: technical identity or requested resource not found.
-- 409: idempotency or version conflict.
-- Validation 4xx: NAF rejected the input contract.
-- 5xx/timeout/connection loss after an effectful POST: indeterminate; operator/application must reconcile using the same idempotency key before retry.
-- Malformed success payload: protocol error; never fabricate an identity/binding/evaluation.
+- [x] Tests-first RED: initial PR CI [50215160658](https://github.com/Napse-Digital/ALDC/actions/runs/50215160658) failed because the adapter module did not yet exist; the 40 previous tests passed.
+- [x] HTTPS-only base URL, bounded response size and timeout are tested.
+- [x] Fresh token-provider invocation per request; no token caching or token leakage in surfaced errors.
+- [x] Identity create/read, specification validation, binding registration and evaluation request paths and schemas tested.
+- [x] Effectful POSTs require idempotency and correlation headers.
+- [x] Timeout/transport failure, redirect and 5xx handling are indeterminate; no automatic retry is performed.
+- [x] Success payloads are structurally validated before typed results are returned.
+- [x] NAF OpenAPI projection documents bearer authentication and required idempotency/correlation headers.
+- [x] Latest implementation CI [50216635767](https://github.com/Napse-Digital/ALDC/actions/runs/50216635767) passed 52 tests.
+- [x] ADR-0007, architecture and interface-contract documentation record the boundary.
+- [ ] Final documentation CI and PR #11 merge/post-merge CI remain pending.
 
-## Acceptance
+## Integration limitation
 
-- [ ] Adapter tests committed before implementation.
-- [ ] HTTPS-only base URL, bounded response size and timeout.
-- [ ] Token provider called per request; bearer token never cached or included in errors.
-- [ ] Identity create, identity read, spec validate, binding register and evaluation request map to NAF's documented paths and schemas.
-- [ ] Effectful POSTs require idempotency key and correlation ID.
-- [ ] No automatic retry; timeout after effectful POST returns indeterminate.
-- [ ] Response payloads are validated before returning typed records.
-- [ ] NAF API contract documents bearer auth and idempotency/correlation headers.
-- [ ] Existing ALDC tests and library validation pass.
-- [ ] Documentation records that NAF's current OpenAPI is a contract projection; no deployed NAF HTTP server is claimed by this adapter.
+The current NAF repository provides a published OpenAPI contract projection, not a deployed HTTP handler/composition root. This PR implements a real outbound HTTP client against that contract; it does not claim a live ALDC → NAF network connection. End-to-end verification requires a deployed NAF composition root, configured issuer/audience/JWKS/claims, service credentials and a staging endpoint.
+
+## Unresolved decisions
+
+- Napse IdP/service principal, claims and credentials must be supplied by deployment ownership.
+- A future exact-scope capability-delegation contract is required before ALDC approvals can authorize NAF runtime effects.
+- P1 human maintainer acceptance remains pending; this adapter is infrastructure work and does not unblock the ALDC domain lifecycle phase by itself.
