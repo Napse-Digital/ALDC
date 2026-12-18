@@ -1,6 +1,6 @@
 # OPS-0002 — Manual NAF FastAPI cross-repository integration runner
 
-**Status:** in_progress — runner merged and CI-verified; private read-only checkout credential and a successful manual dispatch remain outstanding  
+**Status:** done — manual runner merged; private checkout and actual adapter integration passed in-process  
 **Priority:** integration verification prerequisite  
 **Repository:** Napse-Digital/ALDC  
 **Related repositories:** Napse-Digital/napse-agent-framework  
@@ -35,8 +35,8 @@ Do not use a broad personal token or a token with write/admin access for this ru
 5. [x] Checkout credential persistence is disabled and secret values are not emitted in logs.
 6. [x] Normal ALDC CI remains green without the private NAF credential.
 7. [x] Human owner explicitly authorized integration; PR #15 merged as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
-8. [ ] Administrator configures the dedicated read-only repository secret.
-9. [ ] Manual dispatch completes successfully and the real ALDC adapter integration test passes (not skipped).
+8. [x] Administrator configured `NAF_REPOSITORY_READ_TOKEN`; the secret-presence guard and private NAF checkout succeeded. The workflow does not expose the token's configured permission scope.
+9. [x] Manual dispatch completed successfully and the actual ALDC adapter integration test passed without skip: 1 test, `OK` ([run 50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975)).
 
 ## Tests-first evidence
 
@@ -52,6 +52,10 @@ Do not use a broad personal token or a token with write/admin access for this ru
 - PR #15 merged into `main` on 2026-12-18 as `6fe9a0dbc0a621c5028fef13fd3f914b17d53272`.
 - Post-merge repository validation [50327559389](https://github.com/Napse-Digital/ALDC/actions/runs/50327559389) completed successfully.
 
-## Current limitation
+## Successful combined integration — 2026-12-18
 
-The manual integration runner has not been dispatched because the required read-only secret has not been configured/verified. Therefore the combined-repository integration is still unverified. The runner does not deploy NAF or establish staging/production network connectivity.
+The manual combined-checkout workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) completed successfully on 2026-12-18. The secret-presence guard and private NAF checkout succeeded; the workflow installed the NAF test package and ran `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` (not skipped): **1 test, OK**. This verifies the actual ALDC adapter against the NAF FastAPI app through the in-process ASGI transport. The test log includes a non-blocking Starlette deprecation warning for the `httpx` integration with `starlette.testclient`.
+
+This result does not establish a deployed NAF service, network/staging connectivity, production persistence, external audit delivery or production authorization readiness. Token values are not exposed by the workflow; its success confirms usable private-repository read access but does not independently reveal or audit the token's configured permission scope.
+
+The runner is complete for its stated in-process integration purpose. Keep the credential restricted to the NAF repository with `Contents: read`; this minimal-scope recommendation is not independently verifiable from GitHub Actions logs.
