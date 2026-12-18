@@ -130,3 +130,8 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 - The ALDC manual integration workflow now runs both NAF's existing ASGI adapter integration and the new cross-repository receipt serialization/mapping test. It still needs a manual dispatch with NAF ref `feat/version-transition-execution-control`.
 - NAF currently provides typed contracts, serializers, ports and trusted invocation-ledger reconciliation only. There is no generic execution worker, interruption/resume HTTP endpoint or durable checkpoint backend; production interruption/resumption is not implemented or claimed.
 - No PR #18 or #16 merge, production deployment or release has occurred. Human review remains required.
+
+
+## CHG-0003 / NAF reconciliation — 2026-12-18
+
+NAF SQLite checkpoint metadata repository merged through PR #20 (`b2d6255223cc7de3ffbbe1ef878ae3e052317dbb`); original divergent PR #17 closed as superseded. NAF PR CI `50387856991` and post-merge main CI `50387962756` passed 259 tests and OpenAPI validation. ALDC standalone CI `50388209578` passed 91 tests with 3 cross-repository tests skipped. The updated manual combined workflow against NAF `main` remains unexecuted; no runtime adapter or snapshot-byte store is available yet.
