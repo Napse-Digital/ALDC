@@ -49,7 +49,9 @@ class AgentVersionTransitionTests(unittest.TestCase):
 
     def version(self, initial):
         commit = initial * 40
+        semantic_version = {"a": "1.0.0", "b": "2.0.0", "e": "3.0.0"}.get(initial, "1.0.0")
         return AgentVersionReference(
+            specification_version=semantic_version,
             version_ref=f"github:org/repo@{commit}",
             repository="org/repo",
             commit_sha=commit,
@@ -64,6 +66,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             execution_ref=f"naf://execution/{execution}",
             agent_id=self.registration.agent_id,
             tenant_ref="tenant://napse/project-alpha",
+            specification_version=version.specification_version,
             specification_version_ref=version.version_ref,
             checkpoint_format="naf.execution-checkpoint.v1",
             checkpoint_digest="sha256:" + "d" * 64,
@@ -180,6 +183,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             execution_ref=wrong_agent.execution_ref,
             agent_id="naf_agent_" + "f" * 32,
             tenant_ref=wrong_agent.tenant_ref,
+            specification_version=wrong_agent.specification_version,
             specification_version_ref=wrong_agent.specification_version_ref,
             checkpoint_format=wrong_agent.checkpoint_format,
             checkpoint_digest=wrong_agent.checkpoint_digest,
@@ -193,6 +197,27 @@ class AgentVersionTransitionTests(unittest.TestCase):
         wrong_version = self.checkpoint(version=self.v2)
         with self.assertRaises(DomainError):
             self.receipt(pending.active_transition, checkpoints=(wrong_version,))
+
+    def test_quiescence_rejects_checkpoint_with_same_semantic_version_but_different_git_ref(self):
+        pending = self.begin()
+        same_semantic_other_commit = AgentVersionReference(
+            specification_version=self.v1.specification_version,
+            version_ref="github:org/repo@" + "c" * 40,
+            repository="org/repo",
+            commit_sha="c" * 40,
+            specification_path="agents/support/spec.yaml",
+            specification_digest="sha256:" + "e" * 64,
+        )
+        wrong_checkpoint = self.checkpoint(
+            version=same_semantic_other_commit,
+            checkpoint_id="wrong-immutable-version",
+        )
+        with self.assertRaises(DomainError):
+            self.receipt(
+                pending.active_transition,
+                checkpoints=(wrong_checkpoint,),
+                source=self.v1,
+            )
 
     def test_approval_and_activation_are_separate_and_update_only_after_approval(self):
         checkpoint = self.checkpoint()
@@ -292,6 +317,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             execution_ref=checkpoint.execution_ref,
             agent_id=checkpoint.agent_id,
             tenant_ref=checkpoint.tenant_ref,
+            specification_version=checkpoint.specification_version,
             specification_version_ref=checkpoint.specification_version_ref,
             transition_id="rollback-1",
             resumed_at=LATER + timedelta(minutes=5),
@@ -373,6 +399,7 @@ class AgentVersionTransitionTests(unittest.TestCase):
             execution_ref=checkpoint.execution_ref,
             agent_id=checkpoint.agent_id,
             tenant_ref=checkpoint.tenant_ref,
+            specification_version=self.v2.specification_version,
             specification_version_ref=self.v2.version_ref,
             transition_id="rollback-1",
             resumed_at=LATER,
