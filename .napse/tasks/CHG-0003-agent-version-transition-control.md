@@ -56,7 +56,8 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - [x] ALDC keeps current version unchanged until activation and blocks admission during transition.
 - [x] ALDC records the interruption cause and preserves the full opaque checkpoint descriptor.
 - [x] Rollback selects only unresumed checkpoints for the restored exact version.
-- [x] ALDC domain CI passes with the dual semantic/immutable version binding tests (latest verified run recorded below).
+- [x] ALDC validates semantic specification_version and immutable Git version_ref independently on quiescence and resume receipts.
+- [x] ALDC domain CI passes with the dual semantic/immutable version binding tests (80 tests, 1 manual cross-repository integration skipped).
 - [ ] ALDC outbound adapter mapping and cross-repository integration are implemented and verified against NAF's contract.
 - [ ] A concrete NAF runtime adapter proves immediate interruption and durable checkpoint/resume behavior. Until then, runtime control remains a contract, not a working execution service.
 - [ ] Production persistence, deployment and runtime conformance are separately reviewed and accepted.
@@ -70,7 +71,7 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - NAF PR #16: https://github.com/Napse-Digital/napse-agent-framework/pull/16 (Draft, not merged).
 - NAF tests-first RED: [50353686056](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353686056), missing execution-control module; 217 existing tests passed.
 - NAF original contract GREEN: [50353939369](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50353939369), 229 tests passed. Dual semantic/immutable version binding follow-up: [50356762521](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50356762521), **231 tests passed** and OpenAPI YAML validation passed.
-- NAF PR #16 remains a contract/port/documentation slice. It does not provide a generic worker, FastAPI interruption/resume endpoints or durable checkpoint storage.
+- NAF PR #16 latest dual-version contract CI: [50356762521](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50356762521), **231 tests passed** and OpenAPI YAML validation passed. NAF still provides contracts/ports/documentation only; no generic worker, FastAPI interruption/resume endpoints or durable checkpoint storage.
 
 ## Residual risks and blockers
 
