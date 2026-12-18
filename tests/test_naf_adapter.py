@@ -254,6 +254,58 @@ class NafAgentFoundationAdapterTests(unittest.TestCase):
                 correlation_id="corr-1",
             )
 
+    def test_get_identity_uses_correlation_and_validates_payload(self):
+        self.transport.responses = [self.transport.responses[0]]
+        identity = self.adapter.get_agent_identity(
+            agent_id="naf_agent_" + "a" * 32,
+            correlation_id="corr-get-1",
+        )
+        self.assertEqual(identity.agent_id, "naf_agent_" + "a" * 32)
+        call = self.transport.calls[0]
+        self.assertEqual(call["method"], "GET")
+        self.assertEqual(
+            call["url"], "https://naf.example.test/v1/agents/" + "naf_agent_" + "a" * 32
+        )
+        self.assertEqual(call["headers"]["X-Correlation-ID"], "corr-get-1")
+        self.assertNotIn("Idempotency-Key", call["headers"])
+
+    def test_redirect_on_mutating_post_is_indeterminate_and_not_followed(self):
+        transport = FakeTransport(responses=[FakeResponse(302, {})])
+        adapter = NafAgentFoundationAdapter(
+            base_url="https://naf.example.test",
+            audience="naf-api",
+            token_provider=self.tokens,
+            transport=transport,
+        )
+        with self.assertRaises(NafIntegrationIndeterminateError) as caught:
+            adapter.register_runtime_binding(
+                agent_id="naf_agent_" + "a" * 32,
+                runtime_binding={"implementation_ref": "aldc://build/1"},
+                idempotency_key="binding-redirect-1",
+                correlation_id="corr-redirect-1",
+            )
+        self.assertEqual(caught.exception.idempotency_key, "binding-redirect-1")
+        self.assertEqual(len(transport.calls), 1)
+
+    def test_token_provider_failure_does_not_echo_provider_error(self):
+        class BrokenProvider:
+            def get_access_token(self, *, audience):
+                raise RuntimeError("access token secret-token-value")
+
+        adapter = NafAgentFoundationAdapter(
+            base_url="https://naf.example.test",
+            audience="naf-api",
+            token_provider=BrokenProvider(),
+            transport=self.transport,
+        )
+        with self.assertRaises(NafDependencyUnavailableError) as caught:
+            adapter.get_agent_identity(
+                agent_id="naf_agent_" + "a" * 32,
+                correlation_id="corr-provider-error",
+            )
+        self.assertNotIn("secret-token-value", str(caught.exception))
+        self.assertEqual(self.transport.calls, [])
+
     def test_base_url_requires_https_and_bounded_configuration(self):
         for base_url in ("http://naf.example.test", "https://user:pass@naf.example.test"):
             with self.subTest(base_url=base_url), self.assertRaises(ValueError):
