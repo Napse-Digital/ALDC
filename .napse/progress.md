@@ -26,6 +26,8 @@ Exact scope, exclusions, acceptance criteria and risk boundary: [CHG-0001](chang
 - Production implementation commit: 531e26e94c350f3845f6655616ae9b872e9323f7.
 - The GREEN CI run for the implementation commit has not yet been recorded.
 
+Test fixture correction commit: 4e039159461212cd42c0f2781acf2db1f01a95f6 (helper now reuses an existing WorkUnit rather than duplicating it). The corrected test commit is included in the current branch head.
+
 ## Current handoff
 
 - Work item: [P1 core](tasks/p1-executable-core.md)
