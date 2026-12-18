@@ -6,6 +6,7 @@
 **Working branch:** codex/napse-continuity-phase-zero  
 **Current phase:** Phase 0 — documentary consolidation  
 **Status:** completed after repository verification
+**Phase 0 commit:** 15c6846c9f7820c9e1cb13213ce04ace6b6f6bb6
 
 ## Where work stopped before this phase
 
