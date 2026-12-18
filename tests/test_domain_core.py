@@ -36,28 +36,41 @@ class DomainCoreTests(unittest.TestCase):
             targets=("repo:Napse-Digital/ALDC",), at=NOW,
         )
 
-    def artifact(self, aggregate, artifact_id="artifact-1"):
+    def begin_change(self, aggregate):
+        at = aggregate.events[-1].occurred_at + timedelta(seconds=1)
+        aggregate = transition_change(
+            aggregate, ChangeState.PENDING, actor=self.human, at=at
+        )
+        aggregate = transition_change(
+            aggregate, ChangeState.RUNNING, actor=self.human,
+            at=at + timedelta(seconds=1),
+        )
+        return aggregate, at + timedelta(seconds=2)
+
+    def artifact(self, aggregate, artifact_id="artifact-1", recorded_at=LATER):
         return ArtifactReference(
             artifact_ref_id=artifact_id, change_id=aggregate.change.change_id,
             kind=ArtifactKind.COMMIT, provider="github", external_id="abc123",
             uri="https://github.com/Napse-Digital/ALDC/commit/abc123",
             digest="sha256:abc123", relation=ArtifactRelation.IMPLEMENTS,
             scope_revision_id=aggregate.current_scope_revision.scope_revision_id,
-            recorded_by=self.human.actor_id, recorded_at=LATER,
+            recorded_by=self.human.actor_id, recorded_at=recorded_at,
         )
 
-    def evidence(self, aggregate, artifact_id="artifact-1", evidence_id="evidence-1"):
+    def evidence(self, aggregate, artifact_id="artifact-1", evidence_id="evidence-1",
+                 collected_at=LATER):
         return Evidence(
             evidence_id=evidence_id, change_id=aggregate.change.change_id,
             method=EvidenceMethod.TEST_EXECUTION, producer="python-unittest",
             artifact_ref_id=artifact_id, subject_ref="commit:abc123",
             scope_revision_id=aggregate.current_scope_revision.scope_revision_id,
-            collected_at=LATER, limitations=("Unit tests only.",),
+            collected_at=collected_at, limitations=("Unit tests only.",),
             integrity_digest="sha256:evidence",
         )
 
     def verification(self, aggregate, evidence_ids=("evidence-1",), work_unit_id=None,
-                     verification_id="verification-1", scope_revision_id=None):
+                     verification_id="verification-1", scope_revision_id=None,
+                     created_at=LATER):
         return Verification(
             verification_id=verification_id, change_id=aggregate.change.change_id,
             scope_revision_id=scope_revision_id or aggregate.current_scope_revision.scope_revision_id,
@@ -65,7 +78,7 @@ class DomainCoreTests(unittest.TestCase):
             criteria="All required assertions pass for this exact scope revision.",
             method="deterministic test review", executor_id="human:bob",
             outcome=VerificationOutcome.SATISFIED, evidence_ids=evidence_ids,
-            created_at=LATER, work_unit_id=work_unit_id,
+            created_at=created_at, work_unit_id=work_unit_id,
         )
 
     def assignment(self, actor, role, valid_until=None):
@@ -75,7 +88,7 @@ class DomainCoreTests(unittest.TestCase):
             valid_from=NOW - timedelta(days=1), valid_until=valid_until,
         )
 
-    def approval(self, aggregate, actor=None):
+    def approval(self, aggregate, actor=None, decided_at=LATER):
         actor = actor or self.reviewer
         return Approval(
             decision_id="decision-1", project_id=self.project.project_id,
@@ -84,7 +97,7 @@ class DomainCoreTests(unittest.TestCase):
             actor_id=actor.actor_id, actor_kind=actor.kind,
             role=AuthorityRole.ACCEPTANCE, action=AuthorityAction.ACCEPT_CHANGE,
             outcome=DecisionOutcome.APPROVED,
-            reason="Reviewed the current scope and its evidence.", decided_at=LATER,
+            reason="Reviewed the current scope and its evidence.", decided_at=decided_at,
         )
 
     def verified_work_unit(self, aggregate, work_unit_id="wu-1"):
@@ -93,28 +106,35 @@ class DomainCoreTests(unittest.TestCase):
                 aggregate, work_unit_id=work_unit_id, objective="Implement domain behavior",
                 sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
             )
+        aggregate, execution_at = self.begin_change(aggregate)
         aggregate = start_execution(
             aggregate, work_unit_id=work_unit_id, execution_id=f"{work_unit_id}-exec-1",
-            actor=self.agent, at=LATER,
+            actor=self.agent, at=execution_at,
         )
+        finished_at = execution_at + timedelta(minutes=1)
         aggregate = finish_execution(
             aggregate, execution_id=f"{work_unit_id}-exec-1", actor=self.agent,
-            outcome=ExecutionStatus.SUCCEEDED, at=LATER + timedelta(minutes=1),
+            outcome=ExecutionStatus.SUCCEEDED, at=finished_at,
         )
-        artifact = self.artifact(aggregate, f"{work_unit_id}-artifact")
+        artifact = self.artifact(
+            aggregate, f"{work_unit_id}-artifact",
+            recorded_at=finished_at + timedelta(minutes=1),
+        )
         aggregate = attach_artifact(aggregate, artifact)
         evidence = self.evidence(
-            aggregate, artifact.artifact_ref_id, f"{work_unit_id}-evidence"
+            aggregate, artifact.artifact_ref_id, f"{work_unit_id}-evidence",
+            collected_at=finished_at + timedelta(minutes=2),
         )
         aggregate = add_evidence(aggregate, evidence)
         verification = self.verification(
             aggregate, (evidence.evidence_id,), work_unit_id,
             f"{work_unit_id}-verification",
+            created_at=finished_at + timedelta(minutes=3),
         )
         aggregate = record_verification(aggregate, verification, actor=self.reviewer)
         return complete_work_unit(
             aggregate, work_unit_id=work_unit_id, actor=self.human,
-            at=LATER + timedelta(minutes=2),
+            at=finished_at + timedelta(minutes=4),
         )
 
     def test_project_and_change_creation_include_initial_scope_revision(self):
@@ -188,10 +208,11 @@ class DomainCoreTests(unittest.TestCase):
             aggregate, work_unit_id="wu-b", objective="Dependent",
             sub_scope=("b.py",), created_by=self.human, dependencies=("wu-a",), at=LATER,
         )
+        aggregate, execution_at = self.begin_change(aggregate)
         with self.assertRaises(DomainError):
             start_execution(
                 aggregate, work_unit_id="wu-b", execution_id="exec-b",
-                actor=self.agent, at=LATER,
+                actor=self.agent, at=execution_at,
             )
 
     def test_failed_attempt_is_preserved_and_retry_is_a_new_execution(self):
@@ -199,18 +220,20 @@ class DomainCoreTests(unittest.TestCase):
             self.change(), work_unit_id="wu-1", objective="Implement",
             sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
         )
+        aggregate, execution_at = self.begin_change(aggregate)
         aggregate = start_execution(
             aggregate, work_unit_id="wu-1", execution_id="exec-1",
-            actor=self.agent, at=LATER,
+            actor=self.agent, at=execution_at,
         )
+        failed_at = execution_at + timedelta(minutes=1)
         aggregate = finish_execution(
             aggregate, execution_id="exec-1", actor=self.agent,
-            outcome=ExecutionStatus.FAILED, at=LATER + timedelta(minutes=1),
+            outcome=ExecutionStatus.FAILED, at=failed_at,
             failure_summary="Expected behavior is absent.",
         )
         aggregate = start_execution(
             aggregate, work_unit_id="wu-1", execution_id="exec-2",
-            actor=self.agent, at=LATER + timedelta(minutes=2), retry_of="exec-1",
+            actor=self.agent, at=failed_at + timedelta(seconds=1), retry_of="exec-1",
         )
         self.assertEqual(len(aggregate.executions), 2)
         self.assertEqual(aggregate.executions[0].status, ExecutionStatus.FAILED)
@@ -222,19 +245,21 @@ class DomainCoreTests(unittest.TestCase):
             self.change(), work_unit_id="wu-1", objective="Implement",
             sub_scope=("aldc/core/**",), created_by=self.human, at=LATER,
         )
+        aggregate, execution_at = self.begin_change(aggregate)
         aggregate = start_execution(
             aggregate, work_unit_id="wu-1", execution_id="exec-1",
-            actor=self.agent, at=LATER,
+            actor=self.agent, at=execution_at,
         )
+        failed_at = execution_at + timedelta(minutes=1)
         aggregate = finish_execution(
             aggregate, execution_id="exec-1", actor=self.agent,
-            outcome=ExecutionStatus.FAILED, at=LATER + timedelta(minutes=1),
+            outcome=ExecutionStatus.FAILED, at=failed_at,
             failure_summary="failed",
         )
         with self.assertRaises(DomainError):
             start_execution(
                 aggregate, work_unit_id="wu-1", execution_id="exec-2",
-                actor=self.agent, at=LATER + timedelta(minutes=2),
+                actor=self.agent, at=failed_at + timedelta(seconds=1),
                 retry_of="wrong-execution",
             )
 
@@ -342,8 +367,9 @@ class DomainCoreTests(unittest.TestCase):
 
     def test_delivery_change_completes_after_current_verification_and_human_acceptance(self):
         aggregate = self.verified_work_unit(self.change())
+        accepted_at = aggregate.events[-1].occurred_at + timedelta(minutes=1)
         aggregate = record_authority_decision(
-            aggregate, self.approval(aggregate),
+            aggregate, self.approval(aggregate, decided_at=accepted_at),
             self.assignment(self.reviewer, AuthorityRole.ACCEPTANCE),
         )
         aggregate = complete_change(
