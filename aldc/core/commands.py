@@ -347,6 +347,8 @@ def start_execution(
     retry_of: str | None = None,
 ) -> ChangeAggregate:
     _ensure_open(aggregate)
+    if aggregate.change.lifecycle_state is not ChangeState.RUNNING:
+        raise DomainError("Change must be running before a WorkUnit can execute")
     units = _work_unit_map(aggregate)
     unit = units.get(work_unit_id)
     if unit is None:
@@ -495,6 +497,8 @@ def record_verification(
         raise DomainError("Verification belongs to another Change")
     if verification.scope_revision_id != aggregate.change.current_scope_revision_id:
         raise DomainError("Verification must identify the current ScopeRevision")
+    if verification.executor_id != actor.actor_id:
+        raise DomainError("Verification executor must match the Actor recording it")
     if verification.work_unit_id is not None:
         unit = next(
             (item for item in aggregate.work_units
@@ -628,6 +632,8 @@ def complete_change(
     at,
 ) -> ChangeAggregate:
     _ensure_open(aggregate)
+    if aggregate.change.lifecycle_state is not ChangeState.RUNNING:
+        raise DomainError("Change must be running before it can be completed")
     unfinished = [
         item.work_unit_id for item in aggregate.work_units
         if item.state not in {WorkUnitState.COMPLETED, WorkUnitState.CANCELLED}
