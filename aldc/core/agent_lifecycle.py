@@ -34,6 +34,7 @@ class AgentTransitionStatus(str, Enum):
 class AgentVersionReference:
     """Immutable pointer to an agent specification stored in GitHub."""
 
+    specification_version: str
     version_ref: str
     repository: str
     commit_sha: str
@@ -41,7 +42,7 @@ class AgentVersionReference:
     specification_digest: str
 
     def __post_init__(self) -> None:
-        for field in ("version_ref", "repository", "specification_path"):
+        for field in ("specification_version", "version_ref", "repository", "specification_path"):
             _required_text(getattr(self, field), field)
         if not _SHA40.fullmatch(self.commit_sha):
             raise DomainError("commit_sha must be a full immutable 40-character Git SHA")
@@ -62,6 +63,7 @@ class AgentExecutionCheckpointReference:
     execution_ref: str
     agent_id: str
     tenant_ref: str
+    specification_version: str
     specification_version_ref: str
     checkpoint_format: str
     checkpoint_digest: str
@@ -72,7 +74,7 @@ class AgentExecutionCheckpointReference:
     def __post_init__(self) -> None:
         for field in (
             "checkpoint_ref", "execution_ref", "agent_id", "tenant_ref",
-            "specification_version_ref", "checkpoint_format",
+            "specification_version", "specification_version_ref", "checkpoint_format",
         ):
             _required_text(getattr(self, field), field)
         if not _SHA256.fullmatch(self.checkpoint_digest):
@@ -95,6 +97,7 @@ class AgentQuiescenceReceipt:
 
     agent_id: str
     tenant_ref: str
+    source_specification_version: str
     source_version_ref: str
     transition_id: str
     admission_closed: bool
@@ -104,7 +107,10 @@ class AgentQuiescenceReceipt:
     completed_at: datetime
 
     def __post_init__(self) -> None:
-        for field in ("agent_id", "tenant_ref", "source_version_ref", "transition_id"):
+        for field in (
+            "agent_id", "tenant_ref", "source_specification_version",
+            "source_version_ref", "transition_id",
+        ):
             _required_text(getattr(self, field), field)
         if self.admission_closed is not True:
             raise DomainError("quiescence requires closed execution admission")
@@ -127,6 +133,7 @@ class AgentQuiescenceReceipt:
             if (
                 checkpoint.agent_id != self.agent_id
                 or checkpoint.tenant_ref != self.tenant_ref
+                or checkpoint.specification_version != self.source_specification_version
                 or checkpoint.specification_version_ref != self.source_version_ref
             ):
                 raise DomainError("checkpoint is outside the quiescence receipt scope")
@@ -200,6 +207,7 @@ class AgentExecutionResumeReceipt:
     execution_ref: str
     agent_id: str
     tenant_ref: str
+    specification_version: str
     specification_version_ref: str
     transition_id: str
     resumed_at: datetime
@@ -207,7 +215,7 @@ class AgentExecutionResumeReceipt:
     def __post_init__(self) -> None:
         for field in (
             "checkpoint_ref", "execution_ref", "agent_id", "tenant_ref",
-            "specification_version_ref", "transition_id",
+            "specification_version", "specification_version_ref", "transition_id",
         ):
             _required_text(getattr(self, field), field)
         _aware_datetime(self.resumed_at, "resumed_at")
@@ -248,6 +256,7 @@ class AgentVersionTransition:
                 raise DomainError("a quiesced transition requires a quiescence receipt")
             if (
                 self.quiescence_receipt.transition_id != self.transition_id
+                or self.quiescence_receipt.source_specification_version != self.source_version.specification_version
                 or self.quiescence_receipt.source_version_ref != self.source_version.version_ref
             ):
                 raise DomainError("quiescence receipt does not match the transition source")
@@ -333,6 +342,7 @@ class AgentVersionActivation:
             raise DomainError("checkpoints_to_resume contains an invalid checkpoint")
         if any(
             item.agent_id != self.registration.agent_id
+            or item.specification_version != self.registration.current_version.specification_version
             or item.specification_version_ref != self.registration.current_version.version_ref
             for item in checkpoints
         ):
@@ -425,6 +435,7 @@ def record_agent_quiescence(
         raise DomainError("agent must have an interrupting version transition")
     if (
         receipt.agent_id != registration.agent_id
+        or receipt.source_specification_version != transition.source_version.specification_version
         or receipt.source_version_ref != transition.source_version.version_ref
         or receipt.transition_id != transition.transition_id
     ):
@@ -536,8 +547,11 @@ def record_agent_execution_resumed(
         raise DomainError("execution cannot resume while a version transition is active")
     if receipt.agent_id != registration.agent_id:
         raise DomainError("resume receipt belongs to another agent")
-    if receipt.specification_version_ref != registration.current_version.version_ref:
-        raise DomainError("checkpoint can resume only under its exact active specification version")
+    if (
+        receipt.specification_version != registration.current_version.specification_version
+        or receipt.specification_version_ref != registration.current_version.version_ref
+    ):
+        raise DomainError("checkpoint can resume only under its exact active specification version and immutable reference")
     if receipt.transition_id != registration.last_activation_transition_id:
         raise DomainError("resume receipt does not belong to the latest activation")
     record_index = next(
@@ -554,6 +568,7 @@ def record_agent_execution_resumed(
         record.execution_ref != receipt.execution_ref
         or record.agent_id != receipt.agent_id
         or record.checkpoint.tenant_ref != receipt.tenant_ref
+        or record.checkpoint.specification_version != receipt.specification_version
         or record.source_version_ref != receipt.specification_version_ref
     ):
         raise DomainError("resume receipt does not match the recorded interruption")
