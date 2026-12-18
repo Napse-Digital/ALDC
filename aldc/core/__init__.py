@@ -1,5 +1,12 @@
 """Public API for the initial executable ALDC domain core."""
 
+from .agent_lifecycle import (
+    AgentRegistration,
+    AgentVersionReference,
+    approve_agent_version,
+    register_agent,
+)
+
 from .commands import (
     add_evidence,
     add_work_unit,
@@ -49,15 +56,15 @@ from .models import (
 )
 
 __all__ = [
-    "Actor", "ActorKind", "Approval", "ArtifactKind", "ArtifactReference",
+    "Actor", "ActorKind", "AgentRegistration", "AgentVersionReference", "Approval", "ArtifactKind", "ArtifactReference",
     "ArtifactRelation", "AuthorityAction", "AuthorityDecision", "AuthorityRole",
     "Change", "ChangeAggregate", "ChangeRegime", "ChangeState", "DecisionOutcome",
     "DomainError", "EngineeringExecution", "Evidence", "EvidenceMethod",
     "ExecutionStatus", "GovernanceEvent", "Project", "RoleAssignment",
     "ScopeRevision", "Verification", "VerificationOutcome", "WorkUnit",
     "WorkUnitState", "add_evidence", "add_work_unit", "attach_artifact",
-    "complete_change", "complete_work_unit", "create_change", "create_project",
+    "approve_agent_version", "complete_change", "complete_work_unit", "create_change", "create_project",
     "finish_execution", "is_verification_current", "promote_exploratory_change",
     "record_authority_decision", "record_verification", "revise_scope",
-    "set_work_unit_dependencies", "start_execution", "transition_change",
+    "register_agent", "set_work_unit_dependencies", "start_execution", "transition_change",
 ]
