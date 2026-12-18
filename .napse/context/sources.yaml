@@ -14,11 +14,11 @@ repositories:
     integration_contract_revision: "9fd7772da6d8fef949a57741020f59a3372ed5b9"
     http_composition_pr: 13
     http_composition_merge_commit: "dc65c4db8ad7d88d81a574dcee5327f21cd27bf1"
-    http_composition_status: "FastAPI reference app merged; ALDC PR #15 manual combined-checkout runner merged; execution awaits read-only NAF repository secret"
+    http_composition_status: "FastAPI reference app merged; ALDC PR #15 manual combined-checkout runner merged; actual ALDC adapter integration passed in workflow 50335348975; production deployment remains pending"
     adapter_merge_commit: "a4a31623d8367a607f1df9454bfa39ad80044b8c"
     aldc_integration_runner_pr: 15
     aldc_integration_runner_merge_commit: "6fe9a0dbc0a621c5028fef13fd3f914b17d53272"
-    role: "NAF technical agent foundation; FastAPI reference composition merged in PR #13. ALDC combined integration runner merged in PR #15; test execution awaits the read-only repository secret; production deployment remains pending."
+    role: "NAF technical agent foundation; FastAPI reference composition merged in PR #13. ALDC combined integration runner merged in PR #15; actual adapter-over-ASGI test passed in workflow 50335348975; production deployment remains pending."
   - id: naf-legacy
     url: "https://github.com/Napse-Digital/Naf-Sdk"
     baseline_branch: "codex/backend-cli-mcp-ci-memory"
