@@ -106,7 +106,7 @@ class NafFastApiInProcessIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         now = datetime.now(timezone.utc)
-        token = jwt.encode(
+        self.access_token = jwt.encode(
             {
                 "iss": ISSUER,
                 "aud": AUDIENCE,
@@ -152,7 +152,7 @@ class NafFastApiInProcessIntegrationTests(unittest.TestCase):
 
         with TestClient(self.app, base_url="https://naf.integration.test") as client:
             transport = _TestClientNafTransport(client)
-            token_provider = _InProcessTokenProvider(self._token())
+            token_provider = _InProcessTokenProvider(self.access_token)
             adapter = NafAgentFoundationAdapter(
                 base_url="https://naf.integration.test",
                 audience=AUDIENCE,
@@ -242,22 +242,6 @@ class NafFastApiInProcessIntegrationTests(unittest.TestCase):
                 ],
             )
 
-    def _token(self):
-        now = datetime.now(timezone.utc)
-        return jwt.encode(
-            {
-                "iss": ISSUER,
-                "aud": AUDIENCE,
-                "sub": "service://aldc-integration-test",
-                "jti": "aldc-integration-token-1",
-                "iat": int((now - timedelta(seconds=5)).timestamp()),
-                "exp": int((now + timedelta(minutes=5)).timestamp()),
-                "tenant_refs": [TENANT_REF],
-                "roles": ["naf.integration.test"],
-            },
-            self.private_key,
-            algorithm="RS256",
-        )
 
 
 if __name__ == "__main__":
