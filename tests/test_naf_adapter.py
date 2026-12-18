@@ -5,7 +5,6 @@ import unittest
 
 from aldc.adapters.naf import (
     NafAgentFoundationAdapter,
-    NafHttpResponse,
     NafAuthorizationError,
     NafIntegrationIndeterminateError,
     NafProtocolError,
@@ -24,9 +23,10 @@ class FakeTokenProvider:
         return self.tokens[len(self.calls) - 1]
 
 
-class FakeResponse(NafHttpResponse):
+class FakeResponse:
     def __init__(self, status_code, body):
-        super().__init__(status_code=status_code, body=json.dumps(body).encode("utf-8"))
+        self.status_code = status_code
+        self.body = json.dumps(body).encode("utf-8")
 
 
 class FakeTransport:
