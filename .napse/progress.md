@@ -36,6 +36,8 @@ Post-RED implementation corrections are now on the branch: a8f66d40ab3902170bfcd
 
 Additional scope-lifecycle tests were committed separately before implementation: 03d0be186bda35d533e508821def5cc336a6bd0a. They require completed WorkUnits to reopen on a new ScopeRevision and prevent scope mutation while an EngineeringExecution is running. RED evidence for these cases is pending.
 
+Scope lifecycle correction committed: e753eb05bd7673f69a4e2ea669ae748f060876e4. It prevents scope edits during active execution, reopens prior executed/completed WorkUnits on a new ScopeRevision, preserves historical executions/evidence, and records WorkUnit reopening events. A current-head GREEN run is pending.
+
 ## Current handoff
 
 - Work item: [P1 core](tasks/p1-executable-core.md)
