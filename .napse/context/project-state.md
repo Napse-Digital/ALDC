@@ -118,3 +118,15 @@ PR CI [50216794298](https://github.com/Napse-Digital/ALDC/actions/runs/502167942
 - The actual adapter test `test_actual_aldc_adapter_drives_every_naf_operation_over_asgi_http` ran without skip: **1 test, OK**. This validates the actual ALDC adapter against the NAF in-process FastAPI/ASGI composition.
 - OPS-0002 is complete for the in-process runner and its successful combined test. The workflow result confirms that the secret grants usable repository read access; the token's exact configured permission scope is not exposed in workflow logs.
 - CHG-0010's in-process integration acceptance is complete. P5/CHG-0009 production acceptance remains open for the separate IdP, secret-manager, distributed-storage, external-audit, deployment, real-adapter and operational-security gates. No production service or staging connectivity is claimed.
+
+## Agent version lifecycle and transition control — CHG-0003 (2026-12-18)
+
+- ALDC PR #17 merged to `main` as the project-scoped agent registration and Git-backed version-reference slice. The current ALDC `main` baseline is `425d75686ad2f509fd375f2d0aae03691ef8146a`.
+- The follow-up state machine is in ALDC PR #18 (Draft): https://github.com/Napse-Digital/ALDC/pull/18, branch `feat/agent-version-transition-control`.
+- The current ALDC domain stores one current version, at most one active transition, interruption attribution/checkpoint descriptors, and the latest activation correlation. A transition blocks new execution admission; the current version pointer does not change until formal approval and activation.
+- A valid quiescence receipt must match the exact agent, source version and transition; prove admission closed and zero running executions; and provide one checkpoint per execution observed running. Rollback selects only unresumed checkpoint descriptors for the exact version being restored.
+- Resume receipts are checked against the exact checkpoint, execution, agent, tenant, current version and most recent activation. New version transitions are blocked while checkpoints belonging to the current active version still await resume.
+- ALDC ADR-0008 and `docs/interfaces/contracts.md` now record the confirmed lifecycle contract and the fail-closed behavior.
+- Latest branch CI [50355989655](https://github.com/Napse-Digital/ALDC/actions/runs/50355989655): **78 tests passed**, 1 cross-repository NAF integration test skipped because the standalone job does not install NAF.
+- NAF PR #16 (Draft): https://github.com/Napse-Digital/napse-agent-framework/pull/16, branch `feat/version-transition-execution-control`, current head `cf5c01d6974ff8157fa156ed21c7c256b4902708`. It defines ExecutionControlPort/checkpoint contracts; NAF CI [50354472091](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50354472091) passed. NAF still has no generic execution worker, interruption/resume HTTP endpoints or concrete durable checkpoint store.
+- Residual work: ALDC outbound HTTP adapter mapping and combined cross-repository contract test; NAF concrete runtime adapter/worker and durable checkpoint backend. No production interruption/resumption is claimed.
