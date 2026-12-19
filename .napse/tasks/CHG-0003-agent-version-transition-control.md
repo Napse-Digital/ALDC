@@ -96,3 +96,14 @@ Make project-specific agent version updates and rollback explicit, approval-gate
 - NAF PR #17 was closed as superseded, not merged: https://github.com/Napse-Digital/napse-agent-framework/pull/17.
 - Rebased PR CI [50387856991](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387856991) and post-merge NAF `main` CI [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756) both passed 259 tests and OpenAPI YAML validation.
 - The repository persists metadata and one-time resume markers only. It does not provide runtime snapshot bytes, actual interruption, or runtime restoration.
+
+
+## Current cross-repository verification status (2026-12-18)
+
+- ALDC implementation PR #18 is merged to `main` as `a6072754d53bb9bd716f826b25a86a0e0548a5c4`; this is no longer draft work.
+- NAF transition contract, conformance criteria, capability preflight and SQLite checkpoint metadata repository are merged in NAF PRs #16, #18, #19 and #20 respectively.
+- NAF main CI after PR #20 [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756) and subsequent docs CI [50388102736](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50388102736) passed 259 tests and OpenAPI validation.
+- ALDC standalone main CI [50388209578](https://github.com/Napse-Digital/ALDC/actions/runs/50388209578) passed 91 tests; 3 cross-repository tests skipped as expected without NAF installed.
+- The updated manual combined workflow, which now includes both ASGI integration and receipt-contract serialization/mapping, remains pending against NAF `main`. The older successful workflow [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975) does not cover the newer CHG-0003 transition contracts.
+- No concrete runtime adapter or worker has proven live interruption, durable snapshot bytes, effect reconciliation and exact-version resume. SQLite currently stores checkpoint metadata and one-time resume markers only.
+- Runtime target remains unselected; implementation must remain framework-neutral until that choice is made. No production readiness is claimed.

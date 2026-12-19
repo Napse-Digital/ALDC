@@ -135,3 +135,19 @@ The prior checkpoint incorrectly retained the pre-merge state. GitHub confirms A
 - NAF PR CI [50387856991](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387856991) and post-merge `main` CI [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756): 259 tests passed and OpenAPI YAML validation passed.
 - This repository persists checkpoint metadata and one-time resume markers only. Concrete runtime interruption, snapshot byte storage, effect reconciliation and restore remain unproven.
 - ALDC's manual combined workflow against NAF `main` remains pending; no dispatch is claimed.
+
+
+## Estado reconciliado — 2026-12-18 (fonte: GitHub)
+
+Esta seção substitui qualquer status anterior neste arquivo que descreva PRs de transição como Draft ou branches antigas como trabalho ativo.
+
+- ALDC PR #18 foi merged em `main` no commit `a6072754d53bb9bd716f826b25a86a0e0548a5c4`; o trabalho de lifecycle/transition control não está mais em Draft.
+- NAF PR #16 (contratos de transição), #18 (critérios de conformidade), #19 (declaração tipada de capacidades) e #20 (repositório SQLite de metadados de checkpoint) estão merged em `main`. NAF PR #17 foi fechado como superseded, não merged.
+- NAF main CI após PR #20: [50387962756](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50387962756), 259 testes e validação OpenAPI; validação subsequente de documentação: [50388102736](https://github.com/Napse-Digital/napse-agent-framework/actions/runs/50388102736), mesmos resultados.
+- ALDC main CI: [50388209578](https://github.com/Napse-Digital/ALDC/actions/runs/50388209578), 91 testes aprovados e 3 skips esperados porque NAF não está instalado no job isolado.
+- Não há PRs nem issues abertas nos dois repositórios na verificação de 2026-12-18.
+- O workflow manual combinado ALDC→NAF foi aprovado e executado anteriormente para CHG-0010 (run [50335348975](https://github.com/Napse-Digital/ALDC/actions/runs/50335348975)). A execução atualizada que inclui os contratos de CHG-0003/CHG-0011 ainda não foi despachada contra NAF `main`; não afirmar que foi executada.
+- NAF persiste metadados e marcadores de retomada de checkpoint, não bytes de snapshot. Nenhum worker/adaptador concreto demonstrou interrupção real, persistência de snapshot, reconciliação de efeitos e restauração.
+- Runtime concreto permanece deliberadamente não selecionado. O harness interno do ALDC não transforma LangGraph/Deep Agents em requisito universal do NAF.
+
+**Fronteira atual:** os contratos e o controle de lifecycle estão implementados e testados; a execução real de transição continua não comprovada. O próximo trabalho framework-neutral deve permanecer no contrato/conformance até que um runtime-alvo seja explicitamente escolhido.
