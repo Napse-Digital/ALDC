@@ -2,7 +2,7 @@
 
 **Snapshot verificado:** 2026-12-28  
 **Repositório:** Napse-Digital/ALDC  
-**Main baseline:** 51586892820d8fefe37888af79ed526e91f38fcb
+**Main baseline:** 3a209094b7a9bd9d998f1abc4434faef8fba07e2
 
 ## Papel
 
