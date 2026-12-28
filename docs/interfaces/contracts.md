@@ -236,7 +236,7 @@ The adapter provides these logical operations:
 |---|---|---|
 | Provision technical identity | POST /v1/agents | NAF AgentIdentity; ALDC stores its reference |
 | Read technical identity | GET /v1/agents/{agent_id} | NAF |
-| Validate an ALDC-authored specification | POST /v1/agents/{agent_id}/specifications/validate | NAF schema validator; ALDC decides what to do with the result |
+| Validate a product-defined engineering specification revision | POST /v1/agents/{agent_id}/specifications/validate | Product defines semantic content; ALDC submits/reviews the immutable engineering revision; NAF validates the schema |
 | Register an implementation/runtime binding | POST /v1/agents/{agent_id}/runtime-bindings | NAF RuntimeBinding |
 | Request technical evaluation | POST /v1/agents/{agent_id}/evaluations | NAF EvaluationRun and evidence references |
 
