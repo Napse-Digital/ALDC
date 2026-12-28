@@ -3,6 +3,8 @@
 **Status:** accepted as integration boundary; client implementation in PR #11  
 **Date:** 2026-12-18
 
+> **Authority clarification (2026-12-28):** This ADR preserves the accepted outbound-adapter boundary and its transport/idempotency decisions. The earlier wording that ALDC determines agent-specific specification values is superseded by the Napse ecosystem authority baseline: product owners define product-semantic intent and permissions; ALDC records/version-controls the immutable engineering revision and owns lifecycle; NAF defines and validates the technical model. ALDC release decisions do not authorize individual product-domain effects. This clarification does not change the adapter transport behavior or grant ALDC a product permission.
+
 ## Context
 
 ALDC determines agent-specific specification values and owns the canonical agent registry and lifecycle. NAF owns the reusable agent meta-model/schema, technical identity mechanism, runtime binding and technical evaluation execution. The systems need an integration adapter without merging their domains or introducing NAF transport dependencies into the ALDC core.
