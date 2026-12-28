@@ -38,12 +38,13 @@ The detailed Change aggregate, context facts, policy evaluation, authority decis
 
 An agent's identity and specification have two related authorities:
 
+- The consuming product and its responsible owners define agent-specific semantic intent, requirements, domain data boundaries and expected business effects.
 - NAF defines the agent meta-model, identity mechanism, schema and structural validation.
-- ALDC determines the agent-specific specification values and requirements, stores the approved engineering version, and governs its lifecycle.
+- ALDC records and versions the immutable engineering revision, applies engineering criteria, stores the approved engineering version and governs its lifecycle; it does not originate product intent or grant product-domain permissions.
 
 ALDC stores the canonical agent registration record, including the NAF-issued technical identity, specification/version references and lifecycle associations. NAF owns runtime binding/configuration, execution/session state and operational health, but does not become a competing registry of record. Do not merge lifecycle state with runtime state.
 
-The agent-specific specification may include mission, responsibilities, expected capabilities, behavior, autonomy limits, input/output contracts, required tools/integrations and evaluation/acceptance criteria. ALDC determines these values through engineering. NAF defines the schema and validates compatibility.
+The agent-specific specification may include mission, responsibilities, expected capabilities, behavior, autonomy limits, input/output contracts, required tools/integrations and evaluation/acceptance criteria. The consuming product and its responsible owners define the semantic values and requirements. ALDC records and versions the immutable engineering revision and determines engineering acceptance; NAF defines the schema and validates compatibility.
 
 ### Agent version transition and checkpoint recovery
 
