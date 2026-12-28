@@ -1,7 +1,7 @@
 # Handoff — ALDC
 
 **Snapshot:** 2026-12-28  
-**Main baseline verificado:** 51586892820d8fefe37888af79ed526e91f38fcb
+**Main baseline verificado:** 3a209094b7a9bd9d998f1abc4434faef8fba07e2
 
 P1 core está merged e in-memory. O adapter ALDC→NAF e a transição de versão de agentes estão implementados. O ponto operacional pendente é validar a integração cruzada dos contratos mais recentes contra a versão NAF atual; o teste anterior 50335348975 não cobre automaticamente CHG-0011.
 
