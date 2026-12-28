@@ -36,17 +36,19 @@ These are domains within one integrated ALDC system, not necessarily separate pr
 | Concern | Authority |
 |---|---|
 | Project, Change, WorkUnit and engineering execution records | ALDC |
-| Agent-specific engineering requirements and specification values | ALDC |
+| Product-semantic mission and agent requirements | Consuming product and responsible owners |
+| Immutable engineering specification revision, engineering criteria, qualification and release | ALDC |
 | Agent specification meta-model, schemas and technical identity mechanisms | NAF |
+| Product domain data, tenants, membership, permissions and business-effect authorization | Consuming product |
 | Agent technical identity mechanism | NAF |
 | Canonical agent registry and engineering/lifecycle record | ALDC |
 | Runtime binding and runtime configuration | NAF |
 | Agent lifecycle record, lifecycle state, qualification and release decision | ALDC |
 | Runtime configuration, bindings and execution state | NAF or selected external runtime |
 | Organization-wide security, privacy and autonomy requirements | Napse |
-| Enforcement of runtime restrictions | NAF, harness, adapters and effectful systems |
+| Technical enforcement of policy outcomes | NAF, harness, adapters and effectful systems; the product remains the permission authority |
 
-ALDC determines the content of an agent's engineering specification using the models and contracts exposed by NAF. NAF validates the specification and provides the technical identity mechanism. ALDC maintains the canonical agent record, including its NAF identity reference, specification versions and lifecycle history. NAF materializes runtime bindings and configuration; it must not become a competing canonical registry of agents.
+The consuming product and its responsible owners determine the semantic content of an agent's specification: mission, responsibilities, product data boundaries, expected behavior and domain effects. ALDC records and versions the immutable engineering revision, applies engineering criteria and owns qualification/release and the canonical agent lifecycle record. NAF defines and validates the technical schema, provides the technical identity mechanism and materializes runtime bindings/configuration; it must not become a competing canonical registry or a source of product permissions. A release authorizes a version for use, not an individual business effect.
 
 ## Engineering orchestration
 
