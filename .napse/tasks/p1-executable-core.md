@@ -1,7 +1,7 @@
 # P1 — Minimum executable ALDC domain core
 
 **Task ID:** ALDC-P1-CORE  
-**Change:** [CHG-0001](../changes/CHG-0001-aldc-executable-core-p1.md)  
+**Change:** [CHG-0001](../../docs/engineering/changes/CHG-0001-aldc-executable-core-p1.md)  
 **Status:** done — merged in ALDC PR #10  
 **Priority:** P1  
 **Owner repository:** Napse-Digital/ALDC  
