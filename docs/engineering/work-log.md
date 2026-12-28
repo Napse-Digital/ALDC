@@ -36,7 +36,7 @@ The core remains in-memory. It is not an ALDC service, database, API, policy eng
 
 ## Current handoff
 
-- Work item: [P1 core](tasks/p1-executable-core.md)
+- Work item: [P1 core](../../.napse/tasks/p1-executable-core.md)
 - Architecture decision: [ADR-0006](../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md)
 - Change record: [CHG-0001](changes/CHG-0001-aldc-executable-core-p1.md)
 - PR #10: https://github.com/Napse-Digital/ALDC/pull/10 (merged 2026-12-18).
