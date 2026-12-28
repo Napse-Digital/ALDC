@@ -22,6 +22,13 @@ O humano responsável:
 6. Ao retomar uma iniciativa em andamento, leia .napse/README.md, .napse/progress.md, o contexto do projeto e os registros de tarefa relacionados.
 7. Trate .napse/ como memória operacional de continuidade; ela não substitui ADRs, contratos aprovados, políticas, código ou evidências.
 
+## Continuidade de implementação
+
+- Trate .napse/ exclusivamente como cache reconstruível para contexto, fontes e handoff de agentes de implementação.
+- Não guarde registros canônicos de Changes, WorkUnits, decisões, policies, identidade, aprovações ou lifecycle dentro de .napse/.
+- Notas locais em .napse/tasks/ não criam WorkUnits nem substituem a autoridade do ALDC.
+- Siga a [convenção .napse da Napse](https://github.com/Napse-Digital/napse/blob/main/docs/solution-engineering-architecture/implementation-continuity-cache.md).
+
 ## Regras de implementação
 
 - Não use um prompt único e amplo para implementar um sistema inteiro.

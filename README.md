@@ -26,12 +26,12 @@ O core é deliberadamente independente de infraestrutura e permanece em memória
 
 ## Project continuity and active work
 
-- [Project memory](.napse/README.md)
+- [Implementation cache](.napse/README.md)
 - [Current checkpoint](.napse/progress.md)
-- [CHG-0001 bootstrap record — completed](.napse/changes/CHG-0001-aldc-executable-core-p1.md)
+- [CHG-0001 bootstrap record — completed](docs/engineering/changes/CHG-0001-aldc-executable-core-p1.md)
 - [P1 acceptance record and test evidence](.napse/tasks/p1-executable-core.md)
 - [Current agent lifecycle work item — CHG-0003](.napse/tasks/CHG-0003-agent-version-transition-control.md)
-- [Implementation roadmap](.napse/tasks/roadmap.md)
+- [Implementation roadmap](docs/engineering/roadmap.md)
 
 ## Development and validation
 
