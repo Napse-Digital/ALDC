@@ -89,7 +89,7 @@ This core validates domain-level role assignments and scope binding. It does not
 - Phase 0 context: `.napse/context/project-state.md`.
 - Domain basis: `docs/domain/change-data-model.md`.
 - Architecture basis: `docs/architecture/architecture.md` and ADR-0005.
-- Architecture boundary: [ADR-0006](../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md).
+- Architecture boundary: [ADR-0006](../../../docs/architecture/decisions/ADR-0006-initial-executable-domain-core.md).
 - Test plan: `.napse/tasks/p1-executable-core.md`.
 - Final GREEN CI: [run 80](https://github.com/Napse-Digital/ALDC/actions/runs/50197622336) — repository validator PASS; 39 tests PASS.
 - Pull request: https://github.com/Napse-Digital/ALDC/pull/10 (merged 2026-12-18).
