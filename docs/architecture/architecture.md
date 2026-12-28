@@ -72,14 +72,11 @@ NAF owns the agent meta-model and its technical/operational mechanisms. The cons
 | Agent specification | Defines product intent, mission, responsibilities, data boundaries and expected domain effects | Records/versions the immutable engineering revision; applies engineering criteria and acceptance | Defines schema/meta-model, validates structure and exposes technical constraints |
 | Product domain, canonical data, tenant membership and business permissions | Owns | Does not own or grant | Provides technical enforcement mechanisms, not domain permissions |
 | Individual business-effect authorization | Decides whether the actor, tenant, resource, state and operation are permitted | Engineering release is not per-effect authorization | Verifies/enforces the product decision and applicable restrictions |
-| Agent technical identity | References NAF-issued identity | Defines/provisions the technical identity mechanism |
-| Canonical agent registry | Owns the authoritative agent record and its lifecycle associations | Does not maintain a competing registry of record |
-| Lifecycle | Owns lifecycle record, qualification, approval and release | Reports operational facts; does not change ALDC lifecycle state |
-| Runtime configuration | Defines required outcomes and constraints | Determines and materializes runtime configuration |
-| Operational registration record | Owns canonical registration record and links identity, project, spec/version and lifecycle | Supplies runtime-binding/configuration capabilities and operational facts |
-| Evaluation | Defines criteria, thresholds and acceptance decision | Provides evaluation execution and operational results |
-| Security/autonomy | Applies engineering gates to organizational/project requirements | Enforces runtime controls and platform baseline |
-| Tools/integrations | Specifies required capabilities | Catalogs, connects and executes available capabilities under policy |
+| Agent technical identity | Associates NAF identity with product context | References NAF-issued identity | Defines/provisions the technical identity mechanism |
+| Canonical agent registry | Consumes product-relevant registration/status | Owns the authoritative agent record and its lifecycle associations | Does not maintain a competing registry of record |
+| Lifecycle | Consumes release/qualification status | Owns lifecycle record, qualification, approval and release | Reports operational facts; does not change ALDC lifecycle state |
+| Runtime configuration | Supplies product-specific requirements and constraints | Defines required outcomes and engineering constraints | Determines and materializes runtime configuration |
+| Evaluation | Defines product success conditions and representative domain cases | Defines criteria, thresholds and acceptance decision | Provides evaluation execution and operational results |
 
 The phrase **operational state** must be qualified. ALDC owns engineering/lifecycle state; NAF or the selected runtime owns execution, health and availability state. These states are correlated, not merged.
 
