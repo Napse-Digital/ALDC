@@ -2,7 +2,7 @@
 
 **Snapshot verificado:** 2026-12-28  
 **Repositório:** Napse-Digital/ALDC  
-**Main baseline:** 758cac38b2454c429c653134358ba1a85d707f34
+**Main baseline:** 51586892820d8fefe37888af79ed526e91f38fcb
 
 ## Papel
 
@@ -24,4 +24,4 @@ ALDC é o sistema integrado de engenharia e lifecycle para software e agentes. C
 
 ## Continuidade
 
-Consultar a roadmap em docs/engineering/roadmap.md e as Changes bootstrap em docs/engineering/changes/. Confirmar os PRs e CI atuais antes de retomar. Este arquivo é apenas um snapshot, não autoridade de lifecycle.
+Os registros históricos de execução que ainda estavam em .napse/tasks/ foram preservados em docs/engineering/records/; agora tasks/ contém somente seu README de escopo. Consultar roadmap em docs/engineering/roadmap.md e Changes bootstrap em docs/engineering/changes/. Este cache é apenas um snapshot, não autoridade de lifecycle.
