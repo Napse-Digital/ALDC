@@ -3,7 +3,7 @@ snapshot:
   generated_on: "2026-12-28"
   repository: "Napse-Digital/ALDC"
   branch: "main"
-  commit: "51586892820d8fefe37888af79ed526e91f38fcb"
+  commit: "3a209094b7a9bd9d998f1abc4434faef8fba07e2"
 sources:
   - id: repository-index
     authority: "índice de entrada"
