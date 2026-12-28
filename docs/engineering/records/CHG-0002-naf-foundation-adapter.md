@@ -1,5 +1,7 @@
 > Archived from `.napse/tasks/` on 2026-12-28. Historical execution/acceptance record; not a canonical ALDC Change or WorkUnit. The normative Change definition and current roadmap remain under `docs/engineering/`.
 
+> **Authority reconciliation (2026-12-28):** This historical record retains the specification-authoring language used at execution time. That framing is superseded for current work: product owners define product-semantic requirements and domain permissions; ALDC records/version-controls the immutable engineering revision and owns lifecycle; NAF defines and validates the technical schema. ALDC approval/release is not authorization for an individual business effect.
+
 # CHG-0002 — NAF agent-foundation integration adapter
 
 **Status:** done — merged in PR #11; post-merge CI passed  
