@@ -47,6 +47,8 @@ Uses Deep Agents as the selected engineering harness. The adapter translates ALD
 
 The ALDC orchestrator uses LangGraph. LangChain supplies abstractions and integration components. LangSmith is optional.
 
+The Engineering Agent is an internal ALDC capability, not a Napse-Agents commercial portfolio product. Its code and runtime composition live with ALDC's engineering harness. It can operate on ALDC and other repositories only when those repositories are explicit, authorized targets of the relevant Change/WorkUnits; the same target-specific controls apply to self-modification. See [ADR-0009](decisions/ADR-0009-engineering-agent-execution-boundary.md).
+
 ### Verification, Evidence and Audit
 
 Maintains evidence descriptors, provenance, verification results, approval decisions, qualification records and lifecycle history. Large outputs and traces may remain in their originating systems; ALDC stores stable references, integrity information and decisions made from them.
