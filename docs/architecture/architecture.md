@@ -5,7 +5,7 @@
 
 ## System boundary
 
-ALDC is the authoritative engineering control system. It owns engineering lifecycle state and coordinates work; it does not own the internal execution engine of every agent or the runtime of every managed product.
+ALDC is the authoritative engineering control system. It owns engineering lifecycle state and coordinates work; it does not own the internal execution engine of every agent or the runtime of every managed product. Each consuming product remains authoritative over its domain, canonical data, tenants, users, permissions and business effects. ALDC approval/release never grants a product-domain permission.
 
     Napse organizational requirements
                   |
@@ -47,6 +47,8 @@ Uses Deep Agents as the selected engineering harness. The adapter translates ALD
 
 The ALDC orchestrator uses LangGraph. LangChain supplies abstractions and integration components. LangSmith is optional.
 
+The Engineering Agent is an internal ALDC capability, not a Napse-Agents commercial portfolio product. Its code and runtime composition live with ALDC's engineering harness. It can operate on ALDC and other repositories only when those repositories are explicit, authorized targets of the relevant Change/WorkUnits; the same target-specific controls apply to self-modification. See [ADR-0009](decisions/ADR-0009-engineering-agent-execution-boundary.md).
+
 ### Verification, Evidence and Audit
 
 Maintains evidence descriptors, provenance, verification results, approval decisions, qualification records and lifecycle history. Large outputs and traces may remain in their originating systems; ALDC stores stable references, integrity information and decisions made from them.
@@ -65,38 +67,40 @@ The same Change may affect software, an agent, infrastructure and policy togethe
 
 ## Boundary with NAF
 
-NAF owns the agent meta-model and its technical/operational mechanisms. ALDC determines agent-specific engineering content and governs its lifecycle.
+NAF owns the agent meta-model and its technical/operational mechanisms. The consuming product and its responsible owners determine product-semantic intent and requirements. ALDC records and versions the immutable engineering revision, applies engineering criteria and governs its lifecycle.
 
-| Concern | ALDC | NAF |
-|---|---|---|
-| Agent specification | Determines values and requirements; versions approved engineering specification | Defines schema/meta-model, validates structure and exposes technical constraints |
-| Agent technical identity | References NAF-issued identity | Defines/provisions the technical identity mechanism |
-| Canonical agent registry | Owns the authoritative agent record and its lifecycle associations | Does not maintain a competing registry of record |
-| Lifecycle | Owns lifecycle record, qualification, approval and release | Reports operational facts; does not change ALDC lifecycle state |
-| Runtime configuration | Defines required outcomes and constraints | Determines and materializes runtime configuration |
-| Operational registration record | Owns canonical registration record and links identity, project, spec/version and lifecycle | Supplies runtime-binding/configuration capabilities and operational facts |
-| Evaluation | Defines criteria, thresholds and acceptance decision | Provides evaluation execution and operational results |
-| Security/autonomy | Applies engineering gates to organizational/project requirements | Enforces runtime controls and platform baseline |
-| Tools/integrations | Specifies required capabilities | Catalogs, connects and executes available capabilities under policy |
+| Concern | Product consumer | ALDC | NAF |
+|---|---|---|---|
+| Agent specification | Defines product intent, mission, responsibilities, data boundaries and expected domain effects | Records/versions the immutable engineering revision; applies engineering criteria and acceptance | Defines schema/meta-model, validates structure and exposes technical constraints |
+| Product domain, canonical data, tenant membership and business permissions | Owns | Does not own or grant | Provides technical enforcement mechanisms, not domain permissions |
+| Individual business-effect authorization | Decides whether the actor, tenant, resource, state and operation are permitted | Engineering release is not per-effect authorization | Verifies/enforces the product decision and applicable restrictions |
+| Agent technical identity | Associates NAF identity with product context | References NAF-issued identity | Defines/provisions the technical identity mechanism |
+| Canonical agent registry | Consumes product-relevant registration/status | Owns the authoritative agent record and its lifecycle associations | Does not maintain a competing registry of record |
+| Lifecycle | Consumes release/qualification status | Owns lifecycle record, qualification, approval and release | Reports operational facts; does not change ALDC lifecycle state |
+| Runtime configuration | Supplies product-specific requirements and constraints | Defines required outcomes and engineering constraints | Determines and materializes runtime configuration |
+| Evaluation | Defines product success conditions and representative domain cases | Defines criteria, thresholds and acceptance decision | Provides evaluation execution and operational results |
 
 The phrase **operational state** must be qualified. ALDC owns engineering/lifecycle state; NAF or the selected runtime owns execution, health and availability state. These states are correlated, not merged.
 
 ## Authority flow for an agent
 
-1. ALDC creates or updates the agent engineering record and determines agent-specific specification values.
-2. The specification is validated against NAF meta-model and schemas.
-3. NAF allocates or resolves technical agent identity and registers the implementation/runtime binding.
-4. NAF materializes runtime configuration within requirements and constraints supplied by ALDC and Napse.
-5. NAF executes technical evaluation plans and returns results and evidence references.
-6. ALDC verifies evidence against its criteria, records qualification and obtains required approvals.
-7. ALDC authorizes release or activation. NAF/runtime performs the operational action and reports the outcome.
-8. ALDC records lifecycle decisions; NAF/runtime continues to report operational state.
+1. The consuming product and its responsible owners define the agent's product intent, mission, responsibilities, data boundaries and expected domain effects.
+2. ALDC records and versions the immutable engineering revision, applies engineering criteria and controls qualification/release.
+3. The specification is validated against NAF meta-model and schemas.
+4. NAF allocates or resolves technical agent identity and registers the implementation/runtime binding.
+5. NAF materializes runtime configuration within requirements and constraints supplied by the product, ALDC and Napse.
+6. NAF executes technical evaluation plans and returns results and evidence references.
+7. ALDC verifies evidence against its criteria, records qualification and obtains required approvals.
+8. ALDC authorizes release or activation. NAF/runtime performs the operational action and reports the outcome.
+9. ALDC records lifecycle decisions; NAF/runtime continues to report operational state.
 
 ## Trust and enforcement boundaries
 
 - The model or prompt is not a security boundary.
-- ALDC authorizes lifecycle operations and records who may request them.
-- NAF, the harness, adapters and effectful tools enforce permissions at execution time.
+- ALDC authorizes lifecycle operations and records who may request them; this authority is not a grant to perform business operations inside a product.
+- The consuming product authorizes domain-specific effects against its users, tenants, resources and state.
+- NAF, the harness, adapters and effectful tools provide technical enforcement points for the verified product decision and applicable Napse/engineering restrictions; they do not become the product's permission authority.
+- If the product's authorization decision cannot be verified at the effect boundary, the operation fails closed.
 - Every external event is authenticated, correlated and validated before it can update ALDC state.
 - Unknown or timed-out results are indeterminate until reconciled.
 - Release authorization is not evidence that deployment completed.

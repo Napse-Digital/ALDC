@@ -38,12 +38,13 @@ The detailed Change aggregate, context facts, policy evaluation, authority decis
 
 An agent's identity and specification have two related authorities:
 
+- The consuming product and its responsible owners define agent-specific semantic intent, requirements, domain data boundaries and expected business effects.
 - NAF defines the agent meta-model, identity mechanism, schema and structural validation.
-- ALDC determines the agent-specific specification values and requirements, stores the approved engineering version, and governs its lifecycle.
+- ALDC records and versions the immutable engineering revision, applies engineering criteria, stores the approved engineering version and governs its lifecycle; it does not originate product intent or grant product-domain permissions.
 
 ALDC stores the canonical agent registration record, including the NAF-issued technical identity, specification/version references and lifecycle associations. NAF owns runtime binding/configuration, execution/session state and operational health, but does not become a competing registry of record. Do not merge lifecycle state with runtime state.
 
-The agent-specific specification may include mission, responsibilities, expected capabilities, behavior, autonomy limits, input/output contracts, required tools/integrations and evaluation/acceptance criteria. ALDC determines these values through engineering. NAF defines the schema and validates compatibility.
+The agent-specific specification may include mission, responsibilities, expected capabilities, behavior, autonomy limits, input/output contracts, required tools/integrations and evaluation/acceptance criteria. The consuming product and its responsible owners define the semantic values and requirements. ALDC records and versions the immutable engineering revision and determines engineering acceptance; NAF defines the schema and validates compatibility.
 
 ### Agent version transition and checkpoint recovery
 
@@ -216,6 +217,14 @@ The adapter must accept an authorized execution request containing WorkUnit refe
 
 The adapter must support start, inspect, cancel/request interruption, collect outputs, collect trace/evidence references and reconcile uncertain outcomes. It must report capabilities and limitations explicitly. Internal subagent, message and memory structures of Deep Agents do not become ALDC domain entities.
 
+### Engineering Agent target and provider binding
+
+The Engineering Agent is invoked only through an authorized EngineeringExecution over accepted WorkUnits. The adapter request is a transport projection of the existing Change, exact ScopeRevision, WorkUnit, authority and context references; it is not a new canonical Assignment entity.
+
+Every repository/workspace mounted for an execution must resolve to an explicit target in the current accepted scope. The target binding identifies the repository/resource and starting revision; the applicable WorkUnit and target-specific authorization determine permitted paths and operations. This applies equally to ALDC's own repository and to external Napse/product repositories. The harness must not infer access from prompt text, organization membership or another target's permission. Multi-target Changes do not imply equal grants across targets.
+
+The execution request may carry an opaque model/runtime configuration reference and requested limits. Provider selection and secret resolution happen outside the domain core. The adapter returns normalized run facts, artifacts, evidence references, limitations and provider/model usage references when available. Raw credentials and provider secrets are never part of the request or report. Model-provider calls are data-egress effects and must pass the applicable NAF/effect authorization boundary; unsupported capabilities and uncertain outcomes are explicit failures or INDETERMINATE results, not silently downgraded behavior.
+
 ## Policy, security and reliability
 
 Policy evaluation distinguishes organizational requirements (Napse), project/lifecycle requirements (ALDC) and runtime enforcement (NAF/harness/adapters/effectful tools). ALDC may define a required restriction; only the component executing the protected operation can enforce the denial.
@@ -235,7 +244,7 @@ The adapter provides these logical operations:
 |---|---|---|
 | Provision technical identity | POST /v1/agents | NAF AgentIdentity; ALDC stores its reference |
 | Read technical identity | GET /v1/agents/{agent_id} | NAF |
-| Validate an ALDC-authored specification | POST /v1/agents/{agent_id}/specifications/validate | NAF schema validator; ALDC decides what to do with the result |
+| Validate a product-defined engineering specification revision | POST /v1/agents/{agent_id}/specifications/validate | Product defines semantic content; ALDC submits/reviews the immutable engineering revision; NAF validates the schema |
 | Register an implementation/runtime binding | POST /v1/agents/{agent_id}/runtime-bindings | NAF RuntimeBinding |
 | Request technical evaluation | POST /v1/agents/{agent_id}/evaluations | NAF EvaluationRun and evidence references |
 
