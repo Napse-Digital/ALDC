@@ -38,6 +38,7 @@ from .commands import (
     transition_change,
 )
 from .errors import DomainError
+from .targets import AuthorizationGrant, TargetKind, TargetRef, authorize_work_unit_target
 from .models import (
     Actor,
     ActorKind,
@@ -78,7 +79,7 @@ __all__ = [
     "DomainError", "EngineeringExecution", "Evidence", "EvidenceMethod",
     "ExecutionStatus", "GovernanceEvent", "Project", "RoleAssignment",
     "ScopeRevision", "Verification", "VerificationOutcome", "WorkUnit",
-    "WorkUnitState", "add_evidence", "add_work_unit", "attach_artifact",
+    "WorkUnitState", "AuthorizationGrant", "TargetKind", "TargetRef", "authorize_work_unit_target", "add_evidence", "add_work_unit", "attach_artifact",
     "activate_agent_version_transition", "approve_agent_version_transition",
     "begin_agent_version_transition", "complete_change", "complete_work_unit",
     "create_change", "create_project",

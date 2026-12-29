@@ -255,3 +255,24 @@ NAF 4xx validation responses remain technical validation/failure results; they d
 The adapter sends requested_by only as attribution metadata. NAF must derive authenticated actor/tenant/roles from the bearer principal, never from a request-body attribution field. No ALDC Change/Release approval is converted automatically into NAF PolicyAuthority.ALDC effect grants. Runtime grants require a separate exact-scope delegation contract carrying tenant, principal, agent/specification version, runtime binding, capability, operation, target and effect kind.
 
 **Deployment limitation:** this adapter consumes the published NAF OpenAPI contract. The current NAF repository still contains a logical contract projection rather than a deployed HTTP composition root. The adapter can be contract-tested now, but a real ALDC → NAF network connection is not established until NAF handlers, authentication composition and a staging endpoint are deployed and exercised.
+
+
+## Typed targets and execution grants (initial Core slice)
+
+The executable Core now exposes `TargetRef`, `TargetKind`, `AuthorizationGrant` and
+`authorize_work_unit_target` as a pure domain validation boundary.
+
+- A `TargetRef` identifies a logical destination by opaque ID, kind, provider and locator.
+  Adapter resolution and remote credential handling remain outside the Core.
+- Each externally executed WorkUnit must name a target included in the current
+  `ScopeRevision.targets`.
+- An `AuthorizationGrant` binds one principal, Change, exact ScopeRevision, target,
+  allowed action set and validity interval.
+- The pure authorization check rejects stale scope grants, target/principal/action
+  mismatches, unbound WorkUnits and expired grants before an external adapter acts.
+
+This slice validates a grant supplied by the application; it does not yet persist or
+issue grants, resolve repository locators, authenticate principals, revoke grants,
+or enforce permissions in a process sandbox. Those remain required application,
+policy and adapter work before the Engineering Agent can safely execute repository
+effects. It is not a production authorization system by itself.
