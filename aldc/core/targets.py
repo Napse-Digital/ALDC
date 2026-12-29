@@ -88,8 +88,14 @@ def authorize_work_unit_target(
     _aware_datetime(at, "at")
     if work_unit.change_id != aggregate.change.change_id:
         raise DomainError("WorkUnit belongs to another Change")
-    if not any(item.work_unit_id == work_unit.work_unit_id for item in aggregate.work_units):
+    canonical_unit = next(
+        (item for item in aggregate.work_units if item.work_unit_id == work_unit.work_unit_id),
+        None,
+    )
+    if canonical_unit is None:
         raise DomainError("WorkUnit is not part of the Change aggregate")
+    if canonical_unit != work_unit:
+        raise DomainError("WorkUnit does not match the canonical aggregate record")
     if work_unit.target_ref is None:
         raise DomainError("WorkUnit must have a target before external execution")
     scope = aggregate.current_scope_revision
