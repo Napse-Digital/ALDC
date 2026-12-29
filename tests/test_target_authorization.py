@@ -88,9 +88,10 @@ class TargetAuthorizationTests(unittest.TestCase):
 
     def test_grant_rejects_out_of_scope_work_unit_target(self):
         unit = replace(self.unit, target_ref="repo:unlisted")
-        with self.assertRaisesRegex(DomainError, "canonical"):
+        aggregate = replace(self.aggregate, work_units=(unit,))
+        with self.assertRaisesRegex(DomainError, "outside"):
             authorize_work_unit_target(
-                self.aggregate, unit, self.grant, principal_id=self.agent.actor_id,
+                aggregate, unit, self.grant, principal_id=self.agent.actor_id,
                 action="git.read", at=NOW,
             )
 
@@ -118,9 +119,10 @@ class TargetAuthorizationTests(unittest.TestCase):
 
     def test_unbound_work_unit_cannot_execute_external_effects(self):
         unit = replace(self.unit, target_ref=None)
-        with self.assertRaisesRegex(DomainError, "canonical"):
+        aggregate = replace(self.aggregate, work_units=(unit,))
+        with self.assertRaisesRegex(DomainError, "must have a target"):
             authorize_work_unit_target(
-                self.aggregate, unit, self.grant, principal_id=self.agent.actor_id,
+                aggregate, unit, self.grant, principal_id=self.agent.actor_id,
                 action="git.read", at=NOW,
             )
 
