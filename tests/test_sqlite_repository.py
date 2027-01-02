@@ -65,6 +65,19 @@ class SQLiteChangeRepositoryTests(unittest.TestCase):
         with SQLiteChangeRepository(self.database) as reopened:
             self.assertEqual(reopened.issue_identifier("CHG"), "CHG-0004")
 
+    def test_reserved_identifier_can_be_claimed_by_its_new_aggregate(self):
+        with SQLiteChangeRepository(self.database) as repository:
+            reserved = repository.issue_identifier("CHG")
+            project = self.aggregate.project
+            aggregate = create_change(
+                project, change_id=reserved, regime=ChangeRegime.DELIVERY,
+                intent="Use reserved identifier", created_by=self.human,
+                scope_revision_id="SCOPE-NEW-0001", included=("aldc/core/**",),
+                excluded=(), targets=("repo:Napse-Digital/ALDC",), at=NOW,
+            )
+            self.assertEqual(repository.save(aggregate), 1)
+            self.assertEqual(repository.get(reserved), aggregate)
+
     def test_identifier_allocator_rejects_invalid_prefixes(self):
         with SQLiteChangeRepository(self.database) as repository:
             for prefix in ("", "chg", "A-B", "1ABC", "A" * 17):
