@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -61,6 +62,17 @@ class SQLiteChangeRepositoryTests(unittest.TestCase):
         connection.close()
         with self.assertRaises(PersistenceError):
             SQLiteChangeRepository(self.database)
+
+    def test_unknown_payload_version_fails_closed(self):
+        with SQLiteChangeRepository(self.database) as repository:
+            repository.save(self.aggregate)
+            repository._connection.execute(
+                "UPDATE change_aggregates SET payload = ? WHERE change_id = ?",
+                (json.dumps({"payload_version": 99, "aggregate": {}}),
+                 self.aggregate.change.change_id),
+            )
+            with self.assertRaises(PersistenceError):
+                repository.get(self.aggregate.change.change_id)
 
     def test_updates_require_expected_revision_and_reject_stale_writes(self):
         with SQLiteChangeRepository(self.database) as repository:
