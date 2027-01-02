@@ -146,9 +146,9 @@ class SQLiteChangeRepository:
     def __init__(self, database: str | Path, *, timeout: float = 5.0) -> None:
         self.database = str(database)
         if self.database != ":memory:":
-            Path(self.database).expanduser().resolve().parent.mkdir(
-                parents=True, exist_ok=True
-            )
+            database_path = Path(self.database).expanduser()
+            database_path.parent.mkdir(parents=True, exist_ok=True)
+            self.database = str(database_path)
         self._lock = threading.RLock()
         self._connection = sqlite3.connect(
             self.database, timeout=timeout, isolation_level=None,
@@ -164,10 +164,11 @@ class SQLiteChangeRepository:
 
     @property
     def schema_version(self) -> int:
-        row = self._connection.execute(
-            "SELECT MAX(version) AS version FROM schema_migrations"
-        ).fetchone()
-        return int(row["version"] or 0)
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT MAX(version) AS version FROM schema_migrations"
+            ).fetchone()
+            return int(row["version"] or 0)
 
     def _migrate(self) -> None:
         with self._lock:
