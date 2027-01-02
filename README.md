@@ -31,8 +31,8 @@ O modelo e os comandos de domínio continuam puros e independentes de infraestru
 - [CHG-0001 bootstrap record — completed](docs/engineering/changes/CHG-0001-aldc-executable-core-p1.md)
 - [CHG-0012 — durable Change registry and identifier allocation](docs/engineering/changes/CHG-0012-durable-change-registry.md)
 - [ADR-0010 — durable Change persistence](docs/architecture/decisions/ADR-0010-durable-change-persistence.md)
-- [P1 acceptance record and test evidence](.napse/tasks/p1-executable-core.md)
-- [Current agent lifecycle work item — CHG-0003](.napse/tasks/CHG-0003-agent-version-transition-control.md)
+- [P1 acceptance record and test evidence](docs/engineering/records/P1-executable-core.md)
+- [Current agent lifecycle work item — CHG-0003](docs/engineering/records/CHG-0003-agent-version-transition-control.md)
 - [Implementation roadmap](docs/engineering/roadmap.md)
 
 ## Development and validation
