@@ -21,7 +21,7 @@
 
 - **CHG-0012:** approved local persistence slice for the existing ChangeAggregate and durable identifier allocation.
 - **Decision:** [ADR-0010](../architecture/decisions/ADR-0010-durable-change-persistence.md).
-- **Implementation status:** in progress on `feat/aldc-durable-change-registry`; not merged or accepted as complete.
+- **Implementation status:** in progress on `feat/aldc-durable-change-registry-v2`; not merged or accepted as complete.
 - **Scope:** standard-library SQLite adapter, typed JSON serialization, idempotent schema migration, optimistic revision checks and transactional ID reservation.
 - **Non-goals:** API/service hosting, authentication, policy enforcement, external-effect authorization, distributed storage, production deployment and backup/restore.
 - **Acceptance:** new persistence tests plus the full existing repository validator and unittest suite; record actual CI evidence before marking complete.
