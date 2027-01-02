@@ -21,6 +21,7 @@ from .models import ChangeAggregate
 
 
 _SCHEMA_VERSION = 1
+_PAYLOAD_VERSION = 1
 _PREFIX = re.compile(r"^[A-Z][A-Z0-9]{0,15}$")
 _DATACLASSES = {
     value.__name__: value
@@ -160,7 +161,11 @@ class SQLiteChangeRepository:
         if self.database != ":memory:":
             self._connection.execute("PRAGMA journal_mode = WAL")
             self._connection.execute("PRAGMA synchronous = FULL")
-        self._migrate()
+        try:
+            self._migrate()
+        except Exception:
+            self._connection.close()
+            raise
 
     @property
     def schema_version(self) -> int:
@@ -275,7 +280,8 @@ class SQLiteChangeRepository:
         if not isinstance(aggregate, ChangeAggregate):
             raise TypeError("aggregate must be a ChangeAggregate")
         payload = json.dumps(
-            _encode(aggregate), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            {"payload_version": _PAYLOAD_VERSION, "aggregate": _encode(aggregate)},
+            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         )
         identifiers = _aggregate_identifiers(aggregate)
         change_id = aggregate.change.change_id
@@ -348,7 +354,10 @@ class SQLiteChangeRepository:
             if row is None:
                 return None
             try:
-                aggregate = _decode(json.loads(row["payload"]))
+                document = json.loads(row["payload"])
+                if document.get("payload_version") != _PAYLOAD_VERSION:
+                    raise PersistenceError("unsupported Change payload version")
+                aggregate = _decode(document["aggregate"])
             except (ValueError, TypeError, KeyError) as error:
                 raise PersistenceError("stored Change aggregate is invalid") from error
             if not isinstance(aggregate, ChangeAggregate):
