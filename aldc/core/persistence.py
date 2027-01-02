@@ -315,17 +315,23 @@ class SQLiteChangeRepository:
                         "SELECT entity_ref FROM issued_identifiers WHERE identifier = ?",
                         (identifier,),
                     ).fetchone()
-                    if existing is not None and existing["entity_ref"] != entity_ref:
+                    if existing is not None and existing["entity_ref"] == f"reserved:{identifier}":
+                        self._connection.execute(
+                            "UPDATE issued_identifiers SET entity_ref = ? WHERE identifier = ?",
+                            (entity_ref, identifier),
+                        )
+                    elif existing is not None and existing["entity_ref"] != entity_ref:
                         raise IdentifierConflict(
                             f"identifier {identifier!r} is already reserved by "
                             f"{existing['entity_ref']}"
                         )
-                    self._connection.execute(
-                        """INSERT OR IGNORE INTO issued_identifiers
-                           (identifier, prefix, sequence, entity_ref, issued_at)
-                           VALUES (?, NULL, NULL, ?, ?)""",
-                        (identifier, entity_ref, now),
-                    )
+                    else:
+                        self._connection.execute(
+                            """INSERT OR IGNORE INTO issued_identifiers
+                               (identifier, prefix, sequence, entity_ref, issued_at)
+                               VALUES (?, NULL, NULL, ?, ?)""",
+                            (identifier, entity_ref, now),
+                        )
                 self._connection.execute("COMMIT")
                 return revision
             except Exception:
