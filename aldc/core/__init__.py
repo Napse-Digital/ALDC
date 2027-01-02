@@ -1,4 +1,4 @@
-"""Public API for the initial executable ALDC domain core."""
+"""Public API for the executable ALDC domain core."""
 
 from .agent_lifecycle import (
     AgentExecutionCheckpointReference,
@@ -38,7 +38,6 @@ from .commands import (
     transition_change,
 )
 from .errors import DomainError
-from .targets import AuthorizationGrant, TargetKind, TargetRef, authorize_work_unit_target
 from .models import (
     Actor,
     ActorKind,
@@ -67,6 +66,13 @@ from .models import (
     WorkUnit,
     WorkUnitState,
 )
+from .persistence import (
+    IdentifierConflict,
+    PersistenceError,
+    RevisionConflict,
+    SQLiteChangeRepository,
+)
+from .targets import AuthorizationGrant, TargetKind, TargetRef, authorize_work_unit_target
 
 __all__ = [
     "Actor", "ActorKind", "AgentExecutionCheckpointReference",
@@ -79,12 +85,14 @@ __all__ = [
     "DomainError", "EngineeringExecution", "Evidence", "EvidenceMethod",
     "ExecutionStatus", "GovernanceEvent", "Project", "RoleAssignment",
     "ScopeRevision", "Verification", "VerificationOutcome", "WorkUnit",
-    "WorkUnitState", "AuthorizationGrant", "TargetKind", "TargetRef", "authorize_work_unit_target", "add_evidence", "add_work_unit", "attach_artifact",
+    "WorkUnitState", "AuthorizationGrant", "TargetKind", "TargetRef",
+    "authorize_work_unit_target", "add_evidence", "add_work_unit", "attach_artifact",
     "activate_agent_version_transition", "approve_agent_version_transition",
     "begin_agent_version_transition", "complete_change", "complete_work_unit",
-    "create_change", "create_project",
-    "finish_execution", "is_verification_current", "promote_exploratory_change",
-    "record_authority_decision", "record_verification", "revise_scope",
-    "record_agent_execution_resumed", "record_agent_quiescence", "register_agent",
-    "set_work_unit_dependencies", "start_execution", "transition_change",
+    "create_change", "create_project", "finish_execution", "is_verification_current",
+    "promote_exploratory_change", "record_authority_decision", "record_verification",
+    "revise_scope", "record_agent_execution_resumed", "record_agent_quiescence",
+    "register_agent", "set_work_unit_dependencies", "start_execution",
+    "transition_change", "IdentifierConflict", "PersistenceError", "RevisionConflict",
+    "SQLiteChangeRepository",
 ]
