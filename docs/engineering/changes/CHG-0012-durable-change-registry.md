@@ -5,7 +5,7 @@
 **Regime:** delivery  
 **Project:** ALDC  
 **Created from:** explicit maintainer request in ChatGPT session, 2027-01-01  
-**Execution branch:** feat/aldc-durable-change-registry  
+**Execution branch:** feat/aldc-durable-change-registry-v2  
 **Risk:** R2 — durable engineering governance records and identifier uniqueness
 
 ## Intent
