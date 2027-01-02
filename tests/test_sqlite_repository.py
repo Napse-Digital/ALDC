@@ -1,11 +1,13 @@
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
 from aldc.core import (
-    Actor, ActorKind, ChangeAggregate, ChangeRegime, SQLiteChangeRepository,
-    RevisionConflict, create_change, create_project,
+    Actor, ActorKind, ChangeAggregate, ChangeRegime, IdentifierConflict,
+    PersistenceError, RevisionConflict, SQLiteChangeRepository, create_change,
+    create_project,
 )
 
 
@@ -47,6 +49,19 @@ class SQLiteChangeRepositoryTests(unittest.TestCase):
             self.assertEqual(repository.schema_version, 1)
             self.assertEqual(repository.list_change_ids(), ())
 
+    def test_newer_database_schema_is_rejected(self):
+        connection = sqlite3.connect(self.database)
+        connection.execute(
+            "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
+        )
+        connection.execute(
+            "INSERT INTO schema_migrations(version, applied_at) VALUES (99, 'future')"
+        )
+        connection.commit()
+        connection.close()
+        with self.assertRaises(PersistenceError):
+            SQLiteChangeRepository(self.database)
+
     def test_updates_require_expected_revision_and_reject_stale_writes(self):
         with SQLiteChangeRepository(self.database) as repository:
             self.assertEqual(repository.save(self.aggregate), 1)
@@ -77,6 +92,28 @@ class SQLiteChangeRepositoryTests(unittest.TestCase):
             )
             self.assertEqual(repository.save(aggregate), 1)
             self.assertEqual(repository.get(reserved), aggregate)
+
+    def test_reserved_identifier_cannot_be_claimed_by_a_different_entity(self):
+        with SQLiteChangeRepository(self.database) as repository:
+            reserved = repository.issue_identifier("CHG")
+            claimed = create_change(
+                self.aggregate.project, change_id=reserved,
+                regime=ChangeRegime.DELIVERY, intent="Claim reserved ID",
+                created_by=self.human, scope_revision_id="SCOPE-CLAIMED-0001",
+                included=("aldc/core/**",), excluded=(),
+                targets=("repo:Napse-Digital/ALDC",), at=NOW,
+            )
+            repository.save(claimed)
+            conflicting = create_change(
+                self.aggregate.project, change_id="CHG-OTHER-0001",
+                regime=ChangeRegime.DELIVERY, intent="Reuse reserved ID",
+                created_by=self.human, scope_revision_id=reserved,
+                included=("aldc/core/**",), excluded=(),
+                targets=("repo:Napse-Digital/ALDC",), at=NOW,
+            )
+            with self.assertRaises(IdentifierConflict):
+                repository.save(conflicting)
+            self.assertIsNone(repository.get("CHG-OTHER-0001"))
 
     def test_identifier_allocator_rejects_invalid_prefixes(self):
         with SQLiteChangeRepository(self.database) as repository:
